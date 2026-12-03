@@ -6,6 +6,32 @@
  */
 export type Attachment = { filename: string; content: string /* base64 */ };
 
+/** Texto plano a partir del HTML del correo (párrafos y filas en líneas, sin etiquetas). */
+function htmlToText(html: string): string {
+  return html
+    .replace(/<(head|style|title)[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<div style="display:none[\s\S]*?<\/div>/i, "") // el texto de vista previa
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, text: string) => {
+      const label = text.replace(/<[^>]+>/g, "").trim();
+      return /^https?:/.test(href) && !label.includes(href) ? `${label} (${href})` : label;
+    })
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|h1|h2|tr|table)>/gi, "\n")
+    .replace(/<\/td>/gi, "  ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .split("\n")
+    .map((l) => l.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export async function sendEmail(msg: {
   to: string | string[];
   subject: string;
@@ -27,6 +53,9 @@ export async function sendEmail(msg: {
       to: msg.to,
       subject: msg.subject,
       html: msg.html,
+      // Versión en texto plano del mismo correo: los correos solo con HTML puntúan peor en los
+      // filtros de spam (sobre todo Outlook/Hotmail).
+      text: htmlToText(msg.html),
       reply_to: msg.replyTo,
       attachments: msg.attachments,
     }),
