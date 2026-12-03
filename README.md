@@ -29,6 +29,13 @@
    `/admin`, borrador en Packlink, y un cambio en el Studio que se vea en la web.
 6. **Pasar a real**: claves `sk_live_…` de Stripe y su webhook en modo real.
 
+## Ramas y deploys (créditos de Netlify)
+
+- **`dev`**: pruebas. Cada push publica `https://dev--cousas-custom-dev.netlify.app` (no gasta créditos).
+  El webhook de Stripe de pruebas apunta aquí.
+- **`main`**: producción. Cada push son 15 créditos (300 al mes en el plan Free): juntar cambios
+  en `dev` y pasarlos a `main` (merge) solo para publicar.
+
 ## En local
 
 `cp .env.example .env.local`, rellenar y `npm run dev`. Studio en `http://localhost:3000/studio`.
