@@ -33,6 +33,9 @@ export async function POST(request: Request) {
   }
 
   const session = event.data.object as Stripe.Checkout.Session;
+  // La cuenta de Stripe puede tener otras tiendas (otros webhooks, otros pagos): solo se atienden
+  // los pagos creados por esta web (app/api/checkout pone «items» y «order_number»).
+  if (!session.metadata?.items || !session.metadata?.order_number) return Response.json({ received: true, ignored: true });
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     if (session.payment_status === "paid") await completeOrder(session.id);
   } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
