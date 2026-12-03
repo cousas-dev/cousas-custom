@@ -127,4 +127,4 @@ export async function createPacklinkDraft(order: OrderView): Promise<string> {
 }
 
 /** Packlink PRO en la web (los envíos creados aquí salen en su lista de envíos). */
-export const PACKLINK_PRO_URL = "https://pro.packlink.es/private/shipments/ready-to-purchase";
+export const PACKLINK_PRO_URL = "https://pro.packlink.es/private/shipments/all";
