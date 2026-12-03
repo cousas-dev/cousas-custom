@@ -1,0 +1,49 @@
+import { sanityWrite } from "@/lib/sanity/client";
+import { parseKey } from "@/lib/shop/availability";
+
+/** «clave:unidades,clave:unidades» (metadatos del pago) → lista. */
+export function parseItems(items: string) {
+  return items
+    .split(",")
+    .filter(Boolean)
+    .map((part) => {
+      const [key, qty] = part.split(":");
+      return { key, quantity: Math.max(1, Number(qty) || 1), ...parseKey(key) };
+    });
+}
+
+/**
+ * Suma (devolución) o resta (venta) unidades en Sanity, del producto o de su color. También en
+ * el borrador del producto si Claudia lo tiene a medio editar en el Studio: si no, al publicarlo
+ * volvería a poner las unidades de antes (y el Studio enseña el borrador, no lo publicado).
+ */
+export async function adjustStock(items: string, direction: -1 | 1) {
+  const list = parseItems(items);
+  if (!list.length) return;
+  const write = sanityWrite();
+  const ids = [...new Set(list.map((i) => i.productId))];
+  const existing = new Set(
+    await write.fetch<string[]>(`*[_id in $ids]._id`, { ids: [...ids, ...ids.map((id) => `drafts.${id}`)] }),
+  );
+  const tx = write.transaction();
+  for (const i of list) {
+    for (const id of [i.productId, `drafts.${i.productId}`]) {
+      if (!existing.has(id)) continue;
+      // La clave del color va dentro de la ruta del parche: solo letras, números, - y _.
+      if (i.variantKey && !/^[A-Za-z0-9_-]+$/.test(i.variantKey)) continue;
+      const field = i.variantKey ? `variants[_key=="${i.variantKey}"].stock` : "stock";
+      tx.patch(id, (p) => (direction < 0 ? p.dec({ [field]: i.quantity }) : p.inc({ [field]: i.quantity })));
+    }
+  }
+  await tx.commit();
+}
+
+/** Peso total del pedido en kg (pesos con embalaje de Sanity × unidades; sin peso, 0). */
+export async function orderWeightKg(items: string): Promise<number> {
+  const list = parseItems(items);
+  if (!list.length) return 0;
+  const ids = [...new Set(list.map((i) => i.productId))];
+  const rows = await sanityWrite().fetch<{ _id: string; weight: number | null }[]>(`*[_id in $ids]{ _id, weight }`, { ids });
+  const grams = list.reduce((n, i) => n + (rows.find((r) => r._id === i.productId)?.weight ?? 0) * i.quantity, 0);
+  return grams / 1000;
+}

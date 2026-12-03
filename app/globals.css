@@ -1,0 +1,963 @@
+@import "tailwindcss";
+
+/* Identidad de Cousas (Figma). */
+:root {
+  --background: #f3f0e7; /* crema */
+  --background-dark: #e2ded1; /* crema oscuro */
+  --foreground: #030804; /* negro (verdoso muy oscuro) */
+  --muted: #696969; /* gris oscuro (precios) */
+  --soft: #bfbfbf; /* gris claro */
+  --line: #e2ded1;
+  --accent: #696969;
+  /* Valor de reserva de la variable que pone next/font (con una clase en <html>). Si esa clase y
+     el CSS no coinciden (p. ej. un HTML de un despliegue con el CSS de otro), la variable quedaba
+     vacía y salía la fuente del sistema. Así siempre hay Lora (como en Tatsmood). */
+  --font-lora: "Lora", "Lora Fallback";
+  /* Rejilla: móvil 6 columnas, margen 15 px y separación (gutter) 15 px; escritorio (desde
+     1024 px) siempre 10 columnas, margen 15 px y separación 15 px. Las columnas se estiran con la
+     ventana (sin ancho máximo). Todo va en esta rejilla (las cajas que agrupan cosas usan subgrid). El margen es el mismo para el contenido,
+     la cabecera y el pie (también por arriba en la cabecera y por abajo en el pie). --col es el
+     ancho de una columna, para lo que no puede ir dentro de la rejilla (p. ej. paneles fijos). */
+  --cols: 6;
+  --margin: 15px;
+  --gutter: 15px;
+  /* Tamaños del texto (ver @theme: text-xs, text-sm, text-md, text-sub y text-lg). Escritorio, más
+     abajo. */
+  --fs: 12px;
+  --fs-xs: 11px;
+  --fs-md: 13px;
+  --fs-sub: 14px;
+  --fs-lg: 16px;
+  /* Interlineado: algo más apretado en móvil. */
+  --lh: 1.2;
+  /* Cabecera: el margen arriba y abajo y una línea de texto en medio (móvil 58 px; escritorio 64 px, abajo). */
+  /* Hueco del notch / Dynamic Island y de la barra de Safari (0 en ordenador). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Cabecera: 36 px en móvil y 38 en escritorio (antes 44 y 46; 48 y 52; al principio, 58 y 64). */
+  --header-h: calc(36px + var(--safe-top));
+  /* Separación de la cabecera con el borde de arriba de la pantalla (también la fila de «Cerrar» del
+     carrito, para que quede a su altura): 10 px, en móvil y en escritorio. */
+  --header-top: 10px;
+  /* Ficha, escritorio (app/producto/[slug]/page.tsx): margen de arriba (la cabecera y
+     un poco más). */
+  --ficha-arriba: calc(var(--header-h) + 30px);
+  /* Espacio de arriba de las páginas (Tienda, Encargos, Sobre mí, legales…), desde el borde de la
+     pantalla (la cabecera fija va encima). Una sola fórmula para todas las pantallas: el 22 % del
+     alto, pero sin pasar de 50 px + el 10 % del ancho (así en el móvil, que es alto y estrecho, no
+     se dispara); entre 120 y 290 px, más el hueco del notch. Móvil ~120 px; portátil de
+     1440 × 900 ~194 px; 1920 × 1200 ~242 px. (Antes, un poco más: 26 %, 60 px + 12 %, 140-340.) */
+  --content-top: calc(var(--safe-top) + clamp(120px, min(22svh, calc(50px + 10vw)), 290px));
+  /* Espacio por debajo de la última sección de cada página, justo antes del pie (el mismo en
+     todas: páginas de texto, 404 y pedido). Móvil 0: la separación ya la da el pie por arriba
+     (200 px, components/Footer.tsx); escritorio 100 px. */
+  --page-bottom: 0px;
+  /* Separación entre el último bloque de la página y el bloque final con fondo de color (fotos y
+     texto, encima del pie): la misma en Tienda, Sobre mí, Encargos y la ficha (debajo de sus bloques
+     y de los relacionados). Móvil 140 px; escritorio, ver más abajo. */
+  /* En móvil, el bloque final deja ese mismo espacio por arriba, dentro (hasta el texto o las
+     fotos): el mismo hueco encima y debajo del borde del degradado. */
+  --before-closing: 140px;
+  /* Margen lateral de la rejilla (y ancho de una columna, para lo que no va en ella). */
+  --pad-x: var(--margin);
+  --col: calc((100vw - 2 * var(--margin) - (var(--cols) - 1) * var(--gutter)) / var(--cols));
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --cols: 10;
+    --margin: 15px;
+    --gutter: 15px;
+    /* Escritorio: texto 12, cabecera 12, subtítulos 13, títulos 15 y pequeño 10 (móvil: 12, 13, 14,
+       16 y 11). */
+    --fs: 12px;
+    --fs-md: 12px;
+    --fs-sub: 13px;
+    --fs-lg: 15px;
+    --fs-xs: 10px;
+    --lh: normal;
+    --header-h: calc(38px + var(--safe-top));
+
+    --page-bottom: 100px;
+    /* Espacio antes del bloque final (encargos): según el alto de la pantalla, de 70 px en las
+       bajas (portátiles) a 120 px en las altas (antes, 300 fijos: en portátiles quedaba muchísimo
+       hueco en blanco). */
+    --before-closing: clamp(70px, calc(100svh - 800px), 120px);
+    /* Espacio de arriba de las páginas en escritorio: el 22 % del alto y, en las pantallas altas, un
+       35 % de lo que pasen de 900 px, para que el contenido baje hacia el centro y no se quede tan
+       arriba (entre 150 y 440 px, más el notch). Portátil 1440 × 900 ~198 px; 1920 × 1080 ~300 px;
+       1920 × 1200 ~369 px; pantallas de 1440 px de alto o más, 440 px. */
+    --content-top: calc(var(--safe-top) + clamp(150px, calc(22svh + max(0px, (100svh - 900px) * 0.35)), 440px));
+  }
+}
+
+/* Móvil: los títulos de página a 17 px, como los enlaces del menú (con algo más de interlineado,
+   por si ocupan dos líneas). Lo que va «al tamaño de los títulos» (.title-size: el anuncio del
+   drop, el «Tienda» del bloque final de encargos y el mensaje de gracias del formulario), a 14 px,
+   como la cabecera. */
+@media (max-width: 1023px) {
+  .page-title {
+    font-size: var(--fs-lg);
+    line-height: 20px;
+  }
+  .title-size {
+    font-size: var(--fs-md);
+    line-height: 20px;
+  }
+  .home-stage .drop-banner {
+    font-size: var(--fs-md);
+  }
+}
+/* Formulario de encargos (components/EncargoForm.tsx): al pulsar «Enviar» con algún campo mal,
+   los que siguen mal llevan la línea (o el borde) y el texto de ayuda en rojo; al corregirlos
+   vuelven a su color. */
+.encargo-intentado :is(input, select, textarea):invalid {
+  border-color: #b91c1c;
+}
+.encargo-intentado :is(input, textarea):invalid::placeholder,
+.encargo-intentado select:invalid,
+.encargo-intentado select:invalid + svg,
+.encargo-intentado label:has(textarea:invalid) .encargo-titulo {
+  color: #b91c1c;
+}
+/* Mensaje de gracias del formulario de encargos: más interlineado, que ocupa varias líneas. */
+.encargo-gracias {
+  line-height: 1.4;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-dark: var(--background-dark);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  /* Tipografía: Lora en toda la web (font-sans, la general, y font-serif, la de los textos de
+     WordPress: la misma; se dejan las dos por si algún día vuelven a ser distintas). */
+  --font-sans: var(--font-lora), ui-serif, Georgia, serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  /* Los cinco tamaños de texto de la web, de menor a mayor (no usar medidas sueltas en los
+     componentes). Sus medidas, en :root (--fs-xs, --fs, --fs-md, --fs-sub y --fs-lg), para poder
+     cambiarlas en escritorio:
+     - text-xs: pequeño, 11 px (pie, «Eliminar», avisos del formulario); escritorio 10.
+     - text-sm: el texto corrido, 12 px (descripciones, párrafos, tarjetas); escritorio 12.
+     - text-md: 13 px (cabecera, subtotal y «Checkout» del carrito); escritorio 12.
+     - text-sub: subtítulos, 14 px («Productos relacionados»,
+       enlaces del menú); escritorio 13.
+     - text-lg: 16 px (títulos de avisos: gracias del pedido, error, cookies); escritorio 15.
+     (Los títulos de las páginas, .page-title, van a 14 px.) */
+  --text-xs: var(--fs-xs);
+  --text-xs--line-height: var(--lh);
+  --text-sm: var(--fs);
+  --text-sm--line-height: var(--lh);
+  --text-md: var(--fs-md);
+  --text-md--line-height: var(--lh);
+  --text-sub: var(--fs-sub);
+  --text-sub--line-height: var(--lh);
+  --text-lg: var(--fs-lg);
+  --text-lg--line-height: 16px;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-size: var(--fs);
+  line-height: var(--lh);
+}
+
+/* Rejilla de la página: 6 columnas en móvil y 13 en escritorio. Cada bloque se coloca con
+   col-start-N / col-span-N (móvil) y lg:col-start-N / lg:col-span-N (escritorio), así la composición
+   del diseño (402 y 1440 px) se mantiene en cualquier ancho. */
+
+/* Los títulos de las páginas: 14 px, en móvil y en escritorio. */
+.page-title {
+  font-size: 14px;
+  line-height: var(--lh);
+}
+
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: var(--pad-x);
+}
+
+/* Texto que viene del editor de WordPress (font-serif: hoy, la misma Lora que el resto). */
+.wp-content {
+  font-family: var(--font-serif);
+}
+.wp-content p {
+  margin-bottom: 1em;
+}
+.wp-content p:last-child {
+  margin-bottom: 0;
+}
+.wp-content ul {
+  list-style: none;
+  padding-left: 1.25em;
+  margin-bottom: 1em;
+}
+/* Viñeta propia: un punto pequeño (3 px) centrado en la primera línea. */
+.wp-content ul > li {
+  position: relative;
+}
+.wp-content ul > li::before {
+  content: "";
+  position: absolute;
+  left: -0.9em;
+  top: calc(0.5lh - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.wp-content strong {
+  font-weight: 600;
+}
+/* ---------------------------------------------------------------------------------------------
+   Enlaces y botones de texto: un solo estilo en toda la web (clase `link`, y los enlaces del texto
+   de WordPress). Del color del texto, sin subrayar y, al pasar el ratón, en gris (--muted), con
+   un fundido suave. La página actual en el menú, en gris.
+   --------------------------------------------------------------------------------------------- */
+/* En una capa (components) para que las clases de Tailwind de cada sitio puedan ajustarlo (p. ej.
+   el botón «Menu», que además se desvanece con transition-[opacity,color]). */
+@layer components {
+  .link,
+  .wp-content a {
+    text-decoration-line: none;
+    transition: color 0.3s ease;
+  }
+  /* Enlaces dentro de un texto (de WordPress): en negrita, para que se distingan del resto. */
+  .wp-content a {
+    font-weight: 600;
+  }
+  @media (hover: hover) {
+    .link:not(:disabled):hover,
+    .wp-content a:hover {
+      color: var(--muted);
+    }
+  }
+}
+
+/* Botones (carrito, cookies, páginas de pedido; los del checkout de WordPress son iguales):
+   rectos, sin mayúsculas y con menos relleno arriba y abajo que a los lados.
+   - `.btn`: negro con texto crema.
+   - `.btn-line`: solo el borde; al pasar el ratón se rellena. */
+.btn,
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--foreground);
+  padding: 7px 23px; /* + 1 px de borde: 8 × 24, como en el checkout */
+  line-height: normal;
+  white-space: nowrap;
+  transition:
+    opacity 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.btn {
+  background: var(--foreground);
+  color: var(--background);
+}
+.btn-line {
+  background: transparent;
+  color: var(--foreground);
+}
+.btn:disabled,
+.btn[aria-disabled="true"],
+.btn-line:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .btn:hover {
+    opacity: 0.75;
+  }
+  .btn-line:hover {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+/* Fondo de las preferencias de cookies: entra como el del menú (fundido y desenfoque poco a poco). */
+.cookie-overlay {
+  animation: menu-panel-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+.overlay-in {
+  animation: overlay-in 0.3s ease both;
+}
+
+/* Cursor de mano en todo lo que se puede pulsar (Tailwind deja los botones con la flecha). */
+a[href],
+button:not(:disabled),
+[role="button"],
+summary,
+label[for],
+select {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: default;
+}
+
+
+/* ---------------------------------------------------------------------------------------------
+   Menú (components/MainMenu.tsx): al abrirse, el velo aparece a la vez que la página se va
+   difuminando detrás, y los enlaces entran uno tras otro, de desenfocados a nítidos y subiendo
+   un poco. Al cerrarse, todo se desvanece y se desenfoca a la vez, más rápido.
+   --------------------------------------------------------------------------------------------- */
+/* Con el menú abierto, el logo y el carrito no se ocultan: se quedan debajo del velo del menú
+   (que va en z-40, por encima de la cabecera, z-30), así que se ven a través de él, difuminados.
+   El botón «Menu» se oculta él solo (MainMenu) y deja paso a «Cerrar», del menú. */
+.menu-panel {
+  animation: menu-panel-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.menu-panel[data-state="closed"] {
+  animation: menu-panel-out 0.35s cubic-bezier(0.55, 0, 0.45, 1) both;
+}
+/* El pie dentro del menú: solo un fundido (sin el desenfoque de los enlaces). */
+.menu-footer {
+  animation: menu-footer-in 0.6s ease 0.2s both;
+}
+.menu-panel[data-state="closed"] .menu-footer {
+  animation: menu-footer-out 0.3s ease both;
+}
+@keyframes menu-footer-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-footer-out {
+  to {
+    opacity: 0;
+  }
+}
+.menu-item {
+  animation: menu-item-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(0.12s + var(--i, 0) * 0.07s);
+}
+.menu-panel[data-state="closed"] .menu-item {
+  animation: menu-item-out 0.3s cubic-bezier(0.55, 0, 0.45, 1) both;
+}
+@keyframes menu-panel-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes menu-panel-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes menu-item-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel,
+  .menu-panel[data-state="closed"],
+  .menu-item,
+  .menu-panel[data-state="closed"] .menu-item {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+}
+
+/* Móvil (pantallas táctiles): al tocar un enlace o botón baja un momento su opacidad, para que se
+   note que el toque ha contado. Sin el recuadro gris que pone el navegador. */
+@media (hover: none) {
+  a,
+  button,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.2s ease;
+  }
+  /* Menos los que llevan una foto (tarjetas de producto, enlaces con foto y las fotos pequeñas de
+     la galería de la ficha): ni se atenúan al tocarlos o pasar el dedo por encima (conservan su
+     propia opacidad) ni sale el menú de vista previa del iPhone al dejar el dedo encima. */
+  :is(a, button, [role="button"]):not(:has(img)):active {
+    opacity: 0.5;
+  }
+  .product-card:active {
+    opacity: 1;
+  }
+  :is(a, button):has(img),
+  :is(a, button) img {
+    -webkit-touch-callout: none;
+  }
+}
+
+/* Al cambiar de página, el contenido entra con un fundido desde el crema del fondo y de borroso a
+   nítido (app/template.tsx). `.fade-in` hace lo mismo con cualquier cosa que aparece (p. ej. el
+   «gracias» del formulario). */
+/* (Sin fundido entre páginas: se quitó; el «filter» del desenfoque hacía que la barra fija de
+   móvil de la ficha dejara de ir pegada a la pantalla.) */
+.fade-in {
+  animation: page-fade-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Páginas de texto editadas en WordPress (components/EditorialPage.tsx). El contenido usa las
+   mismas columnas que la página (subgrid): cada bloque ocupa todo su ancho y un bloque
+   «Columnas» de WordPress reparte izquierda (2 columnas en móvil, 3 en escritorio) y derecha.
+   --------------------------------------------------------------------------------------------- */
+.editorial {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: start;
+}
+.editorial > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.editorial > * + * {
+  margin-top: 45px;
+}
+.editorial > p + p,
+.editorial .wp-block-column > * + * {
+  margin-top: 1.2em;
+}
+.editorial p {
+  margin-bottom: 0;
+}
+.editorial .wp-block-columns {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+.editorial .wp-block-column {
+  grid-column: 1 / span 2;
+  min-width: 0;
+}
+.editorial .wp-block-column + .wp-block-column {
+  grid-column: 3 / -1;
+}
+.editorial figure {
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+.editorial img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.editorial figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.editorial h2,
+.editorial h3 {
+  margin-top: 2em;
+}
+.editorial ul,
+.editorial ol {
+  padding-left: 1.25em;
+}
+/* Textos largos (páginas legales): el párrafo va pegado a su título y los párrafos y listas
+   seguidos, con la separación normal entre párrafos. */
+.editorial > :is(h2, h3) + * {
+  margin-top: 0.8em;
+}
+.editorial > :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-top: 1.2em;
+}
+.editorial li + li {
+  margin-top: 0.4em;
+}
+.editorial ol {
+  list-style: decimal;
+}
+@media (min-width: 1024px) {
+  .editorial > * + * {
+    margin-top: 70px;
+  }
+  .editorial > p + p {
+    margin-top: 1.2em;
+  }
+  .editorial .wp-block-column {
+    grid-column: 1 / span 4;
+  }
+  .editorial .wp-block-column + .wp-block-column {
+    grid-column: 5 / -1;
+  }
+}
+
+/* «Grande · Pequeña» (WordPress → Columnas → Distribución): la grande a la izquierda (móvil: 4
+   columnas de 6; ordenador: todas menos las 3 últimas) y la pequeña a la derecha. */
+.editorial .wp-block-columns.cousas-grande-pequena > .wp-block-column:first-child {
+  grid-column: 1 / -3;
+}
+.editorial .wp-block-columns.cousas-grande-pequena > .wp-block-column + .wp-block-column {
+  grid-column: -3 / -1;
+}
+@media (min-width: 1024px) {
+  .editorial .wp-block-columns.cousas-grande-pequena > .wp-block-column:first-child {
+    grid-column: 1 / -5;
+  }
+  .editorial .wp-block-columns.cousas-grande-pequena > .wp-block-column + .wp-block-column {
+    grid-column: -5 / -1;
+  }
+}
+
+/* Columnas con un ancho elegido en WordPress (panel «Rejilla de la web» del bloque Columna):
+   cousas-mspan-N en móvil y cousas-span-N en ordenador = ocupa N columnas de la rejilla. */
+.editorial .wp-block-column.cousas-mspan-1 {
+  grid-column: auto / span 1;
+}
+.editorial .wp-block-column.cousas-mspan-2 {
+  grid-column: auto / span 2;
+}
+.editorial .wp-block-column.cousas-mspan-3 {
+  grid-column: auto / span 3;
+}
+.editorial .wp-block-column.cousas-mspan-4 {
+  grid-column: auto / span 4;
+}
+.editorial .wp-block-column.cousas-mspan-5 {
+  grid-column: auto / span 5;
+}
+.editorial .wp-block-column.cousas-mspan-6 {
+  grid-column: auto / span 6;
+}
+@media (min-width: 1024px) {
+  .editorial .wp-block-column.cousas-span-1 {
+    grid-column: auto / span 1;
+  }
+  .editorial .wp-block-column.cousas-span-2 {
+    grid-column: auto / span 2;
+  }
+  .editorial .wp-block-column.cousas-span-3 {
+    grid-column: auto / span 3;
+  }
+  .editorial .wp-block-column.cousas-span-4 {
+    grid-column: auto / span 4;
+  }
+  .editorial .wp-block-column.cousas-span-5 {
+    grid-column: auto / span 5;
+  }
+  .editorial .wp-block-column.cousas-span-6 {
+    grid-column: auto / span 6;
+  }
+  .editorial .wp-block-column.cousas-span-7 {
+    grid-column: auto / span 7;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Home (components/HomeGallery.tsx y DropBanner.tsx): fotos que suben solas sin parar. Ocupa la
+   pantalla entera, también por detrás de la cabecera. Móvil: una foto por fila, centrada.
+   Escritorio: dos por fila, en filas alternas (centradas en el 13 % y el 63 % · el 38 % y el 88 % del ancho).
+   La tira lleva las fotos dos veces y sube exactamente lo que mide una vuelta: bucle sin saltos.
+   --------------------------------------------------------------------------------------------- */
+.home-stage {
+  --step: 125vw; /* alto de cada fila */
+  --start: 22vw; /* móvil: la primera foto algo más abajo, separada de la cabecera */
+  --w: 62vw; /* ancho de cada foto */
+  --rows: var(--rows-m);
+  --dur: var(--dur-m);
+  position: relative;
+  /* Toda la pantalla, también bajo el notch y la barra de Safari (fotos por detrás). */
+  height: 100lvh;
+  /* Fondo propio: el texto del drop (blanco con «exclusión») se mezcla con él. Sin fondo, mientras
+     dura el fundido de entrada de la página el texto no veía el crema y salía blanco. */
+  background: var(--background);
+  overflow: hidden;
+}
+/* En la home no hay pie ni scroll de la página: solo la tira de fotos, que se mueve sola y también
+   a mano (rueda o dedo, components/HomeStage.tsx, que la mueve sin hacer scroll). La clase
+   `is-home` la pone en <html> components/HomeLock.tsx mientras la home está en pantalla. (No vale
+   :has(.home-stage): al navegar, Next.js guarda la home oculta en la página para volver rápido
+   y el bloqueo seguía activo en las demás páginas.) */
+/* Móvil: en Safari del iPhone (barra flotante de abajo), 100lvh no llega hasta el borde de la
+   pantalla: debajo de la barra se veía una franja crema lisa en vez de fotos. Se alarga la tira
+   por abajo; lo que sobra queda fuera de la pantalla (la home no tiene scroll). */
+@media (max-width: 1023px) {
+  .home-stage {
+    height: calc(100lvh + var(--safe-bottom) + 300px);
+  }
+}
+html.is-home,
+html.is-home body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* Safari (iOS) pinta la zona del notch del color de la cabecera si está fija («fixed») y salía
+   crema liso. La home no tiene scroll, así que allí la cabecera puede ir en «absolute»: se ve
+   igual y por detrás del notch pasan las fotos. */
+html.is-home body > header {
+  position: absolute;
+}
+.home-stage {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Las fotos de la home no se pueden arrastrar ni seleccionar (son solo para ver). */
+.home-track img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.home-track {
+  position: absolute;
+  inset: 0 0 auto;
+  animation: home-scroll var(--dur) linear infinite;
+  will-change: transform;
+}
+.home-set {
+  position: relative;
+  height: calc(var(--rows) * var(--step));
+}
+.home-item {
+  --row: var(--rm);
+  --ar: 1.25; /* alto / ancho: vertical 4:5 */
+  position: absolute;
+  top: calc(var(--row) * var(--step) + (var(--step) - var(--w) * var(--ar)) / 2 + var(--start));
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--background-dark);
+}
+/* Fotos horizontales: 4:3, con el mismo ancho que las verticales (centradas en su hueco). */
+.home-item[data-landscape] {
+  --ar: 0.75;
+  aspect-ratio: 4 / 3;
+}
+@keyframes home-scroll {
+  to {
+    transform: translateY(calc(-1 * var(--rows) * var(--step)));
+  }
+}
+@media (min-width: 1024px) {
+  .home-stage {
+    --step: 20.5vw;
+    --w: 12vw;
+    --start: 0px;
+    --rows: var(--rows-d);
+    --dur: var(--dur-d);
+  }
+  .home-item {
+    --row: var(--rd);
+  }
+  .home-item[data-slot="0"] {
+    left: calc(13.03% - var(--w) / 2);
+  }
+  .home-item[data-slot="1"] {
+    left: calc(62.73% - var(--w) / 2);
+  }
+  .home-item[data-slot="2"] {
+    left: calc(37.83% - var(--w) / 2);
+  }
+  .home-item[data-slot="3"] {
+    left: calc(87.53% - var(--w) / 2);
+  }
+}
+/* Sin subida sola: se mueve solo a mano (components/HomeStage.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .home-track {
+    animation: none;
+  }
+}
+
+/* Anuncio del drop: centrado en escritorio, arriba en móvil. Detrás, un desenfoque suave y
+   pegado al texto. El texto va en blanco con fusión «exclusión»: sobre el crema se ve
+   casi negro y sobre las fotos, invertido, así siempre se lee. (El desenfoque va en un gemelo
+   aparte, .drop-banner-blur: dentro del anuncio, Safari no lo pinta.) Al pasar el ratón por el
+   texto, aparece un velo que desenfoca toda la pantalla (.home-veil). */
+.drop-banner {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--header-h) + 50px);
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  color: #fff;
+  font-size: var(--fs-lg); /* como los títulos de las páginas */
+}
+/* Fondo desenfocado que se desvanece hacia abajo: la franja de arriba del anuncio del drop (móvil). El crema de la web y el desenfoque, enteros arriba y luego se
+   desvanecen hasta desaparecer abajo, en curva suave (sin línea ni escalones). */
+:root {
+  --fade-bg: linear-gradient(
+      to bottom,
+      rgb(243 240 231 / 1) 0%,
+      rgb(243 240 231 / 1) 45%,
+      rgb(243 240 231 / 0.97) 51%,
+      rgb(243 240 231 / 0.91) 57%,
+      rgb(243 240 231 / 0.82) 63%,
+      rgb(243 240 231 / 0.7) 69%,
+      rgb(243 240 231 / 0.56) 75%,
+      rgb(243 240 231 / 0.41) 81%,
+      rgb(243 240 231 / 0.27) 87%,
+      rgb(243 240 231 / 0.14) 92%,
+      rgb(243 240 231 / 0.05) 96%,
+      rgb(243 240 231 / 0) 100%
+    );
+  --fade-mask: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 50%,
+      rgb(0 0 0 / 0.94) 58%,
+      rgb(0 0 0 / 0.82) 66%,
+      rgb(0 0 0 / 0.64) 74%,
+      rgb(0 0 0 / 0.43) 82%,
+      rgb(0 0 0 / 0.22) 90%,
+      rgb(0 0 0 / 0.07) 96%,
+      transparent 100%
+    );
+}
+.drop-banner-blur {
+  z-index: 1;
+  pointer-events: none;
+}
+/* Escritorio: sin fondo detrás del anuncio (solo en móvil, la franja de arriba). */
+@media (min-width: 1024px) {
+  .drop-banner-blur {
+    display: none;
+  }
+}
+.drop-banner-blur::before {
+  content: "";
+  position: absolute;
+  inset: -24px -48px;
+  z-index: -1;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  pointer-events: none;
+}
+/* Móvil (diseño): el desenfoque es una franja de lado a lado, desde arriba del todo (también
+   bajo el notch) hasta algo por debajo del anuncio, en degradado de más a menos. */
+@media (max-width: 1023px) {
+  .drop-banner-blur {
+    left: -20px;
+    right: -20px;
+    top: 0;
+    transform: none;
+    height: calc(var(--header-h) + 238px);
+  }
+  .drop-banner-blur > * {
+    display: none;
+  }
+  .drop-banner-blur::before {
+    inset: 0;
+    /* Desenfoque de 15 px y el crema de la web: enteros en la parte de arriba (hasta pasado el
+       anuncio) y luego se desvanecen hasta desaparecer abajo. El paso de uno a otro va en curva
+       suave (muchos puntos intermedios), para que no se note una línea ni escalones de color. */
+    -webkit-backdrop-filter: blur(15px);
+    backdrop-filter: blur(15px);
+    background: var(--fade-bg);
+    -webkit-mask-image: var(--fade-mask);
+    mask-image: var(--fade-mask);
+  }
+  /* El texto del anuncio, siempre negro (sin la fusión «exclusión» del escritorio). */
+  .drop-banner.drop-banner:not(.drop-banner-blur) {
+    mix-blend-mode: normal;
+  }
+  .drop-banner.drop-banner,
+  .drop-banner.drop-banner a,
+  .drop-banner.drop-banner button {
+    color: var(--foreground);
+  }
+}
+.drop-banner:not(.drop-banner-blur) {
+  mix-blend-mode: exclusion;
+}
+.drop-banner a,
+.drop-banner button {
+  color: #fff;
+}
+.drop-banner-text {
+  display: block;
+  line-height: 1.35;
+}
+@media (min-width: 1024px) {
+  .drop-banner {
+    /* Como mucho 17 px; en ventanas estrechas más pequeño, para que no se monte sobre las fotos de
+       las columnas 2 y 3 (que están a ~16 % del ancho de distancia). */
+    font-size: min(var(--fs-lg), 1.15vw);
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+.home-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  background: rgb(243 240 231 / 0.15);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .home-stage:has(.drop-banner-text:hover) .home-veil {
+    opacity: 1;
+  }
+}
+
+/* Fondo de los bloques finales: crema oscuro que pasa al crema del pie. Se ve como antes (oscuro
+   casi todo el bloque y aclarando al final), pero sin un punto fijo donde empieza el degradado:
+   va aclarando poco a poco desde arriba y cada vez más deprisa (curva suave, sin escalones). */
+/* Tienda (components/ProductGrid.tsx).
+   - Móvil: un producto por fila, la foto en la 1-3 y, a su derecha (con el hueco de la rejilla),
+     el nombre y el precio, centrados en vertical con la foto (como en escritorio).
+   - Escritorio (10 columnas): la lista va de la columna 3 a la 10, 2 productos por fila (3-6 y
+     7-10); en cada uno, la foto de 2 columnas y, a su derecha (con el hueco de la rejilla), el
+     nombre y el precio, centrados en vertical con la foto. */
+/* Tarjeta de la tienda: la foto y, a su derecha (pegados, con el hueco de la rejilla), el nombre y
+   el precio, centrados con ella. Móvil: la foto de 3 columnas; escritorio, de 2 (abajo). */
+.product-grid .product-card {
+  display: grid;
+  grid-template-columns: calc(3 * var(--col) + 2 * var(--gutter)) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  align-items: center;
+}
+/* El bloque del nombre y el precio (2.º hijo: el 1.º es la foto), sin su margen de arriba. */
+.product-grid .product-card > :nth-child(2) {
+  margin-top: 0;
+}
+@media (max-width: 1023px) {
+  .product-grid > * {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .product-grid {
+    grid-template-columns: repeat(2, calc(4 * var(--col) + 3 * var(--gutter)));
+    justify-content: space-between;
+    column-gap: var(--gutter);
+  }
+  .product-grid > * {
+    grid-column: auto;
+  }
+  .product-grid .product-card {
+    grid-template-columns: calc(2 * var(--col) + var(--gutter)) minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Cabecera sobre fondos oscuros y con el menú abierto.
+   --------------------------------------------------------------------------------------------- */
+/* Cabecera en blanco mientras pasa por encima de la barra (components/HeaderTone.tsx). Con el
+   menú o el carrito abiertos, normal (su panel es claro). */
+body > header {
+  transition: color 0.3s ease;
+}
+body > header img {
+  transition: filter 0.3s ease;
+}
+/* Con el menú abierto (components/MainMenu.tsx), la cabecera va por encima del menú, pero sin
+   recoger clics (pasan al menú: pulsar fuera de un enlace lo cierra) y con todo oculto (abajo). */
+html[data-menu-open] body > header {
+  z-index: 45;
+  pointer-events: none;
+}
+/* Con el menú abierto, el logo y «Carrito» se ocultan (con un fundido); «Menu», que pasa a ser
+   «Cerrar», se queda y se puede pulsar. */
+html[data-menu-open] body > header [data-header-item]:not([data-header-menu]) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Con el carrito abierto (components/CartDrawer.tsx), la cabecera va por encima del panel, pero solo
+   con el logo a la vista (y se puede pulsar); «Carrito» y «Menu» se ocultan («Cerrar» es el del
+   panel). */
+html[data-cart-open] body > header {
+  z-index: 55;
+  pointer-events: none;
+}
+html[data-cart-open] body > header [data-header-item]:not([data-header-logo]) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* En móvil, con el carrito abierto, tampoco el logo: en su sitio va «Carrito» (el del panel). En
+   escritorio el logo (a la izquierda) sigue a la vista: el panel lateral va a la derecha. */
+@media (max-width: 1023px) {
+  html[data-cart-open] body > header [data-header-logo] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+html[data-menu-open] body > header [data-header-menu] {
+  pointer-events: auto;
+}
+/* Sobre un fondo oscuro, en blanco solo los elementos de la cabecera que quedan encima de él
+   (components/HeaderTone.tsx les pone data-claro): p. ej. el banner de la ficha, que no ocupa todo
+   el ancho, deja «Menu» y el logo en blanco y «Carrito» en negro. */
+body > header [data-header-item] {
+  transition:
+    color 0.3s ease,
+    opacity 0.3s ease;
+}
+html:not([data-menu-open]) body > header [data-header-item][data-claro] {
+  color: #fff;
+}
+html:not([data-menu-open]) body > header [data-header-item][data-claro] img {
+  filter: invert(1);
+}
+
+/* Autorrelleno de formularios: sin el fondo amarillo o azul del navegador (Chrome, Safari, Edge,
+   Firefox). El texto mantiene el color de la web. */
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  box-shadow: 0 0 0 1000px var(--background) inset;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+input:autofill,
+textarea:autofill,
+select:autofill {
+  box-shadow: 0 0 0 1000px var(--background) inset;
+  filter: none;
+}
+
+/* Tiras con scroll horizontal (p. ej. «Productos relacionados» en móvil): sin barra de scroll. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
