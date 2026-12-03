@@ -5,8 +5,9 @@ import { COUNTRIES } from "@/lib/countries";
 import { formatMoney } from "@/lib/format";
 
 /**
- * Envío en el carrito lateral: país y código postal, y el precio a domicilio de Packlink PRO (más
- * embalaje) en cuanto se escribe el código. El pago de Stripe usa ese mismo destino y precio.
+ * Envío en el carrito lateral: país y código postal, y el precio a domicilio de Packlink PRO (el
+ * más barato, más embalaje) en cuanto se escribe el código. El pago de Stripe usa ese mismo
+ * destino y precio.
  * Si Packlink no está conectado o no responde, el envío se elige en el pago (zonas por peso).
  */
 export type ShippingState =
