@@ -11,8 +11,18 @@ export const SITE_DESCRIPTION =
   "Cerámica hecha a mano por Claudia Vidal: piezas únicas, colecciones y encargos.";
 
 /** Dirección pública de la web (variable SITE_URL; en local, localhost). */
-// SITE_URL (el dominio real); si no está, la dirección que da Netlify (URL); en local, localhost.
-export const siteUrl = () => (process.env.SITE_URL || process.env.URL || "http://localhost:3000").replace(/\/+$/, "");
+/**
+ * Dirección pública de la web (SEO, correos y vuelta desde el pago):
+ * - Producción: SITE_URL (el dominio real) o, si no está, la que da Netlify (URL).
+ * - Ramas de prueba de Netlify (p. ej. «dev»): su propia dirección (DEPLOY_PRIME_URL, la pone
+ *   Netlify sola), así el pago vuelve a la web de prueba y no a la de verdad.
+ * - En local: SITE_URL o localhost.
+ */
+export const siteUrl = () => {
+  const env = process.env;
+  const preview = env.CONTEXT && env.CONTEXT !== "production" ? env.DEPLOY_PRIME_URL : "";
+  return (preview || env.SITE_URL || env.URL || "http://localhost:3000").replace(/\/+$/, "");
+};
 
 /** Texto plano de un HTML, recortado a `max` caracteres (sin cortar palabras). */
 export function plainText(html: string | null | undefined, max = 160): string {
