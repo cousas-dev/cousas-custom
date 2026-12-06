@@ -23,15 +23,22 @@ export type CookieCategory = {
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
 export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 
+// Lo que la web guarda de verdad (revisado en el código). Además de cookies, el navegador guarda
+// algunos datos en su almacenamiento (localStorage / sessionStorage): también se enumeran, porque la
+// normativa los trata igual que las cookies.
 const necessary: CookieCategory = {
   id: "necessary",
   title: "Cookies necesarias",
   description:
-    "Son imprescindibles para que la tienda funcione: guardan los productos de tu carrito y tus preferencias de cookies, y permiten a la pasarela de pago (Stripe) procesar tu pedido de forma segura. Sin ellas la web no funciona correctamente, por eso no se pueden desactivar.",
+    "Son imprescindibles para que la tienda funcione: guardan tu carrito, el destino del envío y tus preferencias de cookies, y permiten a la pasarela de pago (Stripe) procesar tu pedido de forma segura. No se usan para seguirte ni para publicidad, y por eso no se pueden desactivar.",
   cookies: [
-    { name: "cousas_consent", provider: "Cousas", type: "Propia", retention: "1 año", purpose: "Recuerda tus preferencias de cookies." },
-    { name: "cousas-carrito", provider: "Cousas", type: "Propia", retention: "Hasta que vacíes el carrito", purpose: "Guarda los productos de tu carrito en tu navegador." },
-    { name: "Cookies de Stripe", provider: "Stripe", type: "De terceros", retention: "Variable", purpose: "Solo en la página de pago de Stripe (checkout.stripe.com): seguridad y prevención del fraude." },
+    { name: "cousas_consent", provider: "Cousas", type: "Propia", retention: "1 año", purpose: "Cookie que recuerda tus preferencias de cookies." },
+    { name: "cousas_pago", provider: "Cousas", type: "Propia", retention: "36 minutos", purpose: "Cookie que identifica el pago que tienes a medias, para cancelarlo si vuelves a la tienda sin pagar y que las piezas no queden reservadas." },
+    { name: "cousas-carrito", provider: "Cousas", type: "Propia", retention: "Hasta que vacíes el carrito o hagas el pedido", purpose: "Almacenamiento del navegador (localStorage) con los productos de tu carrito." },
+    { name: "cousas-envio", provider: "Cousas", type: "Propia", retention: "Hasta que borres los datos del navegador", purpose: "Almacenamiento del navegador (localStorage) con el país y el código postal que escribiste, para calcular el envío." },
+    { name: "cousas-pago", provider: "Cousas", type: "Propia", retention: "Hasta que cierres la pestaña", purpose: "Almacenamiento de la pestaña (sessionStorage) con el pago en curso, para cancelarlo si vuelves atrás desde la página de pago." },
+    { name: "cousas-reload:*", provider: "Cousas", type: "Propia", retention: "Hasta que cierres la pestaña", purpose: "Almacenamiento de la pestaña (sessionStorage) que evita recargar una página una y otra vez si falla al cargar." },
+    { name: "Cookies de Stripe", provider: "Stripe", type: "De terceros", retention: "Variable", purpose: "Solo en la página de pago de Stripe (checkout.stripe.com), no en esta web: seguridad y prevención del fraude." },
   ],
 };
 
