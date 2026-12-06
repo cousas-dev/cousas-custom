@@ -11,17 +11,20 @@ import { Shuffle } from "./Shuffle";
 export function ProductRow({ title, products, shuffle = false }: { title: string; products: Product[]; shuffle?: boolean }) {
   if (!products.length) return null;
   return (
-    <section className="block-gap">
+    <section className="product-row block-gap">
       <div className="flex items-baseline justify-between px-[var(--margin)]">
         <h2>{title}</h2>
         <Link href="/tienda">Ver todo</Link>
       </div>
-      {/* El deslizamiento queda dentro de la fila (overflow): la página no se ensancha. */}
-      <div className="no-scrollbar mt-[30px] flex gap-[var(--gutter)] overflow-x-auto px-[var(--margin)]">
+      {/* El deslizamiento queda dentro de la fila (overflow): la página no se ensancha. «relative»
+          hace falta: sin él, lo que va en absolute dentro de las tarjetas (los textos solo para lectores
+          de pantalla de las casillas de color, sr-only) no se quedaba dentro de la fila sino que se
+          colocaba respecto a la página, fuera de la pantalla, y el móvil la ensanchaba (se veía alejada). */}
+      <div className="no-scrollbar relative mt-[30px] flex gap-[var(--gutter)] overflow-x-auto px-[var(--margin)]">
         {/* shuffle: en orden aleatorio en cada visita. */}
         <Shuffle enabled={shuffle}>
           {products.map((p) => (
-            <div key={p.id} className="w-[var(--w4)] shrink-0 lg:w-[var(--w3)]">
+            <div key={p.id} className="product-row-card">
               <ProductCard product={p} variant="related" />
             </div>
           ))}

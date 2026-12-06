@@ -81,7 +81,7 @@ export function CookieBanner() {
           {hasOptional
             ? "Usamos cookies para que la tienda funcione y, con tu permiso, para entender cómo se usa la web y medir nuestras campañas. "
             : "Solo usamos las cookies que la tienda necesita para funcionar: tu carrito, el pago y tu sesión. "}
-          <Link href={POLICY_URL} className="underline underline-offset-2">
+          <Link href={POLICY_URL}>
             Más información
           </Link>
         </p>
@@ -126,7 +126,7 @@ export function CookieBanner() {
             {hasOptional ? ", analizar su uso y medir nuestras campañas" : ""}. Algunas son imprescindibles para
             que la tienda funcione y no se pueden desactivar. Aquí puedes ver para qué sirve cada una
             {hasOptional ? " y elegir cuáles permites" : ""}. Más información en nuestra{" "}
-            <Link href={POLICY_URL} className="underline underline-offset-2" onClick={back}>
+            <Link href={POLICY_URL} onClick={back}>
               política de cookies
             </Link>
             .
@@ -211,7 +211,7 @@ function Category({
       {open && (
         <div className="grid gap-[15px]">
           <p>{category.description}</p>
-          <button type="button" className="justify-self-start underline underline-offset-2" onClick={() => setDetails((v) => !v)} aria-expanded={details}>
+          <button type="button" className="justify-self-start" onClick={() => setDetails((v) => !v)} aria-expanded={details}>
             {details ? "Ocultar detalle de las cookies" : "Ver detalle de las cookies"}
           </button>
           {details && (
