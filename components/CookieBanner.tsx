@@ -75,7 +75,7 @@ export function CookieBanner() {
       <div
         role="dialog"
         aria-label="Cookies"
-        className="fixed bottom-[calc(var(--margin)+env(safe-area-inset-bottom))] right-[var(--margin)] left-[var(--margin)] z-[100] grid gap-[15px] border border-current p-[15px] lg:left-auto lg:w-[320px]"
+        className="fixed bottom-[calc(var(--margin)+env(safe-area-inset-bottom))] right-[var(--margin)] left-[var(--margin)] z-[100] grid gap-[15px] border border-current bg-white p-[15px] lg:left-auto lg:w-[320px]"
       >
         <p>
           {hasOptional
@@ -106,7 +106,7 @@ export function CookieBanner() {
     <div
       role="dialog"
       aria-labelledby="cookie-prefs-title"
-      className="fixed bottom-[calc(var(--margin)+env(safe-area-inset-bottom))] right-[var(--margin)] left-[var(--margin)] z-[100] flex max-h-[calc(100svh-2*var(--margin))] flex-col gap-[15px] border border-current p-[15px] lg:left-auto lg:w-[320px]"
+      className="fixed bottom-[calc(var(--margin)+env(safe-area-inset-bottom))] right-[var(--margin)] left-[var(--margin)] z-[100] flex max-h-[calc(100svh-2*var(--margin))] flex-col gap-[15px] border border-current bg-white p-[15px] lg:left-auto lg:w-[320px]"
     >
       <div className="flex shrink-0 items-center justify-between">
         <h2 id="cookie-prefs-title">Cookies</h2>

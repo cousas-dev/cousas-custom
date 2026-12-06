@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { HideOnHome } from "@/components/HideOnHome";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ConsentScripts } from "@/components/ConsentScripts";
 import { Geist } from "next/font/google";
@@ -35,7 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Header />
         <main>{children}</main>
-        <Footer />
+        <HideOnHome>
+          <Footer />
+        </HideOnHome>
         {/* Arranque (zoom de los campos en iPhone): public/boot.js. */}
         <script async src="/boot.js" />
         <CookieBanner />

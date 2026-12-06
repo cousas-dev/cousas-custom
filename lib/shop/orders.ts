@@ -21,7 +21,8 @@ export type OrderView = {
   email: string;
   phone: string;
   firstName: string;
-  items: { id: string; name: string; quantity: number; total: number; image: string | null }[];
+  /** name: la pieza; variant: su color (o ""). */
+  items: { id: string; name: string; variant: string; quantity: number; total: number; image: string | null }[];
   /** Lo comprado, «clave:unidades» (para devolver las piezas al stock). */
   itemKeys: string;
   shippingName: string;
@@ -81,8 +82,17 @@ export function toOrderView(s: Stripe.Checkout.Session): OrderView {
     firstName: name.split(" ")[0] ?? "",
     items: (s.line_items?.data ?? []).map((li) => {
       const product = li.price?.product;
-      const image = product && typeof product === "object" && "images" in product ? (product.images?.[0] ?? null) : null;
-      return { id: li.id, name: li.description ?? "", quantity: li.quantity ?? 1, total: (li.amount_total ?? 0) / 100, image };
+      const p = product && typeof product === "object" && "images" in product ? product : null;
+      const image = p?.images?.[0] ?? null;
+      // Nombre y color por separado (app/api/checkout, metadata); pedidos de antes: el nombre de Stripe.
+      return {
+        id: li.id,
+        name: p?.metadata?.name || li.description || "",
+        variant: p?.metadata?.variant ?? "",
+        quantity: li.quantity ?? 1,
+        total: (li.amount_total ?? 0) / 100,
+        image,
+      };
     }),
     itemKeys: s.metadata?.items ?? "",
     // La tarifa elegida en el pago (pedidos antiguos: la zona del carrito, en los metadatos).

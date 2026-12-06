@@ -16,11 +16,6 @@ html.site body {
   background: #fff;
   color: #000;
 }
-html.site :is(h1, h2, h3, h4, p, a, button, input, select, textarea, label, li, dt, dd, span, small, strong) {
-  font-size: 12px;
-  font-family: inherit;
-  font-weight: inherit;
-}
 
 /* Enlaces sin subrayado, en toda la web (también los de los textos del Studio y las cookies). */
 html.site a {
@@ -65,11 +60,6 @@ html.site a:not(:has(img)) {
   border-color: var(--error);
 }
 
-/* Ventanas (carrito y cookies): fondo blanco para poder leerlas (el velo de detrás del carrito no). */
-html.site :is(.fixed[role="dialog"], .fixed.touch-none):not([aria-hidden="true"]) {
-  background: #fff;
-}
-
 /* Rejilla del diseño (las líneas de guía): 6 columnas en móvil y 10 en escritorio, con 15 px de
    margen y 15 de separación. --col: ancho de una columna; --w2, --w3, --w4: de 2, 3 y 4 columnas
    (con sus separaciones). */
@@ -104,10 +94,10 @@ html.site :is(.fixed[role="dialog"], .fixed.touch-none):not([aria-hidden="true"]
   background: #f5f5f5;
 }
 
-/* Comienzo de las páginas, debajo de la cabecera: móvil, a 100 px del borde de arriba del
-   navegador (100 menos el alto de la cabecera); escritorio, 50 px por debajo de la cabecera. */
+/* Comienzo de las páginas, debajo de la cabecera: móvil, a 120 px del borde de arriba del
+   navegador (120 menos el alto de la cabecera); escritorio, 50 px por debajo de la cabecera. */
 .page-top {
-  padding-top: calc(100px - var(--header-h));
+  padding-top: calc(120px - var(--header-h));
 }
 @media (min-width: 1024px) {
   .page-top {
@@ -157,11 +147,6 @@ html.site :is(.fixed[role="dialog"], .fixed.touch-none):not([aria-hidden="true"]
   position: relative;
   height: calc((var(--count) - 1) * var(--step) + var(--hh));
 }
-/* En la home no hay pie: solo las fotos (también al recargar). */
-html.site body:has(.home-page) > footer {
-  display: none;
-}
-
 /* Copias seguidas (components/InfiniteUp.tsx): la misma separación que entre filas. */
 .home-gallery + .home-gallery {
   margin-top: calc(var(--step) - var(--hh));

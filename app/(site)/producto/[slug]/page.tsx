@@ -252,7 +252,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       </section>
 
       {/* ---------- Móvil ---------- */}
-      {/* La primera foto arriba (a 100 px del borde: 50 de la cabecera + 50), la descripción, y a
+      {/* La primera foto arriba (móvil: a 120 px del borde, .page-top), la descripción, y a
           150 px las demás fotos y el aviso. */}
       <section className="page-grid page-top lg:hidden">
         {slot((imgs) => (

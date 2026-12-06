@@ -35,7 +35,7 @@ export default function ShopPage() {
       </Suspense>
       <div className="page-grid page-top">
         <div className="col-span-6 mb-[40px] lg:col-span-1 lg:mb-0">
-          <h1 className="center-sticky">Tienda</h1>
+          <h1 className="center-sticky max-lg:text-[14px]">Tienda</h1>
         </div>
         {/* Mientras llegan las piezas, un hueco del alto de la pantalla (que no asome el pie). */}
         <Suspense fallback={<div className="col-span-6 min-h-svh lg:col-span-9 lg:col-start-2" />}>

@@ -8,7 +8,7 @@ export function MessagePage({ title, children }: { title: React.ReactNode; child
   return (
     <div className="page-grid page-top">
       <div className="col-span-6 lg:col-span-1">
-        <h1 className="center-sticky">{title}</h1>
+        <h1 className="center-sticky max-lg:text-[14px]">{title}</h1>
       </div>
       <div className="col-span-6 mt-[40px] lg:col-span-3 lg:col-start-7 lg:row-start-1 lg:mt-0">
         {/* Caja del alto de la pantalla desde su borde de arriba (como .center-sticky) y el contenido

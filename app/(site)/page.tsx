@@ -34,12 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default function HomePage() {
   return (
-    // .home-page: en la home no hay pie (globals.css). Mientras llega, un hueco del alto de la pantalla.
-    <div className="home-page">
-      <Suspense fallback={<div className="min-h-svh" />}>
-        <HomeContent />
-      </Suspense>
-    </div>
+    // Sin pie en la home (components/HideOnHome.tsx). Mientras llega, un hueco del alto de la pantalla.
+    <Suspense fallback={<div className="min-h-svh" />}>
+      <HomeContent />
+    </Suspense>
   );
 }
 

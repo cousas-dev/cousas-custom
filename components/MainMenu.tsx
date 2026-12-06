@@ -14,7 +14,7 @@ const noopSubscribe = () => () => {};
  * Menú de la cabecera (sin caja propia: cada pieza es un elemento de su fila).
  * - Escritorio: «Menu» a la izquierda; al pasar el ratón, las páginas en su sitio, una debajo de otra.
  * - Móvil: «Menu» a la izquierda; al pulsarlo se abre a pantalla completa, en blanco (como el
- *   carrito): arriba «Cerrar» (en el sitio de «Menu») y el logo en el centro, y las páginas en la columna 1, a 100 px del borde de arriba y separadas 5 px.
+ *   carrito): arriba «Cerrar» (en el sitio de «Menu») y el logo en el centro, y las páginas en la columna 1, a 120 px del borde de arriba y separadas 5 px.
  * La página en la que se está no sale. Se cierra al pulsar una página, con Esc y al cambiar de página.
  */
 export function MainMenu({ links }: { links: NavLink[] }) {
@@ -84,7 +84,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             aria-modal="true"
             aria-label="Menú"
             inert={!open}
-            className={`fixed inset-0 z-50 touch-none transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
+            className={`fixed inset-0 z-50 touch-none bg-white transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
           >
             {/* Como la cabecera: «Cerrar» en el sitio de «Menu» (izquierda) y el logo en el centro. */}
             <div className="page-grid relative h-[var(--header-h)] items-center">
@@ -96,7 +96,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
                 <img src="/logo-cousas-negro.svg" alt="Cousas" width={90} height={33} className="block h-auto w-[90px]" />
               </Link>
             </div>
-            <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-[100px]">
+            <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-[120px]">
               <ul className="col-span-3 grid gap-[5px]">
                 {visible.map((item) => (
                   <li key={item.href}>

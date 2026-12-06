@@ -57,11 +57,9 @@ function googleCalendarUrl(
 }
 
 /**
- * Anuncio del próximo drop en la home: colección, fecha y cuenta atrás, en blanco con fusión
- * «exclusión» (se lee sobre el crema y sobre las fotos que pasan por debajo). Al pasar el ratón, las
- * fotos de detrás se desenfocan (globals.css, «Home»). Al pulsarlo se abre Google Calendar con el
- * evento ya rellenado, para guardarlo. Al llegar a cero
- * desaparece (la tienda se abre sola: components/DropGate.tsx).
+ * Anuncio del próximo drop en la home: colección, fecha y debajo la cuenta atrás. Al pulsarlo se
+ * abre Google Calendar con el evento ya rellenado, para guardarlo. Al llegar a cero desaparece (la
+ * tienda se abre sola: components/DropGate.tsx).
  */
 export function DropBanner({
   name,
@@ -104,28 +102,14 @@ export function DropBanner({
     </>
   );
 
+  // Al pulsarlo, Google Calendar con el evento ya rellenado.
   return (
-    <>
-      {/* Desenfoque de detrás: un gemelo invisible del texto (mismo tamaño y sitio) aparte del
-        anuncio. En Safari, si el desenfoque va dentro del anuncio (que lleva la fusión
-        «exclusión»), no ve las fotos y no desenfoca nada. */}
-      <div aria-hidden="true">
-        <span className="invisible">{lines}</span>
-      </div>
-      <div>
-        <button
-          type="button"
-          onClick={() =>
-            window.open(
-              googleCalendarUrl(name, date, description),
-              "_blank",
-              "noopener,noreferrer",
-            )
-          }
-        >
-          {lines}
-        </button>
-      </div>
-    </>
+    <button
+      type="button"
+      className="grid text-left"
+      onClick={() => window.open(googleCalendarUrl(name, date, description), "_blank", "noopener,noreferrer")}
+    >
+      {lines}
+    </button>
   );
 }

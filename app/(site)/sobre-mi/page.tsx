@@ -37,7 +37,7 @@ async function SobreMiContent() {
     <>
       <div className="page-grid page-top">
         <div className="col-span-6 mb-[40px] lg:col-span-1 lg:mb-0">
-          <h1 className="center-sticky">{about.title}</h1>
+          <h1 className="center-sticky max-lg:text-[14px]">{about.title}</h1>
         </div>
         <div className="col-span-6 lg:col-span-3 lg:col-start-2 lg:row-start-1">
           <div className="center-sticky max-lg:grid gap-[15px]" dangerouslySetInnerHTML={{ __html: about.html }} />

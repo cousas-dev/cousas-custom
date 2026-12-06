@@ -173,8 +173,11 @@ export async function POST(request: Request) {
           currency: "eur",
           unit_amount: toCents(l.s.price),
           product_data: {
+            // En Stripe, «Jarrón Eter · Arena»; el nombre y el color también por separado (metadata),
+            // para enseñarlos en líneas distintas en «Gracias», los correos y el panel.
             name: l.s.variantName ? `${l.s.name} · ${l.s.variantName}` : l.s.name,
             images: l.s.imageUrl ? [`${l.s.imageUrl}?w=600&fm=jpg&q=85`] : undefined,
+            metadata: { name: l.s.name, variant: l.s.variantName ?? "" },
           },
         },
       })),

@@ -112,6 +112,7 @@ async function Order({ params }: PageProps<"/admin/pedidos/[id]">) {
                   <span className="flex-1">
                     {i.name}
                     {i.quantity > 1 && <span className={ui.muted}> × {i.quantity}</span>}
+                    {i.variant && <span className={`block text-[13px] ${ui.muted}`}>{i.variant}</span>}
                   </span>
                   <span className="tabular-nums">{formatMoney(i.total, "EUR")}</span>
                 </li>

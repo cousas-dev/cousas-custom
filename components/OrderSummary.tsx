@@ -18,8 +18,6 @@ export function OrderSummary({ order }: { order: OrderView }) {
     <div className="grid gap-[50px]">
       <ul className="grid gap-y-[var(--gutter)]">
         {order.items.map((item) => {
-          // En Stripe la pieza va como «Jarrón Eter · Arena» (app/api/checkout): el color, debajo.
-          const [name, ...variant] = item.name.split(" · ");
           return (
             <li key={item.id} className="grid grid-cols-6 gap-x-[var(--gutter)] lg:grid-cols-3">
               {/* La foto: 2 de 6 en móvil (como en el carrito); en escritorio, una columna de la web (de 3). */}
@@ -30,8 +28,8 @@ export function OrderSummary({ order }: { order: OrderView }) {
                 )}
               </div>
               <div className="col-span-4 lg:col-span-2">
-                {row(name, formatMoney(item.total))}
-                {variant.length > 0 && <p>{variant.join(" · ")}</p>}
+                {row(item.name, formatMoney(item.total))}
+                {item.variant && <p>{item.variant}</p>}
                 {item.quantity > 1 && <p>Cantidad: {item.quantity}</p>}
               </div>
             </li>

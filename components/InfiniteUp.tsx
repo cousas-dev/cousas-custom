@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef } from "react";
 /**
  * Home: fotos también hacia arriba. Dentro van varias copias de la galería (las de arriba, repetidas;
  * la última, la de verdad: data-gallery-copy en cada una). Al entrar, la página se coloca con la
- * última copia a 100 px del borde de arriba, así que si se hace scroll hacia arriba hay fotos; y si se llega
+ * última copia a 100 px del borde de arriba (120 en móvil), así que si se hace scroll hacia arriba hay fotos; y si se llega
  * cerca del principio, salta una copia hacia abajo sin que se note (las copias son iguales): hacia
  * arriba no se acaba nunca. Hacia abajo, la galería termina y sigue el pie.
  */
@@ -20,13 +20,14 @@ export function InfiniteUp({ children }: { children: React.ReactNode }) {
     const top = (n: HTMLElement) => n.getBoundingClientRect().top + window.scrollY;
     // Distancia entre una copia y la siguiente (lo que se salta).
     const period = () => top(copies[1]) - top(copies[0]);
-    // Al entrar, la galería de verdad empieza a 100 px del borde de arriba de la pantalla (móvil y
-    // escritorio). Si la página ya viene más abajo (al recargar), se deja donde estaba.
+    // Al entrar, la galería de verdad empieza a 100 px del borde de arriba de la pantalla en
+    // escritorio y a 120 en móvil (como el resto de páginas). Si la página ya viene más abajo (al recargar), se deja donde estaba.
     // Se repite en los dos fotogramas siguientes: al entrar desde otra página, Next.js sube la página
     // arriba del todo justo después (y en el móvil a veces el navegador recoloca el scroll al cargar),
     // y eso deshacía la colocación.
     const place = () => {
-      const start = top(copies[copies.length - 1]) - 100;
+      const gap = window.matchMedia("(min-width: 1024px)").matches ? 100 : 120;
+      const start = top(copies[copies.length - 1]) - gap;
       if (window.scrollY < start - 1) window.scrollTo(0, start);
     };
     place();

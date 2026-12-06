@@ -15,4 +15,3 @@ export const EU_UK = [
   "RO", "BG", "GR", "CY", "MT", "EE", "LV", "LT", "GB",
 ];
 
-export const countryName = (code: string) => COUNTRIES.find((c) => c.value === code)?.title ?? code;

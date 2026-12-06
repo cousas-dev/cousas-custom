@@ -22,20 +22,18 @@ async function EncargosContent() {
     getProducts({ perPage: 48 }).catch(() => []),
   ]);
   const title = page?.title ?? "Encargos";
-  // Sin la frase «Te contestaré en cuanto me sea posible.» del final del texto del Studio (se
-  // quitó del diseño). Lo ideal es borrarla también en Studio → Páginas → «Encargos».
-  const html = (page?.html ?? "").replace(/\s*Te contestaré en cuanto me sea posible\.?/g, "");
+  const html = page?.html ?? "";
   return (
     <>
       <div className="page-grid page-top">
         <div className="col-span-6 mb-[40px] lg:col-span-1 lg:mb-0">
-          <h1 className="center-sticky">{decodeEntities(title)}</h1>
+          <h1 className="center-sticky max-lg:text-[14px]">{decodeEntities(title)}</h1>
         </div>
         <div className="col-span-6 lg:col-span-3 lg:col-start-7 lg:row-start-1">
           <div className="center-sticky">
             <div className="grid gap-[15px]" dangerouslySetInnerHTML={{ __html: html }} />
             <div className="mt-[50px]">
-              <EncargoForm types={types} split />
+              <EncargoForm types={types} />
             </div>
           </div>
         </div>

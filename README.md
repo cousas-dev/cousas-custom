@@ -53,5 +53,5 @@ Pagos: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 ## Scripts (`npx sanity exec scripts/<nombre>.mjs --with-user-token`)
 
 - `borrar-reservas.mjs`: borra las piezas apartadas en pagos a medias (tras pruebas).
-- `foto-principal.mjs`, `sobre-mi.mjs`: migraciones ya hechas (se pueden repetir sin peligro).
+- `revisar-sanity.mjs`: revisa que los campos del Studio estén bien rellenados (`-- --arreglar` corrige lo que puede).
 - `limpiar-medios.mjs`, `probar-packlink.mjs`: utilidades.

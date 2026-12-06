@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { turnstileSiteKey } from "@/lib/turnstile-key";
+import { Arrow } from "./Arrow";
 import { Turnstile, type TurnstileState } from "./Turnstile";
 
 /**
@@ -19,10 +20,7 @@ const MAX_TOTAL_MB = 4;
  * envían tal cual.
  */
 async function shrinkImage(file: File): Promise<File> {
-  if (
-    !/^image\/(jpeg|png|webp)$/.test(file.type) ||
-    file.size < 700 * 1024
-  )
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 700 * 1024)
     return file;
   try {
     const bitmap = await createImageBitmap(file);
@@ -46,25 +44,15 @@ async function shrinkImage(file: File): Promise<File> {
 }
 
 // Cada campo: el nombre (de marcador) y una línea debajo.
-const FIELD = "block w-full rounded-none border-b border-current bg-transparent pb-[6px] outline-none placeholder:text-current";
+const FIELD =
+  "block w-full rounded-none border-b border-current bg-transparent pb-[6px] outline-none placeholder:text-current";
 
 /**
  * Formulario de encargos (Figma «encargos»): nombre, email, tipo de pieza, descripción y
  * adjuntos (fotos o PDF de referencia). Se envía a /api/encargo, que lo manda por correo
  * con los adjuntos (Studio → Páginas → Encargos).
  */
-export function EncargoForm({
-  types,
-  split = false,
-}: {
-  types: string[];
-  /**
-   * Escritorio (página de Encargos): el formulario va en el bloque fijo de la derecha (subgrid de 5
-   * columnas, de la 6 a la 10 de la página), debajo de los párrafos (fila 2): los
-   * campos en la 6-9 y, debajo, «Enviar» como un enlace de texto.
-   */
-  split?: boolean;
-}) {
+export function EncargoForm({ types }: { types: string[] }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
@@ -72,7 +60,9 @@ export function EncargoForm({
   // Cada envío fallido pide una comprobación nueva a Turnstile (cada respuesta vale una vez).
   const [attempt, setAttempt] = useState(0);
   // Estado de la comprobación anti-robots: no se envía hasta que Cloudflare la ha hecho.
-  const [check, setCheck] = useState<TurnstileState>(turnstileSiteKey ? "loading" : "ready");
+  const [check, setCheck] = useState<TurnstileState>(
+    turnstileSiteKey ? "loading" : "ready",
+  );
   // Se ha intentado enviar con algún campo mal: los que siguen mal, con la línea y el texto en rojo
   // (globals.css, .encargo-intentado). Sin los avisos del navegador (noValidate).
   // El último error fue de los adjuntos (demasiados o demasiado grandes): «Adjuntos» en rojo.
@@ -91,18 +81,20 @@ export function EncargoForm({
   // fuera de la pantalla. Se baja (o sube) hasta él, en el centro de la pantalla.
   const thanksRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (state !== "sent" || !window.matchMedia("(max-width: 1023px)").matches) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    thanksRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    if (state !== "sent" || !window.matchMedia("(max-width: 1023px)").matches)
+      return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    thanksRef.current?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "center",
+    });
   }, [state]);
 
   if (state === "sent") {
     return (
-      <p
-        ref={thanksRef}
-        role="status"
-        
-      >
+      <p ref={thanksRef} role="status">
         Gracias, he recibido tu encargo.
         <br />
         Te contestaré en cuanto me sea posible.
@@ -110,18 +102,10 @@ export function EncargoForm({
     );
   }
 
-  // Debajo del formulario, en absolute (no ocupa sitio: el formulario no se sube ni se mueve), a
-  // 10 px: el aviso de error (si lo hay) y la lista de adjuntos elegidos, cada uno con «Quitar»
-  // justo al lado de su nombre. Normal: justo debajo de Adjuntos y Enviar. split: debajo de todo
-  // el formulario (Adjuntos va en medio, al lado del tipo de pieza), del ancho de los campos.
+  // Debajo del formulario, en absolute (no ocupa sitio: el formulario no se mueve): el aviso de error
+  // (si lo hay) y la lista de adjuntos elegidos, cada uno con «Quitar» al lado de su nombre.
   const notes = (state === "error" || files.length > 0) && (
-    <div
-      className={
-        split
-          ? "absolute left-0 right-0"
-          : "absolute inset-x-0"
-      }
-    >
+    <div className="absolute inset-x-0">
       {state === "error" && (
         <p role="alert" className="text-[var(--error)]">
           {message}
@@ -148,10 +132,6 @@ export function EncargoForm({
     </div>
   );
 
-  // split: en escritorio, dos columnas (nombre y email; tipo de pieza y adjuntos) y la descripción a
-  // todo el ancho; en móvil, todo en una columna.
-  const half = "";
-
   return (
     <form
       className={`relative grid gap-[20px] ${tried ? "encargo-intentado" : ""}`}
@@ -162,7 +142,9 @@ export function EncargoForm({
           // Los campos que faltan o están mal, en rojo (sin ningún aviso; el cursor, en el primero).
           setTried(true);
           if (state === "error") setState("idle");
-          (e.currentTarget.querySelector(":invalid") as HTMLElement | null)?.focus();
+          (
+            e.currentTarget.querySelector(":invalid") as HTMLElement | null
+          )?.focus();
           return;
         }
         if (check !== "ready") {
@@ -236,7 +218,7 @@ export function EncargoForm({
         autoComplete="name"
         placeholder="Nombre"
         aria-label="Nombre"
-        className={`${FIELD} ${half}`}
+        className={FIELD}
       />
       <input
         name="email"
@@ -245,10 +227,10 @@ export function EncargoForm({
         autoComplete="email"
         placeholder="Email"
         aria-label="Email"
-        className={`${FIELD} ${half}`}
+        className={FIELD}
       />
 
-      <div className={`relative ${half}`}>
+      <div className="relative">
         <select
           name="tipo"
           defaultValue=""
@@ -273,19 +255,24 @@ export function EncargoForm({
           aria-hidden="true"
           className="pointer-events-none absolute right-0 top-[5px]"
         >
-          <path d="M.4.4 5 5 9.6.4" fill="none" stroke="currentColor" strokeWidth="0.75" />
+          <path
+            d="M.4.4 5 5 9.6.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.75"
+          />
         </svg>
       </div>
 
       {/* relative: la lista de adjuntos va debajo, en absolute (así el formulario no se mueve). */}
-      <div className={`relative ${half}`}>
-        <label className={`flex cursor-pointer justify-between gap-[10px] border-b border-current pb-[6px] ${filesBad ? "text-[var(--error)]" : ""}`}>
+      <div className="relative">
+        <label
+          className={`flex cursor-pointer justify-between gap-[10px] border-b border-current pb-[6px] ${filesBad ? "text-[var(--error)]" : ""}`}
+        >
           <span>Adjuntos</span>
           <span className="min-w-0 truncate opacity-40">
             {files.length === 0
-              ? split
-                ? "Referencias, etc"
-                : `Referencias, etc (hasta ${MAX_FILES})`
+              ? "Referencias, etc"
               : `${files.length} de ${MAX_FILES} · añadir más`}
           </span>
           <input
@@ -314,17 +301,7 @@ export function EncargoForm({
             }}
           />
         </label>
-        {!split && (
-          <button
-            type="submit"
-            disabled={state === "sending"}
-          >
-            {state === "sending" ? "Enviando…" : "Enviar"}
-          </button>
-        )}
-        {!split && notes}
       </div>
-
 
       <textarea
         name="descripcion"
@@ -335,36 +312,24 @@ export function EncargoForm({
         className={`${FIELD} resize-none`}
       />
 
-      {split && notes}
+      {notes}
 
       {/* Comprobación anti-robots (invisible salvo que Cloudflare necesite un clic). */}
-      <Turnstile siteKey={turnstileSiteKey} resetSignal={attempt} onState={setCheck}  />
+      <Turnstile
+        siteKey={turnstileSiteKey}
+        resetSignal={attempt}
+        onState={setCheck}
+      />
 
-      {/* split: «Enviar» dentro del formulario, debajo de la descripción, a la izquierda, como un
-          enlace de texto. */}
-      {split && (
-        <button
-          type="submit"
-          disabled={state === "sending"}
-          className="justify-self-start"
-        >
-          <span className="inline-flex items-center gap-[6px]">
-          {/* La misma flecha que «Hacer un encargo» (ficha): corta, con la punta ancha. */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 10 8"
-            width="10"
-            height="8"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="0.75"
-          >
-            <path d="M0 4h9.4M6 0.6 9.4 4 6 7.4" />
-          </svg>
-          {state === "sending" ? "Enviando…" : "Enviar"}
-          </span>
-        </button>
-      )}
+      {/* «Enviar», debajo de la descripción, a la izquierda, como un enlace de texto. */}
+      <button
+        type="submit"
+        disabled={state === "sending"}
+        className="inline-flex items-center gap-[6px] justify-self-start"
+      >
+        <Arrow />
+        {state === "sending" ? "Enviando…" : "Enviar"}
+      </button>
     </form>
   );
 }
