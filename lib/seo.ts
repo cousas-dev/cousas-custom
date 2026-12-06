@@ -10,7 +10,6 @@ export const SITE_NAME = "Cousas";
 export const SITE_DESCRIPTION =
   "Cerámica hecha a mano por Claudia Vidal: piezas únicas, colecciones y encargos.";
 
-/** Dirección pública de la web (variable SITE_URL; en local, localhost). */
 /**
  * Dirección pública de la web (SEO, correos y vuelta desde el pago):
  * - Producción (Vercel, rama «main»): SITE_URL (el dominio real) o, si no está, la de Vercel.
@@ -23,7 +22,11 @@ export const siteUrl = () => {
   const preview = env.CONTEXT && env.CONTEXT !== "production" ? env.DEPLOY_PRIME_URL : "";
   // Vercel: su dirección de producción (si no se ha puesto SITE_URL con el dominio real).
   const vercel = env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
-  return (preview || env.SITE_URL || vercel || env.URL || "http://localhost:3000").replace(/\/+$/, "");
+  // En una web publicada (Vercel o Netlify), un SITE_URL de local (copiado de .env.local) no vale:
+  // el pago devolvía al cliente a localhost. Se ignora y se usa la dirección del hosting.
+  const deployed = Boolean(env.VERCEL || env.NETLIFY);
+  const site = deployed && /\/\/(localhost|127\.0\.0\.1|192\.168\.)/.test(env.SITE_URL ?? "") ? "" : env.SITE_URL;
+  return (preview || site || vercel || env.URL || "http://localhost:3000").replace(/\/+$/, "");
 };
 
 /** Texto plano de un HTML, recortado a `max` caracteres (sin cortar palabras). */
