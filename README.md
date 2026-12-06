@@ -18,7 +18,7 @@
      - CORS origins: añadir el dominio, con «Allow credentials».
      - Webhooks: `https://<dominio>/api/revalidate`, triggers Create/Update/Delete, secreto =
        `SANITY_WEBHOOK_SECRET`, filtro:
-       `_type in ["product", "category", "page", "homePage", "shopPage", "encargosPage", "aboutPage", "shipping"]`
+       `_type in ["product", "page", "homePage", "shopPage", "encargosPage", "aboutPage", "shipping"]`
    - **Stripe** (Developers → Webhooks → Add endpoint): `https://<dominio>/api/stripe/webhook`,
      eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
      `checkout.session.expired`, `checkout.session.async_payment_failed`. Su «Signing secret» va

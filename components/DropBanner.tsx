@@ -93,12 +93,12 @@ export function DropBanner({
 
   const lines = (
     <>
-      <span className="block">
+      <span>
         {name} / {shortDate(date)}
       </span>
       {/* Hasta que el navegador sabe la hora, un hueco invisible del mismo tamaño: la línea no
           aparece de golpe ni mueve el texto. */}
-      <span className={`block tabular-nums ${now === null ? "invisible" : ""}`}>
+      <span className={`${now === null ? "invisible" : ""}`}>
         {now === null ? "00 : 00 : 00 : 00" : remaining(target - now)}
       </span>
     </>
@@ -109,13 +109,12 @@ export function DropBanner({
       {/* Desenfoque de detrás: un gemelo invisible del texto (mismo tamaño y sitio) aparte del
         anuncio. En Safari, si el desenfoque va dentro del anuncio (que lleva la fusión
         «exclusión»), no ve las fotos y no desenfoca nada. */}
-      <div className="drop-banner drop-banner-blur" aria-hidden="true">
-        <span className="drop-banner-text invisible">{lines}</span>
+      <div aria-hidden="true">
+        <span className="invisible">{lines}</span>
       </div>
-      <div className="drop-banner">
+      <div>
         <button
           type="button"
-          className="drop-banner-text"
           onClick={() =>
             window.open(
               googleCalendarUrl(name, date, description),

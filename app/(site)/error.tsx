@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Arrow } from "@/components/Arrow";
+import { MessagePage } from "@/components/MessagePage";
 
 // Reintentos automáticos recientes, por página (se reinicia al recargar).
 const autoRetries = new Map<string, number>();
@@ -62,25 +64,18 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   }, [retry]);
 
   // Mientras se reintenta, página en blanco (sin aviso que parpadee).
-  if (!showMessage) return <div className="min-h-[60vh]" />;
+  if (!showMessage) return <div />;
 
   return (
-    <div className="page-grid min-h-[60vh] content-center py-24 text-center">
-      <div className="col-span-6 lg:col-span-4 lg:col-start-4">
-        <h1 className="text-lg">Algo ha fallado</h1>
-        <p className="mt-4">No se ha podido cargar esta página. Inténtalo de nuevo en un momento.</p>
-        {process.env.NODE_ENV === "development" && (
-          <pre className="mt-6 overflow-x-auto whitespace-pre-wrap bg-background-dark p-4 text-left text-sm">
-            {message}
-            {"\n\n"}¿Está arrancado el sitio «cousas» en LocalWP y bien el archivo .env.local?
-          </pre>
-        )}
-        <button type="button" onClick={() => retry()} className="link mt-8">
-          Reintentar
-        </button>
-        {/* Referencia del error: con ella se encuentra en los registros de la web. */}
-        <p className="mt-10 text-sm text-muted">Ref. {ref}</p>
-      </div>
-    </div>
+    <MessagePage title="Algo ha fallado">
+      <p>No se ha podido cargar esta página. Inténtalo de nuevo en un momento.</p>
+      {process.env.NODE_ENV === "development" && <pre className="overflow-x-auto whitespace-pre-wrap">{message}</pre>}
+      <button type="button" onClick={() => retry()} className="inline-flex items-center gap-[6px] justify-self-start">
+        <Arrow />
+        Reintentar
+      </button>
+      {/* Referencia del error: con ella se encuentra en los registros de la web. */}
+      <p className="opacity-40">Ref. {ref}</p>
+    </MessagePage>
   );
 }

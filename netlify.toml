@@ -2,6 +2,9 @@
 [build]
   command = "npm run build"
   publish = ".next"
+  # Netlify solo publica la rama «dev» (la de pruebas, gratis). «main» se publica en Vercel: aquí
+  # se salta (salir con 0 = no construir), así no gasta créditos.
+  ignore = 'if [ "$BRANCH" = "main" ]; then exit 0; else exit 1; fi'
 
 [build.environment]
   NODE_VERSION = "22"

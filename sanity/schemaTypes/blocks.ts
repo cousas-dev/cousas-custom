@@ -40,20 +40,11 @@ export const simpleText = (name: string, title: string) =>
   });
 
 /**
- * Foto con el recorte y centro de interés de Sanity (hotspot). La descripción de la foto (alt) no
- * se enseña en el Studio: la web usa el nombre de la pieza o de la página. Sigue en el esquema,
- * oculta, para que las fotos que ya la tienen no den el aviso de «campo desconocido».
+ * Foto con el recorte y centro de interés de Sanity (hotspot). Sin descripción de la foto: la web
+ * usa el nombre de la pieza o de la página como texto alternativo.
  */
 export const photo = (name: string, title: string) =>
-  defineField({
-    name,
-    title,
-    type: "image",
-    options: { hotspot: true },
-    fields: [
-      defineField({ name: "alt", title: "Descripción de la foto", type: "string", hidden: true }),
-    ],
-  });
+  defineField({ name, title, type: "image", options: { hotspot: true } });
 
 /** Lista de fotos (se ordenan arrastrando; la primera es la principal). */
 export const photos = (name: string, title: string) =>
@@ -65,7 +56,6 @@ export const photos = (name: string, title: string) =>
       defineArrayMember({
         type: "image",
         options: { hotspot: true },
-        fields: [defineField({ name: "alt", title: "Descripción de la foto", type: "string", hidden: true })],
       }),
     ],
     options: { layout: "grid" },

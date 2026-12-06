@@ -41,7 +41,6 @@ const body = defineField({
       type: "image",
       title: "Foto",
       options: { hotspot: true },
-      fields: [defineField({ name: "alt", title: "Descripción de la foto", type: "string", hidden: true })],
     }),
   ],
 });

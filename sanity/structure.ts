@@ -7,7 +7,6 @@ import { HomeIcon } from "@sanity/icons/Home";
 import { InfoOutlineIcon } from "@sanity/icons/InfoOutline";
 import { LockIcon } from "@sanity/icons/Lock";
 import { PackageIcon } from "@sanity/icons/Package";
-import { TagIcon } from "@sanity/icons/Tag";
 import { TrolleyIcon } from "@sanity/icons/Trolley";
 import { UserIcon } from "@sanity/icons/User";
 import type { StructureResolver } from "sanity/structure";
@@ -30,7 +29,6 @@ export const structure: StructureResolver = (S, context) =>
     .items([
       // Productos, en el orden de la tienda (se ordenan arrastrando).
       orderableDocumentListDeskItem({ type: "product", title: "Productos", icon: PackageIcon, S, context }),
-      S.documentTypeListItem("category").title("Categorías").icon(TagIcon),
       S.divider(),
       S.listItem()
         .title("Páginas")

@@ -11,6 +11,9 @@ export interface ProductImage {
   focal?: [number, number];
   /** (Sin uso con Sanity: el recorte ya viene hecho en la dirección de la foto.) */
   crop?: null;
+  /** Medidas de la foto (ya recortada), para saber si es vertical u horizontal. */
+  width?: number;
+  height?: number;
 }
 
 export type StockStatus = "instock" | "outofstock";
@@ -32,7 +35,6 @@ export interface Product {
   stock_status: StockStatus;
   /** Unidades que se pueden comprar ahora (las reservadas en un pago a medias no cuentan). */
   stock_quantity: number;
-  categories: { id: string; name: string; slug: string }[];
   images: ProductImage[];
   /** Solo con colores: cada color con sus fotos y sus unidades. */
   variations?: Variation[];

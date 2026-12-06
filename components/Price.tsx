@@ -18,7 +18,7 @@ export function Price({
     return (
       <span className={className}>
         <span>{formatMoney(price)}</span>{" "}
-        <s className="text-soft">{formatMoney(regular)}</s>
+        <s>{formatMoney(regular)}</s>
       </span>
     );
   }

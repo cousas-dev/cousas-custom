@@ -1,11 +1,12 @@
 import { getShipCountries } from "@/lib/content";
+import { normalizeZip, validZip } from "@/lib/postcodes";
 import { getSellable } from "@/lib/shop/availability";
 
 /** País (de los de envío del Studio) y código postal limpios, o null si no son válidos. */
 export async function cleanDestination(country: unknown, zip: unknown) {
   const c = typeof country === "string" ? country.toUpperCase() : "";
-  const z = typeof zip === "string" ? zip.trim().toUpperCase().replace(/\s+/g, " ") : "";
-  if (!(await getShipCountries()).includes(c) || !/^[A-Z0-9][A-Z0-9 -]{1,9}$/.test(z)) return null;
+  const z = typeof zip === "string" ? normalizeZip(zip) : "";
+  if (!(await getShipCountries()).includes(c) || !validZip(c, z)) return null;
   return { country: c, zip: z };
 }
 

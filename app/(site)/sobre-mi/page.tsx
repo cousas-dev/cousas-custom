@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/Picture";
-import { WithFooter } from "@/components/WithFooter";
+import { EncargosBanner } from "@/components/EncargosBanner";
 import { getAbout } from "@/lib/content";
 import { pageMetadata, plainText } from "@/lib/seo";
 
@@ -14,37 +14,40 @@ export async function generateMetadata() {
   });
 }
 
-/** «Sobre mí» (Studio → Páginas → Sobre mí): el título, el texto y la foto de Claudia. */
+/**
+ * «Sobre mí» (Studio → Páginas → Sobre mí). Escritorio: el título (columna 1) y el texto (2-4) a
+ * media altura de la pantalla y la foto en la 6-9; debajo, el banner de encargos. Móvil: el texto y
+ * debajo la foto.
+ */
 export default async function SobreMiPage() {
   const about = await getAbout().catch(() => null);
   if (!about) notFound();
 
   return (
-    <WithFooter>
-      {/* Figma «sobre mí». Escritorio (10 columnas): una sola pantalla, con el pie abajo: el título
-          en la columna 1, el texto en las 2-4 y la foto en las 7-9, en 3 / 4, centrados en vertical
-          en el espacio que deja el pie. Móvil (6 columnas): el título, la foto y el texto, uno
-          debajo de otro, a todo el ancho; después, el pie. */}
-      <div className="page-grid flex-1 items-start pt-[var(--content-top)] lg:content-center lg:items-center lg:pb-[var(--margin)] lg:pt-[var(--ficha-arriba)]">
-        <h1 className="page-title col-span-6 mb-[25px] lg:col-span-1 lg:col-start-1 lg:row-start-1 lg:mb-0">{about.title}</h1>
-        {/* En escritorio, un 5 % más estrecho por la derecha (15 % en pantallas grandes). */}
-        <div
-          className="wp-content col-span-6 row-start-3 mt-[15px] lg:col-span-3 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:pr-[5%] 2xl:pr-[15%]"
-          dangerouslySetInnerHTML={{ __html: about.html }}
-        />
+    <>
+      <div className="page-grid page-top">
+        <div className="col-span-6 mb-[40px] lg:col-span-1 lg:mb-0">
+          <h1 className="center-sticky">{about.title}</h1>
+        </div>
+        <div className="col-span-6 lg:col-span-3 lg:col-start-2 lg:row-start-1">
+          <div className="center-sticky max-lg:grid gap-[15px]" dangerouslySetInnerHTML={{ __html: about.html }} />
+        </div>
         {about.photo && (
-          <div className="relative col-span-6 col-start-1 row-start-2 aspect-[3/4] overflow-hidden bg-background-dark lg:col-span-3 lg:col-start-7 lg:row-start-1">
+          <div className="photo-bg relative col-span-6 mt-[40px] aspect-[3/4] overflow-hidden lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:mt-0">
             <Picture
               src={about.photo.url}
               srcSet={about.photo.srcset}
-              sizes="(min-width: 1024px) 30vw, 100vw"
+              sizes="(min-width: 1024px) 40vw, 100vw"
               alt={about.photo.alt}
-              focal={about.photo.focal}
+              // Arriba del todo dentro de su hueco (sin recortar por arriba), centrada de lado.
+              focal={[about.photo.focal?.[0] ?? 50, 0]}
               className="object-cover"
+              priority
             />
           </div>
         )}
       </div>
-    </WithFooter>
+      <EncargosBanner />
+    </>
   );
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
-import { HomeGallery } from "@/components/HomeGallery";
-import { HomeLock } from "@/components/HomeLock";
-import { getHome, getSiteSeo } from "@/lib/content";
+import { connection } from "next/server";
+import { DropBanner } from "@/components/DropBanner";
+import { ProductGrid } from "@/components/ProductGrid";
+import { EncargosBanner } from "@/components/EncargosBanner";
+import { getHome, getSiteSeo, isDropClosing } from "@/lib/content";
+import { getProducts } from "@/lib/shop/catalog";
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 
 // Como en Tatsmood: título solo «Cousas» e imagen para redes la primera foto de la home.
@@ -25,41 +27,50 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Home: fotos con scroll infinito automático y el anuncio del próximo drop
- * (components/HomeGallery.tsx). Ocupa la pantalla entera, también por detrás de la cabecera.
- * Las fotos salen en un orden distinto (aleatorio) en cada visita: por eso la home se genera en
- * cada petición (connection), aunque las fotos y el drop siguen saliendo de la caché.
+ * Home, como la tienda: el título (columna 1, a media altura, quieto al bajar), el anuncio del
+ * próximo drop (si lo hay; mientras dura, la tienda está cerrada) o las piezas, y el banner de
+ * encargos.
  */
 export default function HomePage() {
   return (
+    // Mientras llega, un hueco del alto de la pantalla (que no asome el pie).
+    <Suspense fallback={<div className="min-h-svh" />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+/**
+ * Si el drop está anunciado depende de la hora de ahora: se decide en cada visita (connection()),
+ * no al generar la página. Sin esto, Next.js avisaba de que se leía la hora (Date.now) al
+ * prerenderizar.
+ */
+async function HomeContent() {
+  await connection();
+  const { drop } = await getHome().catch(() => ({ drop: { active: false, name: "", date: null, description: "" } }));
+  const closed = isDropClosing(drop);
+  return (
     <>
-      <h1 className="sr-only">Cousas – cerámica hecha a mano</h1>
-      <HomeLock />
-      {/* Dentro de <Suspense>: el orden aleatorio se decide en cada visita (connection), el resto
-          de la página sale ya preparada. Mientras llegan las fotos se reserva la pantalla entera
-          (del color del fondo): si no, el hueco quedaba vacío y el pie se veía medio segundo. */}
-      <Suspense fallback={<div aria-hidden="true" className="h-[100lvh] bg-background" />}>
-        <ShuffledGallery />
-      </Suspense>
+      <div className="page-grid page-top">
+        <div className="col-span-6 mb-[40px] lg:col-span-1 lg:mb-0">
+          {/* La home es la tienda: el mismo título. */}
+          <h1 className="center-sticky">Tienda</h1>
+        </div>
+        {closed && drop.date ? (
+          <section className="col-span-6 lg:col-span-9 lg:col-start-2">
+            <DropBanner name={drop.name} date={drop.date} description={drop.description} />
+          </section>
+        ) : (
+          <Latest />
+        )}
+      </div>
+      {!closed && <EncargosBanner />}
     </>
   );
 }
 
-async function ShuffledGallery() {
-  await connection();
-  const { images, drop } = await getHome().catch(() => ({
-    images: [],
-    drop: { active: false, name: "", date: null, description: "" },
-  }));
-  return <HomeGallery images={shuffle(images)} drop={drop} />;
-}
-
-/** Copia de la lista en orden aleatorio (Fisher-Yates). */
-function shuffle<T>(list: T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
+/** Las piezas, en el orden de la tienda. */
+async function Latest() {
+  const products = await getProducts({ perPage: 48 }).catch(() => []);
+  return <ProductGrid products={products} />;
 }

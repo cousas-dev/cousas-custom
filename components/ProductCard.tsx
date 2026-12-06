@@ -5,28 +5,34 @@ import { Price } from "./Price";
 import { CardImages } from "./CardImages";
 
 /**
- * Tarjeta de producto (Figma): foto vertical en 3:4, nombre y precio en gris debajo.
+ * Tarjeta de producto: foto vertical en 3:4 y debajo el nombre y el precio en la misma fila.
  * Con ratón, al pasar por encima se ve su segunda foto; los productos con
  * colores llevan sus casillas debajo (CardImages).
  */
 export function ProductCard({
   product,
   variant = "shop",
+  priority = false,
 }: {
   product: Product;
   /** shop: la tarjeta de la tienda (solo la foto es enlace); related: productos relacionados. */
   variant?: "shop" | "related";
+  /** Las de arriba del todo: su foto se pide primero. */
+  priority?: boolean;
 }) {
   const soldOut = product.stock_status === "outofstock";
-  const photo = (image: ProductImage) => (
+  const photo = (image: ProductImage, first = false) => (
     <Picture
-      key={image.id}
+      // Cada foto, por su puesto (1.ª o 2.ª): la misma foto puede ir en los dos (p. ej. si la
+      // «Foto al pasar el ratón» es la principal) y su id se repetiría.
+      key={first ? "first" : "second"}
       src={image.src}
       srcSet={image.srcset}
       focal={image.focal}
       crop={image.crop}
       alt={image.alt || product.name}
-      sizes="(min-width: 1024px) 22vw, 50vw"
+      sizes="(min-width: 1024px) 30vw, 70vw"
+      priority={first && priority}
       className="object-cover"
     />
   );
@@ -51,24 +57,23 @@ export function ProductCard({
   const card = (
     <CardImages
       productId={product.id}
-      slides={[images[0], product.hover ?? images[1]].filter(Boolean).map((i) => photo(i!))}
+      slides={[images[0], product.hover ?? images[1]].filter(Boolean).map((i, n) => photo(i!, n === 0))}
       swatches={swatches}
       href={variant === "shop" ? `/producto/${product.slug}` : undefined}
-      swatchesBeside={variant === "related"}
       name={<p>{product.name}</p>}
       price={
-        <p className="text-muted">
+        <p>
           <Price product={product} />
-          {soldOut && " · Vendido"}
         </p>
       }
+      soldOut={soldOut}
     />
   );
 
   // Tienda: en escritorio solo la foto lleva a la ficha; en móvil, la tarjeta entera (un enlace
   // transparente por encima de todo). Relacionados: la tarjeta entera.
   return variant === "shop" ? (
-    <div className="product-card group relative">
+    <div className="group relative">
       {card}
       <Link
         href={`/producto/${product.slug}`}
@@ -78,7 +83,7 @@ export function ProductCard({
       />
     </div>
   ) : (
-    <Link href={`/producto/${product.slug}`} className="product-card group block">
+    <Link href={`/producto/${product.slug}`} className="group">
       {card}
     </Link>
   );

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowLabel } from "@/components/Arrow";
 import { ClearCart } from "@/components/ClearCart";
 import { OrderSummary } from "@/components/OrderSummary";
-import { WithFooter } from "@/components/WithFooter";
+import { ArrowLink } from "@/components/Arrow";
 import { getRecentOrder } from "@/lib/shop/orders";
 
 export const metadata: Metadata = {
@@ -18,20 +16,36 @@ function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-/** «Seguir comprando», como «Hacer encargo»: enlace de texto con la flecha. */
-function KeepShopping() {
+/**
+ * Composición de «Gracias», a todo el ancho de la web salvo la primera y la última columna, y a
+ * media altura de la pantalla (si es largo, empieza a 100 px y crece hacia abajo). Escritorio: a la
+ * izquierda (columnas 2-4) las piezas, el envío y el total; las columnas 5-6, de respiro; a la derecha
+ * (7-9) el título, el mensaje, los datos del pedido y «→ Seguir comprando». Móvil: todo seguido y «→ Seguir
+ * comprando» al final del todo.
+ * Bloques separados 50 px.
+ */
+function Layout({ title, children, summary }: { title: string; children: React.ReactNode; summary?: React.ReactNode }) {
   return (
-    <Link href="/tienda" className="link group inline-block">
-      <ArrowLabel>Seguir comprando</ArrowLabel>
-    </Link>
+    <div className="page-grid page-top">
+      <div className="col-span-6 grid content-center gap-y-[50px] lg:col-span-8 lg:col-start-2 lg:-mt-[calc(var(--header-h)+50px)] lg:min-h-svh lg:grid-cols-8 lg:items-start lg:gap-x-[var(--gutter)] lg:py-[calc(var(--header-h)+50px)]">
+        {/* Móvil (contents): lo de la izquierda pasa a ser parte de la lista de bloques, así
+            «→ Seguir comprando» (order-last) va al final del todo, después de las piezas. */}
+        <div className={`contents lg:col-span-3 lg:row-start-1 lg:grid lg:gap-[50px] ${summary ? "lg:col-start-6" : ""}`}>
+          <h1>{title}</h1>
+          {children}
+          <div className="max-lg:order-last">
+            <ArrowLink href="/tienda">Seguir comprando</ArrowLink>
+          </div>
+        </div>
+        {summary && <div className="lg:col-span-3 lg:col-start-1 lg:row-start-1">{summary}</div>}
+      </div>
+    </div>
   );
 }
 
-/*
- * Con la rejilla y los tamaños de las páginas de texto (legales, 404). Escritorio (10 columnas):
- * el título en la 1-2 y, de la 3 a la 6, la introducción, las piezas (foto en la 3, nombre y
- * precio en la 4-6), el envío, el total, la dirección y «Seguir comprando». Móvil (6 columnas):
- * el título arriba y lo demás debajo, a todo el ancho.
+/**
+ * Gracias: el título, el mensaje, el número de pedido y la
+ * dirección de envío, el resumen del pedido y «→ Seguir comprando».
  */
 async function Thanks({ searchParams }: { searchParams: PageProps<"/pedido/gracias">["searchParams"] }) {
   const params = await searchParams;
@@ -40,16 +54,10 @@ async function Thanks({ searchParams }: { searchParams: PageProps<"/pedido/graci
 
   if (!order) {
     return (
-      <>
+      <Layout title="Gracias por tu compra">
         <ClearCart />
-        <h1 className="page-title col-span-6 mb-[25px] lg:col-span-2 lg:mb-0">Gracias por tu compra</h1>
-        <div className="col-span-6 lg:col-span-4 lg:col-start-3">
-          <p>Hemos recibido tu pedido. En unos minutos te llegará un correo con todos los detalles.</p>
-          <div className="mt-[40px]">
-            <KeepShopping />
-          </div>
-        </div>
-      </>
+        <p>Hemos recibido tu pedido. En unos minutos te llegará un correo con todos los detalles.</p>
+      </Layout>
     );
   }
 
@@ -57,67 +65,50 @@ async function Thanks({ searchParams }: { searchParams: PageProps<"/pedido/graci
   const a = order.address;
 
   return (
-    <>
+    <Layout title={`Gracias${order.firstName ? `, ${order.firstName}` : ""}`} summary={<OrderSummary order={order} />}>
       <ClearCart />
-      <h1 className="page-title col-span-6 mb-[25px] lg:col-span-2 lg:mb-0">
-        Gracias{order.firstName ? `, ${order.firstName}` : ""}
-      </h1>
-      <div className="col-span-6 grid grid-cols-subgrid lg:col-span-4 lg:col-start-3">
-        <div className="col-span-full">
-          <p>
-            {order.paid
-              ? "Tu pedido está confirmado. Cada pieza está hecha a mano, así que la prepararemos con mimo antes de enviarla."
-              : "Hemos recibido tu pedido y estamos esperando la confirmación del pago. Te avisaremos por correo en cuanto se complete."}
-          </p>
-          {order.email && (
-            <p className="mt-[1em]">
-              Te hemos enviado la confirmación a {order.email}.
-            </p>
-          )}
+      <div className="grid gap-[15px]">
+        <p>
+          {order.paid
+            ? "Tu pedido está confirmado. Cada pieza está hecha a mano, así que la prepararemos con mimo antes de enviarla."
+            : "Hemos recibido tu pedido y estamos esperando la confirmación del pago. Te avisaremos por correo en cuanto se complete."}
+        </p>
+        {order.email && <p>Te hemos enviado la confirmación a {order.email}.</p>}
+      </div>
+      {/* El nombre del dato en la primera columna y el dato en las otras dos (escritorio); móvil, a
+          la mitad. */}
+      <dl className="grid gap-[15px]">
+        <div className="grid grid-cols-2 gap-x-[var(--gutter)] lg:grid-cols-3">
+          <dt>Pedido</dt>
+          <dd className="lg:col-span-2">
+            {order.number}
+            <br />
+            {date}
+          </dd>
         </div>
-
-        <OrderSummary order={order} className="col-span-full mt-[40px]" />
-
-        <dl className="col-span-full mt-[40px] grid grid-cols-subgrid gap-y-[25px]">
-          <div className="col-span-3 lg:col-span-2">
-            <dt className="text-muted">Pedido</dt>
-            <dd>
-              {order.number}
+        {a?.line1 && (
+          <div className="grid grid-cols-2 gap-x-[var(--gutter)] lg:grid-cols-3">
+            <dt>Envío a</dt>
+            <dd className="lg:col-span-2">
+              {a.name}
               <br />
-              {date}
+              {a.line1}
+              {a.line2 && `, ${a.line2}`}
+              <br />
+              {a.postalCode} {a.city}
             </dd>
           </div>
-          {a?.line1 && (
-            <div className="col-span-3 lg:col-span-2">
-              <dt className="text-muted">Envío a</dt>
-              <dd>
-                {a.name}
-                <br />
-                {a.line1}
-                {a.line2 && `, ${a.line2}`}
-                <br />
-                {a.postalCode} {a.city}
-              </dd>
-            </div>
-          )}
-        </dl>
-
-        <div className="col-span-full mt-[40px]">
-          <KeepShopping />
-        </div>
-      </div>
-    </>
+        )}
+      </dl>
+    </Layout>
   );
 }
 
 export default function ThanksPage({ searchParams }: PageProps<"/pedido/gracias">) {
   return (
-    <WithFooter>
-      <div className="page-grid items-start pb-[var(--page-bottom)] pt-[var(--content-top)] lg:pb-[200px]">
-        <Suspense fallback={null}>
-          <Thanks searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </WithFooter>
+    // Mientras llega el pedido, un hueco del alto de la pantalla (que no asome el pie).
+    <Suspense fallback={<div className="min-h-svh" />}>
+      <Thanks searchParams={searchParams} />
+    </Suspense>
   );
 }

@@ -1,24 +1,20 @@
-/**
- * Flecha de los enlaces de acción («Hacer encargo», «Checkout», «Seguir comprando»…): corta, con
- * la punta ancha. Va dentro de un enlace con la clase `group`: al pasar el ratón, la flecha y el
- * texto se desplazan un poco a la derecha (ArrowLabel).
- */
-export function ArrowLabel({ children }: { children: React.ReactNode }) {
+import Link from "next/link";
+
+/** Flecha fina y corta de la web («→ Encargos», «→ Checkout»…): una línea y su punta. */
+export function Arrow() {
   return (
-    <span className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-[5px]">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 9 10"
-        width="9"
-        height="10"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="0.7"
-        className="mr-[6px] inline-block align-[-1px]"
-      >
-        <path d="M0 5h8.3M4 1l4.3 4L4 9" />
-      </svg>
+    <svg aria-hidden="true" viewBox="0 0 10 8" width="10" height="8" fill="none" stroke="currentColor" strokeWidth="0.75">
+      <path d="M0 4h9.4M6 0.6 9.4 4 6 7.4" />
+    </svg>
+  );
+}
+
+/** Enlace con la flecha delante: «→ Tienda». */
+export function ArrowLink({ href, children, className = "", onClick }: { href: string; children: React.ReactNode; className?: string; onClick?: () => void }) {
+  return (
+    <Link href={href} onClick={onClick} className={`inline-flex items-center gap-[6px] justify-self-start ${className}`}>
+      <Arrow />
       {children}
-    </span>
+    </Link>
   );
 }

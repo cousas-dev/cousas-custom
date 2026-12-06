@@ -4,22 +4,15 @@ import { LEGAL_LINKS, SOCIAL_LINKS, type NavLink } from "@/lib/navigation";
 
 function Links({ links }: { links: NavLink[] }) {
   return (
-    <ul className="grid">
+    <ul>
       {links.map((l) => (
         <li key={l.href}>
           {l.external ? (
-            <a
-              href={l.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link"
-            >
+            <a href={l.href} target="_blank" rel="noopener noreferrer">
               {l.label}
             </a>
           ) : (
-            <Link href={l.href} className="link">
-              {l.label}
-            </Link>
+            <Link href={l.href}>{l.label}</Link>
           )}
         </li>
       ))}
@@ -35,38 +28,32 @@ async function Year() {
 }
 
 /**
- * Pie (Figma): redes · páginas legales · © y firma. En móvil, redes y legales en dos columnas.
- * Va en cada página, debajo del contenido (directamente o con WithFooter). La home no tiene pie.
+ * Pie. Escritorio, en una fila abajo: redes (columna 1), legales (2), el icono en el centro y el © y
+ * la firma (10). Móvil: el icono y debajo, uno debajo de otro, redes, legales y ©.
+ * El icono es public/icono-cousas.svg.
  */
-export function Footer({ inMenu = false }: { inMenu?: boolean }) {
+export function Footer() {
   return (
-    <footer
-      className={`page-grid gap-y-[60px] pb-[calc(var(--margin)+var(--safe-bottom))] text-xs leading-[1.5] ${inMenu ? "" : "pt-[200px] lg:pt-[var(--margin)]"}`}
-    >
-      {/* Móvil (6 col.): redes (1-3), legales (4-6) y firma debajo. Escritorio (10 col.): redes en la
-          1, legales en la 4 y la firma en la 9, abajo, a la altura de la última línea. (En el menú,
-          igual, sin el espacio de arriba.) */}
-      <div className="max-lg:contents lg:col-span-6 lg:col-start-1 lg:grid lg:grid-cols-subgrid">
-        <div className="col-span-3 lg:col-span-3">
-          <Links links={SOCIAL_LINKS} />
-        </div>
-        {/* En el menú del móvil, sin los legales. */}
-        <div className={`col-span-3 lg:col-span-3 ${inMenu ? "max-lg:hidden" : ""}`}>
-          <Links links={LEGAL_LINKS} />
-        </div>
+    <footer className="page-grid block-gap gap-y-[40px] pb-[var(--margin)] lg:items-end">
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG del icono */}
+      <img
+        src="/icono-cousas.svg"
+        alt=""
+        aria-hidden="true"
+        width={25}
+        height={42}
+        className="col-span-6 block h-[42px] w-[25px] lg:col-span-2 lg:col-start-5 lg:row-start-1 lg:justify-self-center"
+      />
+      <div className="col-span-6 lg:col-span-1 lg:col-start-1 lg:row-start-1">
+        <Links links={SOCIAL_LINKS} />
       </div>
-      {/* Con la misma separación entre líneas que las listas de enlaces (escritorio: sin separación,
-          como los enlaces del menú). */}
-      <p className="col-span-3 col-start-4 grid content-start lg:col-span-2 lg:col-start-9 lg:self-end">
-        <span>
-          © <Year /> Cousas
-        </span>
-        <a
-          href="https://www.instagram.com/donthillhere/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link justify-self-start text-soft"
-        >
+      <div className="col-span-6 lg:col-span-2 lg:col-start-2 lg:row-start-1">
+        <Links links={LEGAL_LINKS} />
+      </div>
+      <p className="col-span-6 lg:col-span-1 lg:col-start-10 lg:row-start-1">
+        © <Year /> Cousas
+        <br />
+        <a href="https://www.instagram.com/donthillhere/" target="_blank" rel="noopener noreferrer">
           Site by Elvis Fabricio
         </a>
       </p>

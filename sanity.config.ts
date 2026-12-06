@@ -26,7 +26,7 @@ export default defineConfig({
   dataset,
   schema: {
     types: schemaTypes,
-    // «Crear nuevo»: solo productos y categorías.
+    // «Crear nuevo»: solo productos.
     templates: (templates) => templates.filter(({ schemaType }) => !SINGLETONS.has(schemaType) && !HIDDEN.has(schemaType)),
   },
   document: {

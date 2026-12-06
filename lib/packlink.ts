@@ -14,6 +14,16 @@ const API = "https://api.packlink.com/v1";
 
 export const packlinkEnabled = () => Boolean(process.env.PACKLINK_API_KEY);
 
+/** Error de Packlink con su código HTTP (4xx: Packlink no acepta los datos, p. ej. el destino). */
+export class PacklinkError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const key = process.env.PACKLINK_API_KEY;
   if (!key) throw new Error("Falta PACKLINK_API_KEY.");
@@ -23,7 +33,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     signal: AbortSignal.timeout(8_000), // las funciones de Netlify cortan a los 10 s
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`Packlink ${res.status}: ${text.slice(0, 300)}`);
+  if (!res.ok) throw new PacklinkError(`Packlink ${res.status}: ${text.slice(0, 300)}`, res.status);
   return (text ? JSON.parse(text) : {}) as T;
 }
 

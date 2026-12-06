@@ -1,4 +1,4 @@
-import { getHomeQuote, packlinkEnabled } from "@/lib/packlink";
+import { getHomeQuote, packlinkEnabled, PacklinkError } from "@/lib/packlink";
 import { clientIp, createRateLimit } from "@/lib/rate-limit";
 import { getShipCountries } from "@/lib/content";
 import { cartWeight, cleanDestination } from "@/lib/shop/destination";
@@ -6,8 +6,9 @@ import { cartWeight, cleanDestination } from "@/lib/shop/destination";
 /**
  * Precio del envío a domicilio del carrito para un país y código postal (Packlink PRO + embalaje).
  * Respuestas: { quote } con el precio; { closed: true } si no se envía a ese país; { none: true }
- * si Packlink no llega a ese destino; o
- * { fallback: true } sin Packlink (o si no responde): el envío se elige entonces en el pago.
+ * si Packlink no llega a ese destino; error 400 «Revisa el código postal.» si el código no tiene el
+ * formato del país o Packlink no lo acepta; o { fallback: true } sin Packlink (o si no responde):
+ * el envío se elige entonces en el pago.
  */
 const allow = createRateLimit(40, 10 * 60 * 1000);
 
@@ -24,6 +25,11 @@ export async function POST(request: Request) {
     const quote = await getHomeQuote(dest.country, dest.zip, await cartWeight(body.items));
     return Response.json(quote ? { quote } : { none: true });
   } catch (e) {
+    // Packlink rechaza el destino (4xx, salvo clave o demasiadas consultas): el código no existe.
+    if (e instanceof PacklinkError && e.status >= 400 && e.status < 500 && ![401, 403, 429].includes(e.status)) {
+      console.warn("[envío] Packlink no acepta el destino:", dest, e.message);
+      return Response.json({ error: "Revisa el código postal." }, { status: 400 });
+    }
     console.error("[envío] Packlink no ha dado precio:", e);
     return Response.json({ fallback: true });
   }

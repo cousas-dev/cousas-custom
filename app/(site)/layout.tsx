@@ -1,26 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Lora } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/seo";
 import { Header } from "@/components/Header";
-import { HeaderTone } from "@/components/HeaderTone";
+import { Footer } from "@/components/Footer";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ConsentScripts } from "@/components/ConsentScripts";
+import { Geist } from "next/font/google";
 import "../globals.css";
 
-// Tipografía de la web: Lora (Google Fonts, licencia libre; next/font la descarga en el build y la
-// sirve la propia web, sin pedir nada a Google al visitarla). Fuente variable: de 400 a 700 en un
-// archivo (el texto, a 400; los enlaces de los textos, a 600). «block»: mientras carga, el texto
-// espera invisible un instante en vez de salir con otra fuente.
-const lora = Lora({
-  subsets: ["latin"],
-  variable: "--font-lora",
-  display: "block",
-});
+// Geist Regular, servida desde la propia web (next/font la descarga al hacer el build).
+const geist = Geist({ subsets: ["latin"], weight: "400", display: "swap" });
 
-// La página llega hasta los bordes de la pantalla (también bajo el notch / Dynamic Island y la
-// barra de Safari abajo): en la home las fotos se ven pasar por detrás. La cabecera, el menú, el
-// carrito y el pie dejan el hueco del notch y de la barra con env(safe-area-inset-*).
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 // SEO por defecto; cada página añade lo suyo (lib/seo.ts). Títulos «Página – Cousas».
 export const metadata: Metadata = {
@@ -35,13 +25,17 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+/** Cabecera, contenido y pie, en todas las páginas (cada página pone sus márgenes). */
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // suppressHydrationWarning: el navegador del iPhone (Chrome) añade a <html> un atributo suyo
+  // (__gcrremoteframetoken) antes de que cargue la web; sin esto, React avisa de un error que no es
+  // de la web. Solo afecta a los atributos de <html>, no a lo de dentro.
   return (
-    <html lang="es" className={`h-full antialiased ${lora.variable}`}>
-      <body className="min-h-full flex flex-col font-sans">
+    <html lang="es" className={`site ${geist.className}`} suppressHydrationWarning>
+      <body>
         <Header />
-        <HeaderTone />
-        <main className="flex-1">{children}</main>
+        <main>{children}</main>
+        <Footer />
         {/* Arranque (zoom de los campos en iPhone): public/boot.js. */}
         <script async src="/boot.js" />
         <CookieBanner />

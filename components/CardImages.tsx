@@ -12,7 +12,7 @@ export type CardSwatch = { id: string; label: string; swatch: string; soldOut: b
  *   al pasar por encima la primera vez, para no pedirlas todas al abrir la tienda. Esa primera
  *   vez, la segunda foto se pone primero transparente y no entra hasta que ha cargado: si no, al
  *   aparecer ya visible (sin un estado de partida) no había fundido y el cambio era de golpe.
- * - Producto con colores: casillas debajo del precio. Al pulsar una, la ficha se abre con ese
+ * - Producto con colores: casillas a la derecha, en la fila del nombre y el precio. Al pulsar una, la ficha se abre con ese
  *   color elegido.
  */
 export function CardImages({
@@ -22,18 +22,18 @@ export function CardImages({
   name,
   price,
   href,
-  swatchesBeside = false,
+  soldOut = false,
 }: {
   productId: string;
   /** Con href, solo la foto es un enlace (la tienda); sin él, la tarjeta entera va dentro de un enlace. */
   href?: string;
-  /** Las casillas de color a la derecha del nombre (productos relacionados); si no, debajo del precio. */
-  swatchesBeside?: boolean;
   slides: ReactNode[];
   swatches: CardSwatch[];
   /** Nombre (arriba) y precio (debajo). */
   name: ReactNode;
   price: ReactNode;
+  /** Vendido: «Vendido» en el sitio del precio (sin las casillas de color). */
+  soldOut?: boolean;
 }) {
   const [armed, setArmed] = useState(false); // la 2.ª foto ya puesta (se carga al pasar por primera vez)
   const [hover, setHover] = useState(false);
@@ -65,7 +65,7 @@ export function CardImages({
     };
   }, [armed, ready]);
 
-  const photoClass = "relative block aspect-[3/4] overflow-hidden bg-background-dark";
+  const photoClass = "photo-bg relative block aspect-[3/4] overflow-hidden";
   const photoProps = {
     className: photoClass,
     onPointerEnter: (e: React.PointerEvent) => {
@@ -83,7 +83,7 @@ export function CardImages({
         <div
           ref={layer}
           aria-hidden="true"
-          className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${hover && ready ? "" : "opacity-0"}`}
+          className={`absolute inset-0 transition-opacity duration-500 ${hover && ready ? "" : "opacity-0"}`}
         >
           {second}
         </div>
@@ -91,14 +91,14 @@ export function CardImages({
     </>
   );
   const swatchList = swatches.length > 1 && (
-    <div className={`flex shrink-0 items-center gap-[6px] lg:gap-[8px] ${swatchesBeside ? "" : "mt-[8px] lg:mt-[10px]"}`}>
+    <div className="flex shrink-0 gap-[4px]">
       {swatches.map((s) => (
         <span
           key={s.id}
           title={s.soldOut ? `${s.label} · vendido` : s.label}
           onClick={() => setSelectedVariant(productId, s.id)}
-          className={`relative size-[8px] shrink-0 lg:size-[10px] ${s.soldOut ? "opacity-35" : ""}`}
-          style={{ backgroundColor: s.swatch || "var(--line)" }}
+          className={`size-[10px] cursor-pointer ${s.soldOut ? "opacity-40" : ""}`}
+          style={{ backgroundColor: s.swatch || "#d9d4d4" }}
         >
           <span className="sr-only">{s.label}</span>
         </span>
@@ -115,19 +115,18 @@ export function CardImages({
       ) : (
         <div {...photoProps}>{photos}</div>
       )}
-      {/* Nombre y precio y las casillas de color: debajo del precio o, con swatchesBeside, a la
-          derecha del nombre. A 15 px de la foto (en la tienda, al lado de la foto: globals.css). */}
-      <div className="mt-[15px] min-w-0">
-        {swatchesBeside ? (
-          <div className="flex items-center justify-between gap-[12px]">
-            <div className="min-w-0">{name}</div>
-            {swatchList}
+      {/* Debajo de la foto: el nombre y, en la misma fila, el precio a la mitad (globals.css,
+          .card-info) y las casillas de color, a la derecha. */}
+      <div className="mt-[8px]">
+        <div className="card-info">
+          {name}
+          {/* El precio a la mitad y, en la misma fila, las casillas de color a la derecha. */}
+          <div className="flex items-center justify-between gap-[10px]">
+            {/* Vendido: «Vendido» en el sitio del precio. */}
+            {soldOut ? <p>Vendido</p> : price}
+            {!soldOut && swatchList}
           </div>
-        ) : (
-          name
-        )}
-        {price}
-        {!swatchesBeside && swatchList}
+        </div>
       </div>
     </>
   );

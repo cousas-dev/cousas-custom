@@ -29,7 +29,6 @@ const PRODUCT = `{
   _id, name, "slug": slug.current, price, compareAtPrice, stock, description, measures,
   "images": array::compact([mainImage] + coalesce(images, []))[]${IMAGE},
   "hover": hoverImage${IMAGE},
-  "category": category->{ _id, name, "slug": slug.current },
   "variants": variants[]{ _key, name, swatch, stock, "images": images[]${IMAGE} }
 }`;
 
@@ -44,14 +43,13 @@ type RawProduct = {
   measures: Measures | null;
   images: SanityImage[] | null;
   hover: SanityImage | null;
-  category: { _id: string; name: string; slug: string } | null;
   variants: { _key: string; name: string; swatch?: string; stock?: number; images: SanityImage[] | null }[] | null;
 };
 
 const money = (n: number | null | undefined) => (typeof n === "number" ? n.toFixed(2) : "");
 
 function images(raw: SanityImage[] | null, name: string): ProductImage[] {
-  return toPhotos(raw, name).map((p) => ({ id: p.id, src: p.url, srcset: p.srcset, alt: p.alt, focal: p.focal, crop: null }));
+  return toPhotos(raw, name).map((p) => ({ id: p.id, src: p.url, srcset: p.srcset, alt: p.alt, focal: p.focal, crop: null, width: p.width, height: p.height }));
 }
 
 function toProduct(r: RawProduct): Product {
@@ -90,7 +88,6 @@ function toProduct(r: RawProduct): Product {
     purchasable: available > 0 && price !== "",
     stock_status: available > 0 ? "instock" : "outofstock",
     stock_quantity: available,
-    categories: r.category ? [{ id: r.category._id, name: r.category.name, slug: r.category.slug }] : [],
     images: images(r.images, r.name),
     variations,
     hover,

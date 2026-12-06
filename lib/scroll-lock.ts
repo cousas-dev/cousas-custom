@@ -1,7 +1,7 @@
 /**
  * Bloquea el scroll de la página mientras hay un panel abierto (carrito, menú).
  *
- * En ordenador (ratón o trackpad): `overflow: hidden` en el body.
+ * En ordenador (ratón o trackpad): `overflow: hidden` en <html>.
  * En móvil NO se toca el `overflow` del body: en Instagram, Brave, Firefox, Ecosia…
  * (navegadores con la barra de direcciones fija arriba o abajo), cambiarlo con la página
  * desplazada hacía que la cabecera fija se quedara despegada, flotando a media pantalla.
@@ -16,10 +16,15 @@
 export function lockPageScroll({ touch = false }: { touch?: boolean } = {}): () => void {
   if (typeof window === "undefined") return () => {};
   if (window.matchMedia("(pointer: fine)").matches) {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // En <html>, no en <body>: <html> lleva overflow-x: clip (globals.css), así que el overflow del
+    // body ya no pasa a la ventana y el body se volvía él mismo la caja con scroll. La cabecera
+    // (sticky) se pegaba entonces al body, que está desplazado hacia arriba, y desaparecía (el logo
+    // y el menú se iban al abrir el carrito con la página bajada).
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = previous;
+      root.style.overflow = previous;
     };
   }
   if (!touch) return () => {};

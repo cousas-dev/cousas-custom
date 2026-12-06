@@ -22,7 +22,7 @@ const measures = defineField({
 /**
  * Ficha de producto ordenada como en una tienda online (Shopify, WooCommerce): todo en una sola
  * página, de arriba abajo: nombre, descripción, foto principal y galería; precio; inventario (unidades o colores);
- * medidas; envío y categoría. Al compartir el enlace sale la primera foto.
+ * medidas y envío. Al compartir el enlace sale la primera foto.
  */
 export const product = defineType({
   name: "product",
@@ -34,7 +34,6 @@ export const product = defineType({
     { name: "price", title: "Precio", options: { columns: 2 } },
     { name: "inventory", title: "Inventario" },
     { name: "shipping", title: "Envío" },
-    { name: "organization", title: "Organización" },
   ],
   fields: [
     orderRankField({ type: "product" }),
@@ -50,6 +49,7 @@ export const product = defineType({
       validation: (r) => r.required(),
     }),
     simpleText("description", "Descripción"),
+    // La foto principal es también la que sale al compartir el enlace (redes, mensajes).
     photo("mainImage", "Foto principal"),
     photo("hoverImage", "Foto al pasar el ratón"),
     photos("images", "Galería"),
@@ -92,14 +92,6 @@ export const product = defineType({
           title: "Color",
           fields: [
             defineField({ name: "name", title: "Nombre", type: "string", validation: (r) => r.required() }),
-    // Dirección de la ficha: se rellena con «Generar» a partir del nombre.
-    defineField({
-      name: "slug",
-      title: "URL",
-      type: "slug",
-      options: { source: "name", maxLength: 80 },
-      validation: (r) => r.required(),
-    }),
             defineField({ name: "stock", title: "Unidades", type: "number", initialValue: 1, validation: (r) => r.integer().min(0) }),
             defineField({
               name: "swatch",
@@ -120,13 +112,6 @@ export const product = defineType({
 
     // Envío
     defineField({ name: "weight", title: "Peso con embalaje (g)", type: "number", fieldset: "shipping" }),
-
-    // Organización
-    defineField({ name: "category", title: "Categoría", type: "reference", to: [{ type: "category" }], fieldset: "organization" }),
-
-    // Al compartir el enlace (redes, mensajes) sale siempre la primera foto. Este campo de antes queda
-    // oculto para que los productos que lo tienen no den el aviso de «campo desconocido».
-    { ...photo("seoImage", "SEO"), hidden: true },
   ],
   preview: {
     select: { title: "name", price: "price", stock: "stock", variants: "variants", media: "mainImage" },

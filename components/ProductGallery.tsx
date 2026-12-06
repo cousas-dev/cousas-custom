@@ -20,7 +20,7 @@ export function GalleryImage({
   if (!image) return null;
   return (
     <div
-      className={`relative overflow-hidden bg-background-dark ${className}`}
+      className={`relative overflow-hidden ${className}`}
       style={{ aspectRatio: ratio }}
     >
       <Picture

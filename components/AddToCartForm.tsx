@@ -20,24 +20,23 @@ export type CartVariant = {
 };
 
 /**
- * Producto con variaciones (colores): las casillas de color y, al lado, «Añadir al carrito» de
- * la elegida. La elección se comparte con las fotos de la ficha (components/VariantSlot.tsx) y
- * con la otra copia del selector (escritorio y barra de móvil).
+ * Producto con variaciones (colores): las casillas de color y, debajo, «Añadir al carrito» de la
+ * elegida. La elección se comparte con las fotos de la ficha (components/VariantSlot.tsx) y con
+ * la otra copia del selector (escritorio y barra de móvil), a la derecha. `align`: «end»
+ * (escritorio): las casillas van por encima, sin ocupar sitio (absolute), así lo que se centra en
+ * la pantalla es la línea de «Añadir al carrito»; «stack» (barra de móvil): casillas y botón como un
+ * bloque (ocupan sitio), para centrarlo en la barra.
  */
 export function VariantAddToCart({
   productId,
   defaultId,
   variants,
-  info,
-  row = false,
+  align = "end",
 }: {
   productId: string;
   defaultId: string;
   variants: CartVariant[];
-  /** Barra del móvil: las casillas a la izquierda y «Añadir al carrito» a la derecha, en la misma fila. */
-  row?: boolean;
-  /** Barra del móvil: nombre y precio a la izquierda, las casillas en el centro y «Añadir al carrito» a la derecha. */
-  info?: React.ReactNode;
+  align?: "end" | "stack";
 }) {
   const selected = useSyncExternalStore(
     subscribeVariant,
@@ -45,78 +44,35 @@ export function VariantAddToCart({
     () => null,
   );
   const current = variants.find((v) => v.id === selected) ?? variants.find((v) => v.id === defaultId) ?? variants[0];
-  const button = current && <AddToCartForm product={current.cart} disabled={current.soldOut} />;
-  const swatches = (
-    <div role="radiogroup" aria-label="Color" className="flex items-center gap-[8px]">
-      {variants.map((v) => {
-        const active = v.id === current?.id;
-        return (
-          <button
-            key={v.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            aria-label={v.soldOut ? `${v.label} (vendido)` : v.label}
-            title={v.soldOut ? `${v.label} · vendido` : v.label}
-            onClick={() => {
-              if (v.id === current?.id) return;
-              setSelectedVariant(productId, v.id);
-              // Arriba del todo, de golpe (con animación se veían pasar todos los bloques), para ver
-              // desde la primera foto el color elegido.
-              window.scrollTo({ top: 0, behavior: "instant" });
-              // En el móvil, además, la página aparece con un fundido (si no, el cambio es muy brusco).
-              const mobile = !window.matchMedia("(min-width: 1024px)").matches;
-              const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-              if (mobile && !reduce) {
-                document.querySelector("main")?.animate([{ opacity: 0 }, { opacity: 1 }], {
-                  duration: 450,
-                  easing: "ease-out",
-                });
-              }
-            }}
-            className={`relative size-[14px] shrink-0 touch-manipulation outline-offset-2 transition-[outline-color] duration-200 before:absolute before:-inset-[6px] before:content-[''] ${active ? "outline outline-1 outline-foreground" : "outline outline-1 outline-transparent hover:outline-line"} ${v.soldOut ? "opacity-35" : ""}`}
-            style={{ backgroundColor: v.swatch || undefined }}
-          >
-            {!v.swatch && <span className="text-[9px]">{v.label.slice(0, 1)}</span>}
-            {v.soldOut && (
-              <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-px w-[20px] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-foreground" />
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
-  if (info) {
-    return (
-      <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-[16px]">
-        <div>{info}</div>
-        {swatches}
-        <div className="justify-self-end text-sm">{button}</div>
-      </div>
-    );
-  }
-  if (row) {
-    return (
-      <div className="flex w-full items-center justify-between gap-[15px]">
-        {swatches}
-        {button}
-      </div>
-    );
-  }
-  // Primero el color y debajo «Añadir al carrito»: se elige y luego se añade.
   return (
-    <div className="flex flex-col items-end gap-[12px]">
-      {swatches}
-      {button}
+    <div className={align === "stack" ? "flex flex-col items-end gap-[5px]" : "relative"}>
+      <div role="radiogroup" aria-label="Color" className={`flex gap-[5px] ${align === "stack" ? "" : "absolute bottom-full right-0 mb-[5px]"}`}>
+        {variants.map((v) => {
+          const active = v.id === current?.id;
+          return (
+            <button
+              key={v.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={v.soldOut ? `${v.label} (vendido)` : v.label}
+              title={v.soldOut ? `${v.label} · vendido` : v.label}
+              onClick={() => setSelectedVariant(productId, v.id)}
+              className={`cursor-pointer size-[13px] ${active ? "" : "opacity-40"}`}
+              style={{ backgroundColor: v.swatch || "#d9d4d4" }}
+            />
+          );
+        })}
+      </div>
+      {current && <AddToCartForm product={current.cart} disabled={current.soldOut} />}
     </div>
   );
 }
 
 /**
- * «Añadir al carrito» (en el Figma, «Add to Cart»): un enlace de texto. La pieza aparece al
- * instante en el carrito (versión optimista, lib/cart-store.ts) y el carrito lateral se abre
- * medio segundo después. Sin más unidades libres, sale el aviso debajo.
- * Cada pieza es única: si ya está en el carrito, sale «En tu carrito» en gris y no se puede pulsar.
+ * «Añadir al carrito»: texto que se pulsa. Pasa a «Añadiendo…» un momento (0,7 s) y después la
+ * pieza se añade al carrito y el panel se abre. Cada pieza es única: si ya está en el carrito, sale en gris y no se puede pulsar; sin
+ * unidades, «Vendido».
  */
 export function AddToCartForm({
   product,
@@ -126,54 +82,39 @@ export function AddToCartForm({
   disabled: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const cart = useSyncExternalStore(subscribeCart, getCartSnapshot, () => null);
   const inCart = !!cart?.items.some((i) => i.productId === product.productId);
 
-  if (disabled) {
+  if (disabled) return <span className="opacity-40">Vendido</span>;
+  if (inCart && !adding) {
     return (
-      <div className="text-right">
-        <span className="text-muted">Vendido</span>
-      </div>
+      <span className="opacity-40" aria-disabled="true" title="Ya está en tu carrito">
+        Añadir al carrito
+        <span className="sr-only"> (ya está en tu carrito)</span>
+      </span>
     );
   }
-
-  if (inCart) {
-    return (
-      <div className="text-right">
-        <span
-          className="cursor-default text-soft"
-          aria-disabled="true"
-          title="Ya está en tu carrito"
-        >
-          {/* Ya en el carrito: el mismo texto, en un gris más claro (--soft) y sin poder pulsarlo. */}
-          Añadir al carrito
-          <span className="sr-only"> (ya está en tu carrito)</span>
-        </span>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative text-right">
+    <span className="relative">
       <button
         type="button"
-        className="link"
+        className="cursor-pointer"
+        disabled={adding}
         onClick={async () => {
           setError(null);
+          // «Añadiendo…» un momento y después se añade y se abre el carrito.
+          setAdding(true);
+          await new Promise((r) => setTimeout(r, 700));
           const result = await addToCart(product);
-          if (result?.status !== "success")
-            setError(result?.message || "No se ha podido añadir al carrito.");
+          setAdding(false);
+          if (result?.status !== "success") setError(result?.message || "No se ha podido añadir al carrito.");
         }}
       >
-        Añadir al carrito
+        {adding ? "Añadiendo…" : "Añadir al carrito"}
       </button>
-      {/* El aviso va por encima del resto (absolute), así «Añadir al carrito» no se mueve: en móvil
-          sale encima del botón (la barra va pegada abajo) y en escritorio, debajo. */}
-      {error && (
-        <p className="absolute bottom-full right-0 mb-1 w-[200px] text-sm text-red-700 lg:bottom-auto lg:top-full lg:mb-0 lg:mt-1">
-          {error}
-        </p>
-      )}
-    </div>
+      {/* El aviso, por encima del resto (absolute): «Añadir al carrito» no se mueve. */}
+      {error && <span className="absolute bottom-full right-0 mb-1 w-[200px] text-right text-red-700">{error}</span>}
+    </span>
   );
 }

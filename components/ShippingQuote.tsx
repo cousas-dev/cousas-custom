@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { COUNTRIES } from "@/lib/countries";
 import { formatMoney } from "@/lib/format";
+import { validZip } from "@/lib/postcodes";
 
 /**
  * Envío en el carrito lateral: país y código postal, y el precio a domicilio de Packlink PRO (el
@@ -24,6 +25,7 @@ type Status =
   | { kind: "none" }
   | { kind: "closed" }
   | { kind: "fallback" }
+  | { kind: "badZip" }
   | { kind: "error"; message: string };
 
 const STORE_KEY = "cousas-envio";
@@ -66,6 +68,8 @@ export function ShippingQuote({
       // País sin envío (Studio → Métodos de envío → «Países de envío»): se dice sin preguntar nada.
       if (!countries.includes(country)) return setStatus({ kind: "closed" });
       if (z.length < 3) return setStatus((s) => (s.kind === "idle" ? s : { kind: "typing" }));
+      // Formato del país (lib/postcodes.ts): un código mal escrito se dice sin preguntar a Packlink.
+      if (!validZip(country, z)) return setStatus({ kind: "badZip" });
       setStatus({ kind: "loading" });
       try {
         const res = await fetch("/api/shipping/quote", {
@@ -83,6 +87,7 @@ export function ShippingQuote({
         } else if (data.closed) setStatus({ kind: "closed" });
         else if (data.none) setStatus({ kind: "none" });
         else if (data.fallback) setStatus({ kind: "fallback" });
+        else if (res.status === 400) setStatus({ kind: "badZip" });
         else setStatus({ kind: "error", message: data.error || "No se ha podido calcular el envío." });
       } catch {
         if (!ctrl.signal.aborted) setStatus({ kind: "error", message: "No se ha podido calcular el envío." });
@@ -101,53 +106,64 @@ export function ShippingQuote({
     else onChange(null);
   }, [status, onChange]);
 
+  // Campos como los del formulario de encargos: el texto y una línea fina debajo.
+  const field = "block w-full rounded-none border-b border-current bg-transparent pb-[6px] outline-none placeholder:text-current";
   return (
-    <div className="col-span-6 border-b border-line py-[15px] lg:col-span-4 lg:col-start-1">
-      <div className="flex items-baseline gap-[15px]">
-        <p className="shrink-0">Envío a</p>
-        <select
-          aria-label="País"
-          value={country}
-          onChange={(e) => {
-            setCountry(e.target.value);
-            setStatus({ kind: "typing" });
-          }}
-          className="min-w-0 flex-1 appearance-none rounded-none border-b border-soft bg-transparent py-[2px] outline-none"
-        >
-          {COUNTRIES.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.title}
-            </option>
-          ))}
-        </select>
+    <div className="grid gap-[15px]">
+      {/* País y código postal, cada uno en una mitad. */}
+      <div className="grid grid-cols-2 gap-x-[var(--gutter)]">
+        <div className="relative">
+          <select
+            aria-label="País de envío"
+            value={country}
+            onChange={(e) => {
+              setCountry(e.target.value);
+              setStatus({ kind: "typing" });
+            }}
+            className={`${field} appearance-none pr-[20px]`}
+          >
+            {/* Solo los países de envío marcados en el Studio (Métodos de envío). */}
+            {COUNTRIES.filter((c) => countries.includes(c.value)).map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+          <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" className="pointer-events-none absolute right-0 top-[5px]">
+            <path d="M.4.4 5 5 9.6.4" fill="none" stroke="currentColor" strokeWidth="0.75" />
+          </svg>
+        </div>
         <input
           aria-label="Código postal"
           placeholder="Código postal"
           autoComplete="postal-code"
+          inputMode="text"
           value={zip}
           maxLength={10}
           onChange={(e) => {
             setZip(e.target.value);
             setStatus({ kind: "typing" });
           }}
-          className="w-[110px] min-w-0 rounded-none border-b border-soft bg-transparent py-[2px] outline-none placeholder:text-muted"
+          aria-invalid={status.kind === "badZip" || undefined}
+          className={field}
         />
       </div>
-      <div className="mt-[10px] flex items-baseline justify-between gap-[15px] text-xs text-muted" aria-live="polite">
-        {/* El aviso solo antes de escribir nada; mientras se escribe, la línea queda en blanco (sin saltos). */}
-        {status.kind === "idle" && <p>Escribe tu código postal para ver el envío.</p>}
-        {status.kind === "typing" && <p aria-hidden="true">&nbsp;</p>}
-        {status.kind === "loading" && <p>Calculando…</p>}
+      {/* Una línea: el envío y su precio a la derecha, o el aviso. Mientras se escribe, en blanco
+          (sin saltos). */}
+      <div aria-live="polite" className="flex min-h-[1lh] justify-between gap-[15px]">
+        {status.kind === "idle" && <p>Envío: escribe tu código postal.</p>}
+        {status.kind === "loading" && <p>Calculando el envío…</p>}
         {status.kind === "quote" && (
           <>
-            <p>A domicilio · {[status.quote.carrier, days(status.quote.transitHours)].filter(Boolean).join(", ")}</p>
-            <p className="shrink-0 text-md text-foreground">{formatMoney(status.quote.price, currency)}</p>
+            <p>Envío a domicilio · {[status.quote.carrier, days(status.quote.transitHours)].filter(Boolean).join(", ")}</p>
+            <p className="shrink-0">{formatMoney(status.quote.price, currency)}</p>
           </>
         )}
         {status.kind === "none" && <p>No hay envío a ese destino. Escríbenos y lo vemos.</p>}
         {status.kind === "closed" && <p>Por ahora no hacemos envíos a {COUNTRIES.find((c) => c.value === country)?.title ?? "ese país"}.</p>}
         {status.kind === "fallback" && <p>El envío se elige en el pago.</p>}
-        {status.kind === "error" && <p className="text-red-700">{status.message}</p>}
+        {status.kind === "badZip" && <p className="text-[var(--error)]">Revisa el código postal.</p>}
+        {status.kind === "error" && <p className="text-[var(--error)]">{status.message}</p>}
       </div>
     </div>
   );
