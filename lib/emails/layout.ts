@@ -25,6 +25,18 @@ export const muted = (html: string, extra = "") => p(html, `color:${MUTED};${ext
 export const link = (href: string, label: string) =>
   `<a href="${escapeHtml(href)}" style="${base}color:${TEXT};text-decoration:none;">${escapeHtml(label)}</a>`;
 
+/**
+ * Dirección pública para las imágenes del correo (el logo). Gmail y los demás programas descargan
+ * las imágenes desde internet: desde el ordenador (localhost o la red de casa) no pueden y el logo
+ * salía roto en los correos de prueba. En ese caso se usa la web publicada (EMAIL_ASSETS_URL o, si
+ * no está, la de pruebas de Netlify), que tiene el mismo public/logo-email.png.
+ */
+function assetsUrl(site: string) {
+  const local = /\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|\[::1\])/.test(site);
+  if (!local) return site;
+  return (process.env.EMAIL_ASSETS_URL || "https://cousas-custom-dev.netlify.app").replace(/\/+$/, "");
+}
+
 /** Botón negro con el texto blanco, centrado. */
 export function button(href: string, label: string) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;">
@@ -62,6 +74,7 @@ export function layout({
   action?: { href: string; label: string };
 }) {
   const site = siteUrl();
+  const logo = `${assetsUrl(site)}/logo-email.png`;
   const social = SOCIAL_LINKS.map((l) => link(l.href, l.label)).join(`<span style="color:${MUTED};"> &nbsp;·&nbsp; </span>`);
   return `<!doctype html>
 <html lang="es">
@@ -86,7 +99,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
   <tr><td align="center" style="padding:56px 20px 48px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
       <tr><td align="center" style="padding:0 0 56px;">
-        <a href="${site}" style="display:inline-block;text-decoration:none;"><img src="${site}/logo-email.png" width="90" alt="Cousas" style="display:block;margin:0 auto;width:90px;height:auto;border:0;"></a>
+        <a href="${site}" style="display:inline-block;text-decoration:none;"><img src="${logo}" width="90" alt="Cousas" style="display:block;margin:0 auto;width:90px;height:auto;border:0;"></a>
       </td></tr>
       ${number ? `<tr><td align="center" style="padding:0 0 12px;">${muted(`Pedido nº ${escapeHtml(number)}`, "text-align:center;")}</td></tr>` : ""}
       <tr><td align="center" style="padding:0 0 16px;">

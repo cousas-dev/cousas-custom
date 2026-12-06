@@ -71,8 +71,13 @@ async function HomeContent() {
  * La galería con dos copias encima (components/InfiniteUp.tsx: al entrar se coloca en la de verdad,
  * así que hacia arriba también hay fotos, sin fin) y bajando sola (components/AutoScroll.tsx).
  */
-function Gallery({ items }: { items: HomeGalleryItem[] }) {
-  if (!items.length) return null;
+function Gallery({ items: list }: { items: HomeGalleryItem[] }) {
+  if (!list.length) return null;
+  // En escritorio van de dos en dos, con dos tipos de fila que se alternan. Para que al pasar de una
+  // copia a la siguiente no quede una foto sola en su fila ni se repita el mismo tipo de fila, el
+  // número de fotos tiene que ser múltiplo de 4: si no lo es, se completa repitiendo las primeras.
+  const items = [...list];
+  for (let i = 0; items.length % 4 !== 0; i++) items.push({ ...list[i % list.length], key: `${list[i % list.length].key}-r${i}` });
   return (
     <AutoScroll>
       <InfiniteUp>
