@@ -96,13 +96,13 @@ async function Order({ params }: PageProps<"/admin/pedidos/[id]">) {
 
       <Flash flash={flash} />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="grid gap-6">
+      <div className="grid items-start gap-8 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid gap-8 sm:gap-6">
           {/* Piezas e importes. */}
           <Card title="Piezas">
             <ul className="-mt-1">
               {o.items.map((i) => (
-                <li key={i.id} className="flex items-center gap-4 border-b border-[#efefef] py-3 last:border-b-0">
+                <li key={i.id} className="flex items-center gap-4 border-b border-[#efefef] py-4 last:border-b-0 sm:py-3">
                   {i.image ? (
                     // eslint-disable-next-line @next/next/no-img-element -- foto del CDN de Sanity
                     <img src={thumb(i.image)} alt="" width={40} className="w-10 rounded border border-[#e5e5e5]" />
@@ -151,7 +151,7 @@ async function Order({ params }: PageProps<"/admin/pedidos/[id]">) {
                   <span className={ui.label}>Enlace de seguimiento</span>
                   <input name="tracking_url" type="url" defaultValue={o.tracking.url} placeholder="https://…" className={ui.input} />
                 </label>
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="grid gap-3 pt-1 sm:flex sm:flex-wrap sm:items-center">
                   {o.status !== "shipped" && (
                     <SubmitButton
                       formAction={markShipped.bind(null, o.id)}
@@ -177,7 +177,7 @@ async function Order({ params }: PageProps<"/admin/pedidos/[id]">) {
           {/* Reembolsar o cancelar. */}
           {!closed && (
             <Card title="Reembolso y cancelación">
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">
                 <form action={refundOrder.bind(null, o.id)} className="grid content-start gap-3">
                   <p>
                     <span className="font-medium">Reembolsar</span>
@@ -218,7 +218,7 @@ async function Order({ params }: PageProps<"/admin/pedidos/[id]">) {
         </div>
 
         {/* Lateral: cliente, dirección, nota y Stripe. */}
-        <aside className="grid gap-6">
+        <aside className="grid gap-8 sm:gap-6">
           <Card title="Cliente">
             <dl className="-my-1.5">
               <Row label="Nombre">{a?.name || "—"}</Row>
@@ -317,10 +317,10 @@ async function Order({ params }: PageProps<"/admin/pedidos/[id]">) {
 function Options() {
   return (
     <div className="grid gap-2 text-[13px] text-[#404040]">
-      <label className="flex items-center gap-2">
+      <label className="flex items-center gap-2 py-1 sm:py-0">
         <input type="checkbox" name="restock" defaultChecked className="accent-[#111111]" /> Volver a poner las piezas a la venta
       </label>
-      <label className="flex items-center gap-2">
+      <label className="flex items-center gap-2 py-1 sm:py-0">
         <input type="checkbox" name="notify" defaultChecked className="accent-[#111111]" /> Avisar al cliente por correo
       </label>
     </div>
@@ -332,7 +332,7 @@ export default function OrderPage(props: PageProps<"/admin/pedidos/[id]">) {
   return (
     <>
       <AdminHeader />
-      <main className={`${ui.page} py-8`}>
+      <main className={`${ui.page} py-6 sm:py-8`}>
         <Suspense fallback={<div className={`${ui.card} ${ui.muted} px-5 py-12 text-center`}>Cargando el pedido…</div>}>
           <Order {...props} />
         </Suspense>

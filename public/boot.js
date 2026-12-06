@@ -1,6 +1,6 @@
 /*
  * Arranque de la web, antes de que cargue el JavaScript de Next.js (zoom de los campos en iPhone). Se carga con
- * <script async src="/boot.js"> en app/layout.tsx: React 19 trata los scripts «async» con src como
+ * <script async src="/boot.js"> en app/(site)/layout.tsx y en el panel (app/(admin)/layout.tsx): React 19 trata los scripts «async» con src como
  * un recurso más (los lleva al <head> y no los vuelve a pintar), así que no avisa de nada. Un
  * <script> con el código dentro sí hacía avisar a React cada vez que se volvía a pintar el layout.
  */

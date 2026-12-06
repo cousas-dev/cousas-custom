@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Picture } from "@/components/Picture";
 import { EncargosBanner } from "@/components/EncargosBanner";
@@ -19,7 +20,16 @@ export async function generateMetadata() {
  * media altura de la pantalla y la foto en la 6-9; debajo, el banner de encargos. Móvil: el texto y
  * debajo la foto.
  */
-export default async function SobreMiPage() {
+export default function SobreMiPage() {
+  return (
+    // Mientras llega del Studio (si no está en caché), un hueco del alto de la pantalla.
+    <Suspense fallback={<div className="min-h-svh" />}>
+      <SobreMiContent />
+    </Suspense>
+  );
+}
+
+async function SobreMiContent() {
   const about = await getAbout().catch(() => null);
   if (!about) notFound();
 
@@ -47,7 +57,11 @@ export default async function SobreMiPage() {
           </div>
         )}
       </div>
-      <EncargosBanner />
+      {/* En su propio <Suspense>, como en la tienda y la ficha: si su lectura del Studio no está en
+          caché (p. ej. justo después de publicar un cambio), no bloquea el resto de la página. */}
+      <Suspense fallback={null}>
+        <EncargosBanner />
+      </Suspense>
     </>
   );
 }

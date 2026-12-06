@@ -8,7 +8,7 @@ import { connection } from "next/server";
  * firmada (ADMIN_SESSION_SECRET) que dura 30 días. Solo en el servidor.
  * Cada página y cada acción del panel lo comprueba (requireAdmin): no basta con esconder enlaces.
  */
-const COOKIE = "cousas_admin";
+const COOKIE = "cousas_admin"; // = ADMIN_COOKIE de lib/admin/session-token.ts (proxy.ts)
 const DAYS = 30;
 
 function secret() {

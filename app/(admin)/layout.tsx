@@ -18,6 +18,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <body className="min-h-full bg-[#f7f7f7] text-[14px] leading-[20px] text-[#111111]" style={{ fontFamily: SYSTEM_FONT }}>
         {/* En un <div>: los estilos de la web para «body > header» no deben tocar la cabecera del panel. */}
         <div className="min-h-svh">{children}</div>
+        {/* Como en la web: en iPhone/iPad, sin el zoom al tocar un campo (la contraseña, el
+            seguimiento…), que tienen menos de 16 px (public/boot.js). */}
+        <script async src="/boot.js" />
       </body>
     </html>
   );

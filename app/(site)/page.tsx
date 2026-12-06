@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DropBanner } from "@/components/DropBanner";
-import { ProductGrid } from "@/components/ProductGrid";
-import { EncargosBanner } from "@/components/EncargosBanner";
-import { getHome, getSiteSeo, isDropClosing } from "@/lib/content";
+import { HomeGallery, type HomeGalleryItem } from "@/components/HomeGallery";
+import { AutoScroll } from "@/components/AutoScroll";
+import { InfiniteUp } from "@/components/InfiniteUp";
+import { getHome, getSiteSeo, isDropClosing, type Photo } from "@/lib/content";
 import { getProducts } from "@/lib/shop/catalog";
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
 
@@ -27,50 +28,83 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Home, como la tienda: el título (columna 1, a media altura, quieto al bajar), el anuncio del
- * próximo drop (si lo hay; mientras dura, la tienda está cerrada) o las piezas, y el banner de
- * encargos.
+ * Home: las fotos de Studio → Páginas → Home, sueltas y salteadas por la rejilla (de columna y media
+ * en escritorio). Sin fotos en el Studio, las de los productos (cada una lleva a su ficha). Si hay un
+ * drop anunciado, su anuncio (mientras dura, la tienda está cerrada).
  */
 export default function HomePage() {
   return (
-    // Mientras llega, un hueco del alto de la pantalla (que no asome el pie).
-    <Suspense fallback={<div className="min-h-svh" />}>
-      <HomeContent />
-    </Suspense>
+    // .home-page: en la home no hay pie (globals.css). Mientras llega, un hueco del alto de la pantalla.
+    <div className="home-page">
+      <Suspense fallback={<div className="min-h-svh" />}>
+        <HomeContent />
+      </Suspense>
+    </div>
   );
 }
 
 /**
  * Si el drop está anunciado depende de la hora de ahora: se decide en cada visita (connection()),
- * no al generar la página. Sin esto, Next.js avisaba de que se leía la hora (Date.now) al
- * prerenderizar.
+ * no al generar la página.
  */
 async function HomeContent() {
   await connection();
-  const { drop } = await getHome().catch(() => ({ drop: { active: false, name: "", date: null, description: "" } }));
+  const home = await getHome().catch(() => null);
+  const drop = home?.drop ?? { active: false, name: "", date: null, description: "" };
   const closed = isDropClosing(drop);
   return (
-    <>
-      <div className="page-grid page-top">
-        <div className="col-span-6 mb-[40px] lg:col-span-1 lg:mb-0">
-          {/* La home es la tienda: el mismo título. */}
-          <h1 className="center-sticky">Tienda</h1>
-        </div>
-        {closed && drop.date ? (
-          <section className="col-span-6 lg:col-span-9 lg:col-start-2">
+    <div className="page-top">
+      <h1 className="sr-only">Cousas</h1>
+      {closed && drop.date ? (
+        <section className="page-grid">
+          <div className="col-span-6 lg:col-span-9 lg:col-start-2">
             <DropBanner name={drop.name} date={drop.date} description={drop.description} />
-          </section>
-        ) : (
-          <Latest />
-        )}
-      </div>
-      {!closed && <EncargosBanner />}
-    </>
+          </div>
+        </section>
+      ) : (
+        // Fotos también hacia arriba y bajando sola (ver Gallery, más abajo).
+        <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
+      )}
+    </div>
   );
 }
 
-/** Las piezas, en el orden de la tienda. */
-async function Latest() {
+/**
+ * La galería con dos copias encima (components/InfiniteUp.tsx: al entrar se coloca en la de verdad,
+ * así que hacia arriba también hay fotos, sin fin) y bajando sola (components/AutoScroll.tsx).
+ */
+function Gallery({ items }: { items: HomeGalleryItem[] }) {
+  if (!items.length) return null;
+  return (
+    <AutoScroll>
+      <InfiniteUp>
+        <HomeGallery items={items} copy />
+        <HomeGallery items={items} copy />
+        <HomeGallery items={items} />
+      </InfiniteUp>
+    </AutoScroll>
+  );
+}
+
+/**
+ * En orden aleatorio, distinto en cada visita (la home se genera en cada visita: connection()).
+ */
+function shuffle<T>(list: T[]): T[] {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Las fotos de la home o, si no hay, la foto principal de cada producto (con enlace a su ficha). */
+async function galleryItems(images: Photo[]): Promise<HomeGalleryItem[]> {
+  if (images.length) {
+    return images.map((img, i) => ({ key: `${img.id}-${i}`, src: img.url, srcset: img.srcset, focal: img.focal, alt: img.alt || "Cousas" }));
+  }
   const products = await getProducts({ perPage: 48 }).catch(() => []);
-  return <ProductGrid products={products} />;
+  return products
+    .filter((p) => p.images[0])
+    .map((p) => ({ key: p.id, src: p.images[0].src, srcset: p.images[0].srcset, focal: p.images[0].focal, alt: p.name, href: `/producto/${p.slug}` }));
 }

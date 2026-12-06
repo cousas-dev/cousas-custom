@@ -12,7 +12,7 @@ const noopSubscribe = () => () => {};
 
 /**
  * Menú de la cabecera (sin caja propia: cada pieza es un elemento de su fila).
- * - Escritorio: las páginas siempre a la vista, a la izquierda de la cabecera.
+ * - Escritorio: «Menu» a la izquierda; al pasar el ratón, las páginas en su sitio, una debajo de otra.
  * - Móvil: «Menu» a la izquierda; al pulsarlo se abre a pantalla completa, en blanco (como el
  *   carrito): arriba «Cerrar» (en el sitio de «Menu») y el logo en el centro, y las páginas en la columna 1, a 100 px del borde de arriba y separadas 5 px.
  * La página en la que se está no sale. Se cierra al pulsar una página, con Esc y al cambiar de página.
@@ -60,17 +60,21 @@ export function MainMenu({ links }: { links: NavLink[] }) {
       {/* Móvil: «Menu». */}
       <div className="lg:hidden">{toggle}</div>
 
-      {/* Escritorio: las páginas, siempre a la vista, junto al carrito. */}
-      {visible.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          aria-current={current(item.href) ? "page" : undefined}
-          className="max-lg:hidden"
+      {/* Escritorio: «Menu»; al pasar el ratón (o al llegar con el teclado), en su sitio aparecen las
+          páginas, una debajo de otra (la primera a la altura de «Menu», 5 px entre ellas). */}
+      <div className="group relative max-lg:hidden">
+        <span className="group-focus-within:invisible group-hover:invisible">Menu</span>
+        <nav
+          aria-label="Principal"
+          className="invisible absolute left-0 top-0 flex flex-col gap-[5px] whitespace-nowrap group-focus-within:visible group-hover:visible"
         >
-          {item.label}
-        </Link>
-      ))}
+          {visible.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
 
       {/* Móvil: pantalla completa. */}
       {mounted &&

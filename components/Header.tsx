@@ -42,8 +42,8 @@ function Logo() {
 
 /**
  * Cabecera, pegada arriba al bajar (sticky) y transparente: la navegación a la izquierda, el logo
- * en el centro y el carrito a la derecha. Escritorio: las páginas a la izquierda, una debajo de otra (5 px entre ellas), la primera a la
- * altura del logo y del carrito y las demás hacia abajo, y
+ * en el centro y el carrito a la derecha. Escritorio: «Menu» a la izquierda (al pasar el ratón, las páginas
+ * una debajo de otra, la primera en su sitio), y
  * «Carrito (n)» en la 10. Móvil: «Menu» y «(n)».
  */
 export function Header() {
@@ -51,7 +51,7 @@ export function Header() {
     // Una sola fila del alto de la cabecera (grid-rows): si la lista de páginas (escritorio) es más
     // alta y sale por abajo, la fila no crece y «Carrito (n)» sigue centrado con el logo.
     <header className="page-grid sticky top-0 z-30 h-[var(--header-h)] grid-rows-[var(--header-h)] items-center">
-      <div className="col-span-3 flex items-center gap-[30px] lg:col-span-2 lg:flex-col lg:items-start lg:gap-[5px] lg:self-start lg:pt-[calc(var(--header-h)_/_2_-_0.5lh)]">
+      <div className="col-span-3 flex items-center gap-[30px] lg:col-span-2">
         <Suspense fallback={<MainMenu links={MAIN_MENU} />}>
           <HeaderMenu />
         </Suspense>

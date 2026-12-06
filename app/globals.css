@@ -26,6 +26,16 @@ html.site :is(h1, h2, h3, h4, p, a, button, input, select, textarea, label, li, 
 html.site a {
   text-decoration: none;
 }
+/* Enlaces de texto: al pasar el ratón, más claros (los que llevan foto, como las tarjetas o el
+   logo, no cambian). Solo con ratón: en el móvil no se quedan a medias al tocarlos. */
+html.site a:not(:has(img)) {
+  transition: opacity 0.2s ease;
+}
+@media (hover: hover) {
+  html.site a:not(:has(img)):hover {
+    opacity: 0.5;
+  }
+}
 
 /* Cursor de mano en todo lo que se pulsa (Tailwind 4 ya no lo pone en los botones). */
 @layer base {
@@ -134,6 +144,47 @@ html.site :is(.fixed[role="dialog"], .fixed.touch-none):not([aria-hidden="true"]
 .card-info {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Home (components/HomeGallery.tsx): fotos sueltas y salteadas por la rejilla. Cada foto lleva
+   su posición en variables: --xd/--yd (escritorio: columna donde empieza y fila) y --xm/--ym
+   (móvil: columna y puesto). Escritorio: de columna y media (3 / 4), 100 px entre filas. Móvil: una
+   por fila, de 4 columnas, centrada (2-5), 150 px entre ellas. */
+.home-gallery {
+  --hw: calc(4 * var(--col) + 3 * var(--gutter));
+  --hh: calc(var(--hw) * 4 / 3);
+  --step: calc(var(--hh) + 150px);
+  position: relative;
+  height: calc((var(--count) - 1) * var(--step) + var(--hh));
+}
+/* En la home no hay pie: solo las fotos (también al recargar). */
+html.site body:has(.home-page) > footer {
+  display: none;
+}
+
+/* Copias seguidas (components/InfiniteUp.tsx): la misma separación que entre filas. */
+.home-gallery + .home-gallery {
+  margin-top: calc(var(--step) - var(--hh));
+}
+.home-gallery-item {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  width: var(--hw);
+  height: var(--hh);
+  left: calc(var(--margin) + var(--xm) * (var(--col) + var(--gutter)));
+  top: calc(var(--ym) * var(--step));
+}
+@media (min-width: 1024px) {
+  .home-gallery {
+    --hw: calc(1.5 * var(--col) + 0.5 * var(--gutter));
+    --step: calc(var(--hh) + 100px);
+    height: calc((var(--rows) - 1) * var(--step) + var(--hh));
+  }
+  .home-gallery-item {
+    left: calc(var(--margin) + var(--xd) * (var(--col) + var(--gutter)));
+    top: calc(var(--yd) * var(--step));
+  }
 }
 
 /* Filas de productos que se deslizan de lado (productos relacionados y destacados). El ancho de
