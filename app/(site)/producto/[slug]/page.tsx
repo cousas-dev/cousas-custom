@@ -234,10 +234,10 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             </div>
           </div>
         </div>
-        {/* La primera foto, a 75 px del borde de arriba (50 de la cabecera + 25); por abajo sale de la
-            pantalla (a propósito). */}
+        {/* La primera foto, justo debajo de la cabecera (a 65 px del borde de arriba); por abajo sale
+            de la pantalla (a propósito). */}
         {slot((imgs) => (
-          <div className="page-grid gap-y-[var(--gutter)] pt-[25px]">
+          <div className="page-grid gap-y-[var(--gutter)]">
             {imgs.map((img, i) => (
               <GalleryImage
                 key={img.id}

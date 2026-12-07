@@ -27,7 +27,7 @@ function first(value: string | string[] | undefined) {
 function Layout({ title, children, summary }: { title: string; children: React.ReactNode; summary?: React.ReactNode }) {
   return (
     <div className="page-grid page-top">
-      <div className="col-span-6 grid content-center gap-y-[50px] lg:col-span-8 lg:col-start-2 lg:-mt-[calc(var(--header-h)+50px)] lg:min-h-svh lg:grid-cols-8 lg:items-start lg:gap-x-[var(--gutter)] lg:py-[calc(var(--header-h)+50px)]">
+      <div className="col-span-6 grid content-center gap-y-[50px] lg:col-span-8 lg:col-start-2 lg:-mt-[var(--header-h)] lg:min-h-svh lg:grid-cols-8 lg:items-start lg:gap-x-[var(--gutter)] lg:py-[calc(var(--header-h)+50px)]">
         {/* Móvil (contents): lo de la izquierda pasa a ser parte de la lista de bloques, así
             «→ Seguir comprando» (order-last) va al final del todo, después de las piezas. */}
         <div className={`contents lg:col-span-3 lg:row-start-1 lg:grid lg:gap-[50px] ${summary ? "lg:col-start-6" : ""}`}>
