@@ -40,17 +40,34 @@ html.site :is(h1, h2):not(.product-row h2) {
   font-size: 15px;
 }
 
+/* Fundido al cambiar de página (app/(site)/template.tsx). */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.page-fade {
+  animation: page-fade-in 0.4s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-fade {
+    animation: none;
+  }
+}
+
 /* Enlaces sin subrayado, en toda la web (también los de los textos del Studio y las cookies). */
 html.site a {
   text-decoration: none;
 }
-/* Enlaces de texto: al pasar el ratón, más claros (los que llevan foto, como las tarjetas o el
-   logo, no cambian). Solo con ratón: en el móvil no se quedan a medias al tocarlos. */
-html.site a:not(:has(img)) {
+/* Enlaces y botones de texto («Carrito», «Añadir al carrito», «Menu», «Checkout»…): al pasar el
+   ratón, más claros. No cambian los que llevan foto (tarjetas, logo), las casillas de color ni los
+   interruptores (tienen su propio estado), ni los botones desactivados. Solo con ratón: en el
+   móvil no se quedan a medias al tocarlos. */
+html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
   transition: opacity 0.2s ease;
 }
 @media (hover: hover) {
-  html.site a:not(:has(img)):hover {
+  html.site :is(a, button:not([role="radio"], [role="switch"], :disabled)):not(:has(img)):hover {
     opacity: 0.5;
   }
 }
