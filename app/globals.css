@@ -33,12 +33,11 @@ html.site body {
   color: #000;
 }
 
-/* Títulos: en el móvil, a 15 px; en escritorio, como el texto. Los de las filas de productos
-   («Productos relacionados», «Destacados»…) van siempre como el texto. */
-@media (max-width: 1023.98px) {
-  html.site :is(h1, h2):not(.product-row h2) {
-    font-size: 15px;
-  }
+/* Títulos de página (y de los apartados de las páginas legales): a 15 px, en el móvil y en
+   escritorio. Los de las filas de productos («Productos relacionados», «Destacados»…) van como el
+   texto. (El nombre en la ficha de producto no es un título visible: va como texto.) */
+html.site :is(h1, h2):not(.product-row h2) {
+  font-size: 15px;
 }
 
 /* Enlaces sin subrayado, en toda la web (también los de los textos del Studio y las cookies). */
