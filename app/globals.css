@@ -162,7 +162,8 @@ html.site a:not(:has(img)) {
    por fila, de 4 columnas, centrada (2-5), 150 px entre ellas. */
 .home-gallery {
   /* Ancho de cada foto; alto de las verticales (3:4) y de las horizontales (4:3); separación. */
-  --hw: calc(4 * var(--col) + 3 * var(--gutter));
+  /* Móvil: 3 columnas y media, centrada (columna 1,25 + margen). */
+  --hw: calc(3.5 * var(--col) + 2.5 * var(--gutter));
   --hh: calc(var(--hw) * 4 / 3);
   --hl: calc(var(--hw) * 3 / 4);
   --gap: 150px;
@@ -188,13 +189,16 @@ html.site a:not(:has(img)) {
 }
 @media (min-width: 1024px) {
   .home-gallery {
-    --hw: calc(1.5 * var(--col) + 0.5 * var(--gutter));
+    /* Escritorio: columna y cuarto (antes, columna y media). */
+    --hw: calc(1.25 * var(--col) + 0.25 * var(--gutter));
     --gap: 100px;
     height: calc(var(--pd-all) * var(--hh) + var(--ld-all) * var(--hl) + (var(--rows) - 1) * var(--gap));
   }
   /* Por filas (--pd filas altas y --ld bajas antes que ella). */
+  /* Cada foto, centrada en su hueco de columna y media (el de antes): las posiciones del
+     salteado (--xd) son las de ese hueco. */
   .home-gallery-item {
-    left: calc(var(--margin) + var(--xd) * (var(--col) + var(--gutter)));
+    left: calc(var(--margin) + var(--xd) * (var(--col) + var(--gutter)) + (1.5 * var(--col) + 0.5 * var(--gutter) - var(--hw)) / 2);
     top: calc(var(--pd) * (var(--hh) + var(--gap)) + var(--ld) * (var(--hl) + var(--gap)));
   }
   /* Horizontal junto a una vertical: centrada en vertical con ella. */

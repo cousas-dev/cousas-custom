@@ -85,11 +85,21 @@ async function HomeContent() {
     <div className="page-top">
       <h1 className="sr-only">Cousas</h1>
       {closed && drop.date ? (
-        <section className="page-grid">
-          <div className="col-span-6 lg:col-span-9 lg:col-start-2">
-            <DropBanner name={drop.name} date={drop.date} description={drop.description} />
+        // Drop anunciado (tienda cerrada): las fotos siguen pasando detrás, sin enlace, y encima,
+        // a pantalla completa, una sola capa transparente con el anuncio en el centro. Al pasar el
+        // ratón por el anuncio, esa capa desenfoca lo que hay detrás (15 px; un único desenfoque de
+        // la capa, no uno por foto). Por debajo de la cabecera (z-30).
+        <>
+          <div aria-hidden="true" inert>
+            <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
           </div>
-        </section>
+          <section
+            aria-label="Próximo drop"
+            className="fixed inset-0 z-20 grid place-items-center px-[var(--margin)] text-center backdrop-blur-none transition-[backdrop-filter] duration-300 has-[button:hover]:backdrop-blur-[15px]"
+          >
+            <DropBanner name={drop.name} date={drop.date} description={drop.description} />
+          </section>
+        </>
       ) : (
         // Fotos también hacia arriba y bajando sola (ver Gallery, más abajo). Un clic en cualquier
         // sitio (salvo la cabecera) lleva a la tienda: toda la galería es un enlace.

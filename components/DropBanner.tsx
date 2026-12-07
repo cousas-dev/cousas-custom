@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { setShopClosed } from "@/lib/cart-store";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -57,7 +58,8 @@ function googleCalendarUrl(
 }
 
 /**
- * Anuncio del próximo drop en la home: colección, fecha y debajo la cuenta atrás. Al pulsarlo se
+ * Anuncio del próximo drop en la home (en el centro de la pantalla, sobre las fotos desenfocadas):
+ * colección, fecha y debajo la cuenta atrás. Al pulsarlo se
  * abre Google Calendar con el evento ya rellenado, para guardarlo. Al llegar a cero desaparece (la
  * tienda se abre sola: components/DropGate.tsx).
  */
@@ -87,7 +89,14 @@ export function DropBanner({
     return () => window.clearInterval(id);
   }, []);
 
-  if (now !== null && now >= target) return null;
+  // Al llegar a cero, la home se vuelve a pedir: sin la capa del drop y con las fotos llevando a la tienda.
+  const router = useRouter();
+  const ended = now !== null && now >= target;
+  useEffect(() => {
+    if (ended) router.refresh();
+  }, [ended, router]);
+
+  if (ended) return null;
 
   const lines = (
     <>
@@ -106,7 +115,7 @@ export function DropBanner({
   return (
     <button
       type="button"
-      className="grid text-left"
+      className="grid justify-items-center text-center"
       onClick={() => window.open(googleCalendarUrl(name, date, description), "_blank", "noopener,noreferrer")}
     >
       {lines}

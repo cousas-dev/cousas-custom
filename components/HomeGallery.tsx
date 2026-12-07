@@ -65,7 +65,7 @@ export function HomeGallery({ items, copy = false }: { items: HomeGalleryItem[];
         const d = before(rowLandscape, row);
         const style = {
           "--xd": DESKTOP_ROWS[row % 2][i % 2],
-          "--xm": 1,
+          "--xm": 1.25, // centrada: deja 1,25 columnas a cada lado
           "--pm": m.p,
           "--lm": m.l,
           "--pd": d.p,
