@@ -2,6 +2,7 @@ import { PackageIcon } from "@sanity/icons/Package";
 import { orderRankField, orderRankOrdering } from "@sanity/orderable-document-list";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { photo, photos, simpleText } from "./blocks";
+import { ColorInput } from "../components/ColorInput";
 
 /** Medidas de la pieza, en cm: solo el número (p. ej. 28,5). Las vacías no salen en la ficha. */
 const measures = defineField({
@@ -10,8 +11,8 @@ const measures = defineField({
   type: "object",
   options: { columns: 3 },
   fields: [
-    defineField({ name: "alto", title: "Alto", type: "string" }),
     defineField({ name: "ancho", title: "Ancho", type: "string" }),
+    defineField({ name: "alto", title: "Alto", type: "string" }),
     defineField({ name: "fondo", title: "Fondo", type: "string" }),
     defineField({ name: "diametro", title: "Diámetro", type: "string" }),
     defineField({ name: "boca", title: "Boca", type: "string" }),
@@ -49,6 +50,13 @@ export const product = defineType({
       validation: (r) => r.required(),
     }),
     simpleText("description", "Descripción"),
+    // Segundo texto: sale debajo de las fotos de la ficha. Vacío: el aviso de siempre (lib/content.ts).
+    defineField({
+      name: "notice",
+      title: "Texto adicional",
+      type: "text",
+      rows: 3,
+    }),
     // La foto principal es también la que sale al compartir el enlace (redes, mensajes).
     photo("mainImage", "Foto principal"),
     photo("hoverImage", "Foto al pasar el ratón"),
@@ -98,6 +106,8 @@ export const product = defineType({
               title: "Muestra",
               type: "string",
               placeholder: "#c8b89a",
+              // Cuadro de color: al pulsarlo, el selector de color del sistema (o pegar el código).
+              components: { input: ColorInput },
               validation: (r) => r.regex(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i, { name: "color" }),
             }),
             photos("images", "Fotos"),

@@ -26,7 +26,7 @@ function catalogCache() {
 // «images»: la foto principal y detrás la galería (productos de antes sin foto principal: solo la
 // galería).
 const PRODUCT = `{
-  _id, name, "slug": slug.current, price, compareAtPrice, stock, description, measures,
+  _id, name, "slug": slug.current, price, compareAtPrice, stock, description, notice, measures,
   "images": array::compact([mainImage] + coalesce(images, []))[]${IMAGE},
   "hover": hoverImage${IMAGE},
   "variants": variants[]{ _key, name, swatch, stock, "images": images[]${IMAGE} }
@@ -40,6 +40,7 @@ type RawProduct = {
   compareAtPrice: number | null;
   stock: number | null;
   description: PortableTextBlock[] | null;
+  notice: string | null;
   measures: Measures | null;
   images: SanityImage[] | null;
   hover: SanityImage | null;
@@ -82,6 +83,7 @@ function toProduct(r: RawProduct): Product {
     name: r.name,
     slug: r.slug,
     description: blocksToHtml(r.description),
+    notice: r.notice?.trim() ?? "",
     price,
     regular_price: regular,
     on_sale: onSale,

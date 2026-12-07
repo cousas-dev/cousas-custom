@@ -37,14 +37,24 @@ export function InfiniteUp({ children }: { children: React.ReactNode }) {
       f2 = requestAnimationFrame(place);
     });
 
-    const onScroll = () => {
+    // El salto se hace cuando la página se queda quieta: si se hiciera mientras se desliza por la
+    // inercia del dedo, el móvil cortaba ese deslizamiento de golpe (tirón). Solo si se llega casi
+    // al principio se salta en el momento.
+    let timer = 0;
+    const jump = () => {
       const p = period();
       if (p > 0 && window.scrollY < p / 2) window.scrollTo(0, window.scrollY + p);
+    };
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      if (window.scrollY < 20) jump();
+      else timer = window.setTimeout(jump, 300);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(f1);
       cancelAnimationFrame(f2);
+      window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
     };
   }, []);

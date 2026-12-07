@@ -5,7 +5,9 @@
 //   npx sanity exec scripts/limpiar-medios.mjs --with-user-token -- --borrar (borra)
 import { getCliClient } from "sanity/cli";
 
-const client = getCliClient({ apiVersion: "2025-10-01" });
+// perspective «raw»: cuenta también los borradores (sin publicar). Con la de por defecto
+// (solo lo publicado), una foto puesta en un producto aún sin publicar parecía sin usar y se borraba.
+const client = getCliClient({ apiVersion: "2025-10-01", perspective: "raw" });
 const orphans = await client.fetch(
   `*[_type in ["sanity.imageAsset", "sanity.fileAsset"] && count(*[references(^._id)]) == 0]{ _id, originalFilename, size }`,
 );

@@ -36,7 +36,8 @@ export function ProductCard({
       className="object-cover"
     />
   );
-  const variations = (product.variations ?? []).filter((v) => v.images.length > 0);
+  // Todos los colores, tengan o no fotos propias (sin fotos, la tarjeta usa las del producto).
+  const variations = product.variations ?? [];
   const swatches = variations.map((v) => ({
     id: v.id,
     label: Object.values(v.attributes).join(" · "),
@@ -46,9 +47,9 @@ export function ProductCard({
 
   // Fotos del producto (la 1.ª, la de la tarjeta; la 2.ª, la que sale al pasar el ratón si en el Studio no se ha
   // elegido otra en «Foto al pasar el ratón»): las suyas o, si tiene colores, la principal del producto,
-  // las del color que sale primero en la ficha (el primero con stock) y las generales.
+  // las del color que sale elegido en la ficha (el primero) y las generales.
   const variantIds = new Set(variations.flatMap((v) => v.images.map((i) => i.id)));
-  const first = variations.find((v) => v.stock_status !== "outofstock") ?? variations[0];
+  const first = variations[0];
   const all = first
     ? [product.images[0], ...first.images, ...product.images.filter((i) => !variantIds.has(i.id))]
     : product.images;

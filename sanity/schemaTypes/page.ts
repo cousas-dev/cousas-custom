@@ -103,7 +103,11 @@ export const shopPage = defineType({
   type: "document",
   // El banner, en su propio apartado (fieldset): los campos se llaman solo «Foto» y «Texto».
   fieldsets: [{ name: "banner", title: "Banner de encargos" }],
-  fields: [{ ...photo("bannerImage", "Foto"), fieldset: "banner" }, { ...simpleText("bannerText", "Texto"), fieldset: "banner" }, seo],
+  fields: [
+    { ...photo("bannerImage", "Foto"), fieldset: "banner" },
+    { ...simpleText("bannerText", "Texto"), fieldset: "banner" },
+    seo,
+  ],
   preview: { prepare: () => ({ title: "Tienda" }) },
 });
 

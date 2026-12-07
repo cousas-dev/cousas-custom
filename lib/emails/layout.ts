@@ -120,9 +120,14 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
 </html>`;
 }
 
+/** IVA de los precios (ya incluido en los precios de la web y del envío). */
+const VAT_RATE = 21;
+/** Parte de IVA de un importe con el IVA incluido (redondeada al céntimo). */
+const vatIncluded = (total: number) => Math.round((total - total / (1 + VAT_RATE / 100)) * 100) / 100;
+
 /**
  * «Resumen del pedido»: cada pieza con su foto (64 px, en su proporción), el nombre, el color y las
- * unidades centrados en vertical con la foto y el precio a la derecha; debajo, subtotal, envío y total.
+ * unidades centrados en vertical con la foto y el precio a la derecha; debajo, subtotal, envío, total y el IVA que lleva incluido (solo en los correos; en la web no se muestra).
  */
 export function orderTable(order: OrderView) {
   const row = `padding:18px 0;border-bottom:1px solid ${LINE};vertical-align:middle;`;
@@ -146,6 +151,7 @@ ${line("Subtotal", formatMoney(subtotal, "EUR"), { top: true })}
 ${line(`Envío${order.shippingName ? ` (${escapeHtml(order.shippingName)})` : ""}`, order.shippingTotal ? formatMoney(order.shippingTotal, "EUR") : "Gratis")}
 <tr><td colspan="3" style="padding:10px 0 0;"></td></tr>
 ${line("Total", formatMoney(order.total, "EUR"), { strong: true })}
+${line(`IVA incluido (${VAT_RATE} %)`, formatMoney(vatIncluded(order.total), "EUR"))}
 </table>`;
   return section("Resumen del pedido", table);
 }

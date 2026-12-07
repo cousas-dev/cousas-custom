@@ -26,6 +26,8 @@ export interface Product {
   slug: string;
   /** Descripción en HTML (párrafos). */
   description: string;
+  /** Aviso de debajo de las fotos (Studio → «Texto adicional»); "" si no tiene. */
+  notice: string;
   /** Precio actual como texto decimal ("45.00"). */
   price: string;
   /** Precio sin rebaja ("55.00"); igual que price si no está rebajado. */

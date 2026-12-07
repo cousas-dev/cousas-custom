@@ -57,8 +57,12 @@ export function VariantAddToCart({
               aria-checked={active}
               aria-label={v.soldOut ? `${v.label} (vendido)` : v.label}
               title={v.soldOut ? `${v.label} · vendido` : v.label}
-              onClick={() => setSelectedVariant(productId, v.id)}
-              className={`cursor-pointer size-[13px] ${active ? "" : "opacity-40"}`}
+              onClick={() => {
+                setSelectedVariant(productId, v.id);
+                // Las fotos cambian al color elegido: se ven desde el principio de la ficha.
+                window.scrollTo({ top: 0 });
+              }}
+              className={`cursor-pointer size-[15px] ${active ? "" : "opacity-30"}`}
               style={{ backgroundColor: v.swatch || "#d9d4d4" }}
             />
           );

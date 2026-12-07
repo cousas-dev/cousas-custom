@@ -129,7 +129,7 @@ else {
 // WordPress o de versiones anteriores) y, con --arreglar, se borra.
 const SENDER = ["senderName", "senderSurname", "senderCompany", "senderStreet", "senderZip", "senderCity", "senderPhone", "senderEmail"];
 const FIELDS = {
-  product: ["name", "slug", "price", "compareAtPrice", "stock", "variants", "measures", "weight", "description", "mainImage", "hoverImage", "images", "orderRank"],
+  product: ["name", "slug", "price", "compareAtPrice", "stock", "variants", "measures", "weight", "description", "notice", "mainImage", "hoverImage", "images", "orderRank"],
   page: ["title", "slug", "body", "seoImage"],
   aboutPage: ["title", "text", "photo", "seoImage"],
   homePage: ["images", "drop", "seoImage"],

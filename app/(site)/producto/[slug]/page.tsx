@@ -79,15 +79,15 @@ function ProductJsonLd({ product }: { product: Product }) {
 
 /** Medidas de la ficha, en este orden: etiqueta y si van con «⌀» (diámetros). */
 const MEASURES = [
-  ["alto", false],
   ["ancho", false],
+  ["alto", false],
   ["fondo", false],
   ["diametro", true],
   ["boca", true],
 ] as const;
 
 /**
- * Medidas en una línea (Studio → «Medidas (cm)»): «16 cm x 18 cm» o, si hay diámetros,
+ * Medidas en una línea (Studio → «Medidas (cm)»): «18 cm x 16 cm» (ancho x alto…) o, si hay diámetros,
  * «7 cm - 8,5 cm - ⌀ 5 cm». La nota, en la línea de abajo.
  */
 function Measures({ product }: { product: Product }) {
@@ -110,7 +110,7 @@ function Measures({ product }: { product: Product }) {
   );
 }
 
-/** Aviso de debajo de las fotos (diseño). */
+/** Aviso de debajo de las fotos, si el producto no tiene uno propio. */
 const HANDMADE_NOTE =
   "Ten en cuenta que cada pieza se hace de forma artesanal y por tanto puede haber pequeñas variaciones en cuanto color, tamaño y forma.";
 
@@ -140,18 +140,20 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
+  // Segundo texto de la ficha (Studio → producto → «Texto adicional»); vacío: el de pieza hecha a mano.
+  const note = product.notice || HANDMADE_NOTE;
 
   const soldOut = product.stock_status === "outofstock" || !product.purchasable;
   const { name } = product;
 
   // Producto con colores (Studio → «Colores»): cada color con sus fotos; las fotos que no son de
-  // ningún color van detrás, con cualquier color. Al cambiar de color cambian las fotos (VariantSlot).
-  const variations = (product.variations ?? []).filter((v) => v.images.length > 0);
+  // ningún color van detrás, con cualquier color. Un color sin fotos propias enseña las generales.
+  // Al cambiar de color cambian las fotos (VariantSlot).
+  const variations = product.variations ?? [];
   const variantImageIds = new Set(variations.flatMap((v) => v.images.map((i) => i.id)));
   const common = product.images.filter((i, n, all) => !variantImageIds.has(i.id) && all.findIndex((j) => j.id === i.id) === n);
-  const defaultVariation = variations.length
-    ? (variations.find((v) => v.stock_status !== "outofstock") ?? variations[0])
-    : null;
+  // Siempre sale elegido el primer color (el primero de la lista del Studio).
+  const defaultVariation = variations[0] ?? null;
   /** Lo que depende de las fotos: las del producto o las del color elegido. */
   const slot = (render: (images: ProductImage[]) => React.ReactNode) =>
     defaultVariation ? (
@@ -181,7 +183,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       productId: v.id,
       name: decodeEntities(name),
       slug: product.slug,
-      image: smallestImageSrc(v.images[0]),
+      image: smallestImageSrc(v.images[0] ?? product.images[0]),
       unitPrice: Number(v.price) || 0,
       variation: Object.entries(v.attributes).map(([k, val]) => `${k}: ${val}`).join(" · "),
       maxQuantity: v.stock_quantity,
@@ -245,7 +247,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
               />
             ))}
             <p className="col-span-2 col-start-9 mb-[var(--margin)] self-end" style={{ gridRow: imgs.length || 1 }}>
-              {HANDMADE_NOTE}
+              {note}
             </p>
           </div>
         ))}
@@ -270,7 +272,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             )}
           </>
         ))}
-        <p className="col-span-6 mt-[40px]">{HANDMADE_NOTE}</p>
+        <p className="col-span-6 mt-[40px]">{note}</p>
       </section>
       {/* Barra fija abajo: el nombre y el precio a la izquierda y «Añadir al carrito» (con las
           casillas encima) a la derecha; al llegar al final de la ficha, desaparece. */}
