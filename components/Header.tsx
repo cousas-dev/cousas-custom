@@ -35,15 +35,15 @@ function Logo() {
   return (
     <Link href="/" aria-label="Cousas – inicio" className="col-span-3 justify-self-start lg:col-span-1">
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo, sin optimizar */}
-      <img src="/logo-cousas-negro.svg" alt="Cousas" width={90} height={33} className="block h-auto w-[90px]" />
+      <img src="/logo-cousas-negro.svg" alt="Cousas" width={80} height={29} className="block h-auto w-[80px]" />
     </Link>
   );
 }
 
 /**
  * Cabecera, pegada arriba al bajar (sticky) y transparente: el logo a la izquierda y, a la derecha,
- * el carrito y «Menu». Escritorio: «Carrito (n)» y «Menu» (al pasar el ratón, las páginas una debajo
- * de otra, la primera en su sitio). Móvil: «(n)» y «Menu».
+ * «Carrito» y «Menu». Escritorio: al pasar el ratón por «Menu», las páginas una debajo de otra,
+ * la primera en su sitio. Móvil: el menú a pantalla completa.
  */
 export function Header() {
   return (
@@ -55,11 +55,8 @@ export function Header() {
         {/* .header-cart: con el menú del móvil abierto no se ve (globals.css), sin mover nada. */}
         <span className="header-cart">
           <Suspense
-            fallback={
-              <span>
-                <span className="max-lg:hidden">Carrito </span>(0)
-              </span>
-            }
+            // Mientras carga, lo mismo que se verá después: «Carrito» (sin saltos al cargar).
+            fallback={<span>Carrito</span>}
           >
             <HeaderCart />
           </Suspense>

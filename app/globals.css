@@ -12,6 +12,18 @@ html.site body {
 :root {
   --bg: #f7f5ef;
 }
+/* Cabecera, contenido y pie en columna, del alto de la pantalla como mínimo: el contenido (main)
+   ocupa lo que sobra, así en las páginas cortas (p. ej. la 404) el pie queda abajo, a la vista. main
+   es «relative» para que lo que va en absolute dentro se coloque respecto a él. */
+html.site body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+html.site main {
+  position: relative;
+  flex: 1 0 auto;
+}
 /* Letra: Paragon a 12 px (se carga en app/(site)/layout.tsx). */
 html.site body {
   font-weight: 400;
@@ -21,12 +33,12 @@ html.site body {
   color: #000;
 }
 
-/* Títulos: en el móvil, a 16 px; en escritorio, como el texto. Los de las filas de productos
+/* Títulos: en el móvil, a 15 px; en escritorio, como el texto. Los de las filas de productos
    («Productos relacionados», «Destacados»…) y el nombre en la ficha de producto van siempre como el
    texto. */
 @media (max-width: 1023.98px) {
   html.site :is(h1, h2):not(.product-row h2, .product-name) {
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 

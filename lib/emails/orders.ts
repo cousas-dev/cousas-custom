@@ -28,7 +28,7 @@ export async function sendShopNewOrder(o: OrderView) {
       intro: `Has recibido un pedido de ${escapeHtml(o.address?.name || o.email)}. Cuando lo envíes, márcalo como enviado en el panel, con el seguimiento: al cliente le llegará el aviso.`,
       action: { href: `${siteUrl()}/admin/pedidos/${o.id}`, label: "Abrir el pedido" },
       content:
-        (o.note ? section("Atención", p(escapeHtml(o.note), "padding-top:16px;")) : "") +
+        (o.note ? section("Atención", p(escapeHtml(o.note), "padding-top:8px;")) : "") +
         orderTable(o) +
         customerBlock(o, { phone: o.phone, email: o.email }),
     }),

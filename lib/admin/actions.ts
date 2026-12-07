@@ -117,6 +117,29 @@ export async function saveTracking(id: string, form: FormData) {
   await back(id, "Seguimiento guardado.");
 }
 
+/**
+ * Ya enviado: guarda el seguimiento corregido y vuelve a mandar «Tu pedido está en camino» con él
+ * (p. ej. si el número estaba mal). El aviso normal solo sale una vez; este es a propósito.
+ */
+export async function resendShipped(id: string, form: FormData) {
+  const order = await load(id);
+  const url = field(form, "tracking_url", 450);
+  if (url && !/^https?:\/\//i.test(url)) await back(id, BAD_URL, true);
+  if (!order.email) await back(id, "Este pedido no tiene correo: no se puede avisar al cliente.", true);
+  const extra = {
+    tracking_carrier: field(form, "tracking_carrier", 100),
+    tracking_number: field(form, "tracking_number", 100),
+    tracking_url: url,
+  };
+  await updateOrderMeta(order, extra);
+  const sent = await sendCustomerStatus({ ...order, tracking: { ...order.tracking, ...trackingFrom(extra) } }, "shipped");
+  await back(
+    id,
+    sent ? `Seguimiento guardado y aviso enviado de nuevo a ${order.email}.` : "Seguimiento guardado, pero no se ha podido enviar el correo. Inténtalo otra vez en un momento.",
+    !sent,
+  );
+}
+
 /** Cancelar sin devolver el dinero (p. ej. un pedido que se reembolsará aparte). */
 export async function cancelOrder(id: string, form: FormData) {
   const order = await load(id);

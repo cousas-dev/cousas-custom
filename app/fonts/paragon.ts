@@ -7,5 +7,8 @@ import localFont from "next/font/local";
  */
 export const paragon = localFont({
   src: [{ path: "./Paragon-Regular.woff2", weight: "400", style: "normal" }],
-  display: "swap",
+  // «block»: mientras carga (es pequeña, 13 KB, y se pide la primera), el texto espera invisible en
+  // vez de salir un instante con otra letra (con «swap», al recargar se veía otra fuente medio segundo).
+  display: "block",
+  preload: true,
 });

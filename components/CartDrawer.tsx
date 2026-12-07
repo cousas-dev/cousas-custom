@@ -42,16 +42,15 @@ export function CartDrawer({ countries }: { countries: string[] }) {
     getServerCartSnapshot,
   );
   const [paying, setPaying] = useState(false);
-  const [payError, setPayError] = useState<string | null>(null);
   const [shipping, setShipping] = useState<ShippingState>(null);
   const onShipping = useCallback((s: ShippingState) => setShipping(s), []);
   // El aviso del último intento de pago («Otra persona está pagando…», «ya no está disponible»…)
-  // es sobre las piezas de ese momento: si cambia el carrito (se quita una pieza o cambian las
-  // unidades), deja de valer y se quita.
+  // es sobre las piezas de ese momento: se guarda con el carrito de entonces y, si cambia (se quita
+  // una pieza o cambian las unidades), deja de enseñarse.
   const cartSignature = cart?.items.map((i) => `${i.key}:${i.quantity}`).join(",") ?? "";
-  useEffect(() => {
-    setPayError(null);
-  }, [cartSignature]);
+  const [payErrorFor, setPayErrorFor] = useState<{ message: string; cart: string } | null>(null);
+  const payError = payErrorFor && payErrorFor.cart === cartSignature ? payErrorFor.message : null;
+  const setPayError = (message: string | null) => setPayErrorFor(message ? { message, cart: cartSignature } : null);
   const open = useSyncExternalStore(
     subscribeCart,
     getOpenSnapshot,
@@ -177,7 +176,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
                 <Link href="/" aria-label="Cousas – inicio" onClick={close}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
-                  <img src="/logo-cousas-negro.svg" alt="Cousas" width={90} height={33} className="block h-auto w-[90px]" />
+                  <img src="/logo-cousas-negro.svg" alt="Cousas" width={80} height={29} className="block h-auto w-[80px]" />
                 </Link>
                 {/* Solo «Cerrar», a la derecha del todo (el título, solo para lectores de pantalla). */}
                 <h2 className="sr-only">Carrito</h2>

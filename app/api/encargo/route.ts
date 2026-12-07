@@ -126,10 +126,10 @@ export async function POST(request: Request) {
       title: "Nuevo encargo",
       intro: `${safe.nombre} quiere ${safe.tipo ? `un encargo: ${safe.tipo}` : "hacer un encargo"}. Responde a este correo para contestarle.`,
       content:
-        section("Descripción", p(safe.descripcion, "padding-top:16px;")) +
+        section("Descripción", p(safe.descripcion, "padding-top:8px;")) +
         section(
           "Contacto",
-          p(`${safe.nombre}<br>${safe.email}`, "padding-top:16px;") +
+          p(`${safe.nombre}<br>${safe.email}`, "padding-top:8px;") +
             (attachments.length ? muted(`${attachments.length} archivo(s) adjunto(s).`, "padding-top:12px;") : ""),
         ),
     }),

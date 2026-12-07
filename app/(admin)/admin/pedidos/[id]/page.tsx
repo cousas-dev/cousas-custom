@@ -7,7 +7,7 @@ import { Flash } from "@/components/admin/Flash";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { ui } from "@/components/admin/ui";
-import { archiveOrders, cancelOrder, createPacklinkShipment, markShipped, refundOrder, saveNote, saveTracking } from "@/lib/admin/actions";
+import { archiveOrders, cancelOrder, createPacklinkShipment, markShipped, refundOrder, resendShipped, saveNote, saveTracking } from "@/lib/admin/actions";
 import { readFlash } from "@/lib/admin/flash";
 import { requireAdmin } from "@/lib/admin/session";
 import { formatMoney } from "@/lib/format";
@@ -165,6 +165,18 @@ async function Order({ params }: PageProps<"/admin/pedidos/[id]">) {
                       }}
                     >
                       Marcar como enviado y avisar
+                    </SubmitButton>
+                  )}
+                  {o.status === "shipped" && o.email && (
+                    <SubmitButton
+                      formAction={resendShipped.bind(null, o.id)}
+                      confirm={{
+                        title: "Volver a enviar el aviso",
+                        message: `Se guardará el seguimiento y le llegará otra vez a ${o.email} el correo «Tu pedido está en camino» con los datos de ahora.`,
+                        label: "Guardar y reenviar",
+                      }}
+                    >
+                      Guardar y volver a avisar
                     </SubmitButton>
                   )}
                   <SubmitButton formAction={saveTracking.bind(null, o.id)} className={ui.btnSecondary}>

@@ -50,7 +50,7 @@ export function Footer() {
       <div className="col-span-6 lg:col-span-2 lg:col-start-2 lg:row-start-1">
         <Links links={LEGAL_LINKS} />
       </div>
-      <p className="col-span-6 lg:col-span-1 lg:col-start-10 lg:row-start-1">
+      <p className="col-span-6 whitespace-nowrap lg:col-span-2 lg:col-start-9 lg:row-start-1 lg:text-right">
         © <Year /> Cousas
         <br />
         <a href="https://www.instagram.com/donthillhere/" target="_blank" rel="noopener noreferrer" className="text-black/40">

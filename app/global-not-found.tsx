@@ -1,32 +1,30 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { paragon } from "@/app/fonts/paragon";
 import { ArrowLink } from "@/components/Arrow";
-import { MessagePage } from "@/components/MessagePage";
+import { CookieBanner } from "@/components/CookieBanner";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { CenteredMessage } from "@/components/CenteredMessage";
 import "./globals.css";
 
 // Direcciones que no existen (fuera de la tienda y del Studio no hay un layout común, ver
-// next.config.ts). Las fichas o páginas que no existen usan app/(site)/not-found.tsx, con cabecera.
-// Aquí, la misma letra y composición, con el logo arriba (sin cabecera ni pie completos).
+// next.config.ts). Las fichas o páginas que no existen usan app/(site)/not-found.tsx. Las dos, igual:
+// cabecera, el mensaje en el centro de la pantalla y el pie.
 export const metadata: Metadata = { title: "No encontrada – Cousas", robots: { index: false } };
-
 
 export default function GlobalNotFound() {
   return (
     <html lang="es" className={`site ${paragon.className}`} suppressHydrationWarning>
       <body>
-        <header className="page-grid h-[var(--header-h)] items-center">
-          <Link href="/" aria-label="Cousas – inicio" className="col-span-3 justify-self-start lg:col-span-1">
-            {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
-            <img src="/logo-cousas-negro.svg" alt="Cousas" width={90} height={33} className="block h-auto w-[90px]" />
-          </Link>
-        </header>
+        <Header />
         <main>
-          <MessagePage title="No encontrada">
+          <CenteredMessage title="No encontrada">
             <p>Esta página no existe o ya no está disponible.</p>
             <ArrowLink href="/">Volver al inicio</ArrowLink>
-          </MessagePage>
+          </CenteredMessage>
         </main>
+        <Footer />
+        <CookieBanner />
       </body>
     </html>
   );
