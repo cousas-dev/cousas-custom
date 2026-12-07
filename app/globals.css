@@ -24,10 +24,10 @@ html.site main {
   position: relative;
   flex: 1 0 auto;
 }
-/* Letra: Paragon a 12 px (se carga en app/(site)/layout.tsx). */
+/* Letra: Paragon a 11 px (se carga en app/(site)/layout.tsx). */
 html.site body {
   font-weight: 400;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.45;
   background: var(--bg);
   color: #000;
