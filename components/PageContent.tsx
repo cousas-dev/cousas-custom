@@ -4,18 +4,16 @@ import { decodeEntities } from "@/lib/format";
 import { pageMetadata, plainText } from "@/lib/seo";
 
 /**
- * Página de texto del Studio (Páginas) por su slug. Escritorio: el título en la columna 1, a media
- * altura y quieto al bajar, y el texto en la 2-5. Móvil: el título y debajo el texto.
+ * Página de texto del Studio (Páginas) por su slug: el título y debajo el texto. Escritorio: los dos
+ * centrados en la página, de 4 columnas (la 4-7).
  */
 export async function PageContent({ slug }: { slug: string }) {
   const page = await getPage(slug);
   if (!page) notFound();
   return (
     <div className="page-grid page-top">
-      <div className="col-span-6 mb-[30px] lg:col-span-1 lg:mb-0">
-        <h1 className="center-sticky">{decodeEntities(page.title)}</h1>
-      </div>
-      <div className="col-span-6 grid content-start gap-[15px] lg:col-span-4 lg:col-start-2 lg:row-start-1" dangerouslySetInnerHTML={{ __html: page.html }} />
+      <h1 className="col-span-6 mb-[30px] lg:col-span-4 lg:col-start-4">{decodeEntities(page.title)}</h1>
+      <div className="col-span-6 grid content-start gap-[15px] lg:col-span-4 lg:col-start-4" dangerouslySetInnerHTML={{ __html: page.html }} />
     </div>
   );
 }
