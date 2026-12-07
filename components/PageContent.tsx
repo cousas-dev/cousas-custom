@@ -12,7 +12,7 @@ export async function PageContent({ slug }: { slug: string }) {
   if (!page) notFound();
   return (
     <div className="page-grid page-top">
-      <div className="col-span-6 mb-[40px] lg:col-span-1 lg:mb-0">
+      <div className="col-span-6 mb-[30px] lg:col-span-1 lg:mb-0">
         <h1 className="center-sticky">{decodeEntities(page.title)}</h1>
       </div>
       <div className="col-span-6 grid content-start gap-[15px] lg:col-span-4 lg:col-start-2 lg:row-start-1" dangerouslySetInnerHTML={{ __html: page.html }} />

@@ -7,7 +7,8 @@ import type { OrderView } from "@/lib/shop/orders";
 /*
  * Diseño de los correos, con la estética de la web: fondo crudo (#F7F5EF), texto negro, gris para lo
  * secundario y la letra de la web (Paragon, en los programas que cargan letras propias, como Apple
- * Mail o iOS; si no, Georgia, la serif más parecida que hay en todos). Separado con aire, sin líneas.
+ * Mail o iOS; si no, Georgia, la serif más parecida que hay en todos). Separado con aire y, como en
+ * el carrito de la web, líneas finas negras al 30 %: entre los bloques (sin títulos) y sobre el total.
  * Estructura clásica de tienda: logo, número de pedido, título e introducción, botón de la acción
  * principal, piezas con su foto, importes y datos del envío.
  * - Siempre en claro, también con el modo oscuro del programa de correo. Sin subrayados.
@@ -16,6 +17,8 @@ import type { OrderView } from "@/lib/shop/orders";
 const TEXT = "#000000";
 const MUTED = "#8a8782";
 const BG = "#f7f5ef";
+// Línea fina negra al 30 % (el color ya mezclado con el fondo: Outlook no entiende transparencias).
+const LINE = "1px solid #adaca7";
 const FONT = "Paragon, Georgia, 'Times New Roman', serif";
 
 const font = `font-family:${FONT};`;
@@ -46,11 +49,10 @@ export function button(href: string, label: string) {
 </table>`;
 }
 
-/** Sección: su título en gris (como una etiqueta) y debajo el contenido, sin líneas. */
-export function section(title: string, html: string) {
+/** Bloque del correo (las piezas, el envío…): sin título, separado por una línea fina negra encima. */
+export function section(html: string) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:56px 0 0;">
-  <tr><td style="padding:0 0 4px;">${muted(escapeHtml(title))}</td></tr>
-  <tr><td style="padding:0;">${html}</td></tr>
+  <tr><td style="padding:16px 0 0;border-top:${LINE};">${html}</td></tr>
 </table>`;
 }
 
@@ -99,7 +101,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
   <tr><td align="center" style="padding:56px 20px 48px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
       <tr><td align="center" style="padding:0 0 56px;">
-        <a href="${site}" style="display:inline-block;text-decoration:none;"><img src="${logo}" width="80" alt="Cousas" style="display:block;margin:0 auto;width:80px;height:auto;border:0;"></a>
+        <a href="${site}" style="display:inline-block;text-decoration:none;"><img src="${logo}" width="120" alt="Cousas" style="display:block;margin:0 auto;width:120px;height:auto;border:0;"></a>
       </td></tr>
       ${number ? `<tr><td align="center" style="padding:0 0 12px;">${muted(`Pedido nº ${escapeHtml(number)}`, "text-align:center;")}</td></tr>` : ""}
       <tr><td align="center" style="padding:0 0 16px;">
@@ -139,19 +141,23 @@ export function orderTable(order: OrderView) {
     )
     .join("");
   const subtotal = order.items.reduce((n, i) => n + i.total, 0);
-  // Importes: en gris lo secundario y el total en negro, separados por aire (sin líneas).
-  const line = (label: string, value: string, opts: { top?: number; strong?: boolean } = {}) => `<tr>
-  <td colspan="2" style="padding:${opts.top ?? 4}px 0 0;">${opts.strong ? p(label) : muted(label)}</td>
-  <td align="right" style="padding:${opts.top ?? 4}px 0 0;text-align:right;white-space:nowrap;">${opts.strong ? p(value) : muted(value)}</td>
+  // Importes: en gris lo secundario y el total en negro, con una línea fina negra encima.
+  const line = (label: string, value: string, opts: { top?: number; strong?: boolean } = {}) => {
+    const cell = `padding:${opts.top ?? 4}px 0 0;${opts.strong ? `border-top:${LINE};` : ""}`;
+    return `<tr>
+  <td colspan="2" style="${cell}">${opts.strong ? p(label) : muted(label)}</td>
+  <td align="right" style="${cell}text-align:right;white-space:nowrap;">${opts.strong ? p(value) : muted(value)}</td>
 </tr>`;
+  };
   const table = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${rows}
 ${line("Subtotal", formatMoney(subtotal, "EUR"), { top: 32 })}
 ${line(`Envío${order.shippingName ? ` (${escapeHtml(order.shippingName)})` : ""}`, order.shippingTotal ? formatMoney(order.shippingTotal, "EUR") : "Gratis")}
-${line("Total", formatMoney(order.total, "EUR"), { top: 16, strong: true })}
+<tr><td colspan="3" style="padding:20px 0 0;"></td></tr>
+${line("Total", formatMoney(order.total, "EUR"), { top: 20, strong: true })}
 ${line(`IVA incluido (${VAT_RATE} %)`, formatMoney(vatIncluded(order.total), "EUR"))}
 </table>`;
-  return section("Resumen del pedido", table);
+  return section(table);
 }
 
 /** «Cliente»: dirección de envío y método de envío, en dos columnas (en móvil, una debajo de otra). */
@@ -160,14 +166,17 @@ export function customerBlock(order: OrderView, extra: { phone?: string; email?:
   const address = a
     ? [a.name, a.line1, a.line2, `${a.postalCode} ${a.city}`.trim(), extra.phone, extra.email].filter(Boolean).map((l) => escapeHtml(String(l))).join("<br>")
     : "";
-  const shipping = [order.shippingName || "Envío", order.tracking?.carrier, order.tracking?.number ? `Seguimiento: ${order.tracking.number}` : ""]
+  // La transportista solo si no viene ya en el nombre del envío (p. ej. «A domicilio · Correos»).
+  const method = order.shippingName || "Envío";
+  const carrier = order.tracking?.carrier;
+  const carrierLine = carrier && !method.toLowerCase().includes(carrier.trim().toLowerCase()) ? carrier : "";
+  const shipping = [method, carrierLine, order.tracking?.number ? `Seguimiento: ${order.tracking.number}` : ""]
     .filter(Boolean)
     .map((l) => escapeHtml(String(l)))
     .join("<br>");
   const col = (title: string, html: string) =>
-    `<td class="col" width="50%" style="padding:12px 16px 0 0;vertical-align:top;">${p(title, "padding-bottom:4px;")}${muted(html)}</td>`;
+    `<td class="col" width="50%" style="padding:16px 16px 0 0;vertical-align:top;">${p(title, "padding-bottom:4px;")}${muted(html)}</td>`;
   return section(
-    "Datos del envío",
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${address ? col("Dirección de envío", address) : ""}${col("Método de envío", shipping)}</tr></table>`,
   );
 }

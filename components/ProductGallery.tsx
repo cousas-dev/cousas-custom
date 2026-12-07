@@ -9,6 +9,7 @@ export function GalleryImage({
   sizes,
   className = "",
   priority = false,
+  only,
 }: {
   image: ProductImage | undefined;
   name: string;
@@ -16,6 +17,8 @@ export function GalleryImage({
   sizes: string;
   className?: string;
   priority?: boolean;
+  /** Solo en escritorio o solo en el móvil: en la otra pantalla no se descarga. */
+  only?: "desktop" | "mobile";
 }) {
   if (!image) return null;
   return (
@@ -32,6 +35,7 @@ export function GalleryImage({
         sizes={sizes}
         className="object-cover"
         priority={priority}
+        only={only}
       />
     </div>
   );

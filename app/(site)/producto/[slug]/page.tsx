@@ -207,6 +207,9 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
   return (
     <>
       <ProductJsonLd product={product} />
+      {/* Un solo título de la página (para buscadores y lectores de pantalla): el nombre se ve dos
+          veces en el diseño (escritorio y la barra del móvil, una de las dos oculta), como texto. */}
+      <h1 className="sr-only">{name}</h1>
 
       {/* ---------- Escritorio ---------- */}
       <section className="relative max-lg:hidden">
@@ -221,7 +224,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                 cada texto, centrado en esa línea (las casillas de color, encima, no cuentan). */}
             <div className="page-grid absolute inset-x-0 top-1/2 h-0 items-center">
               <div className="pointer-events-auto col-span-2">
-                <h1 className="product-name">{name}</h1>
+                <p aria-hidden="true">{name}</p>
                 <p>{price}</p>
               </div>
               <div className="pointer-events-auto col-span-2 col-start-9 justify-self-end text-right">{buy("end")}</div>
@@ -243,6 +246,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                 ratio={ratioOf(img)}
                 sizes={isLandscape(img) ? "60vw" : "40vw"}
                 priority={i === 0}
+                only="desktop"
                 className={isLandscape(img) ? "photo-bg col-span-6 col-start-3" : "photo-bg col-span-4 col-start-4"}
               />
             ))}
@@ -260,13 +264,13 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         {slot((imgs) => (
           <>
             {imgs[0] && (
-              <GalleryImage image={imgs[0]} name={name} ratio={ratioOf(imgs[0])} sizes="100vw" priority className="photo-bg col-span-6" />
+              <GalleryImage image={imgs[0]} name={name} ratio={ratioOf(imgs[0])} sizes="100vw" priority only="mobile" className="photo-bg col-span-6" />
             )}
             <div className="col-span-6 mt-[40px]">{description}</div>
             {imgs.length > 1 && (
               <div className="col-span-6 mt-[100px] grid gap-[var(--gutter)]">
                 {imgs.slice(1).map((img) => (
-                  <GalleryImage key={img.id} image={img} name={name} ratio={ratioOf(img)} sizes="100vw" className="photo-bg" />
+                  <GalleryImage key={img.id} image={img} name={name} ratio={ratioOf(img)} sizes="100vw" only="mobile" className="photo-bg" />
                 ))}
               </div>
             )}
@@ -280,7 +284,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         center={!defaultVariation}
         info={
           <>
-            <h1 className="product-name">{name}</h1>
+            <p aria-hidden="true">{name}</p>
             <p>{price}</p>
           </>
         }

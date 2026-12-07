@@ -10,7 +10,7 @@ const BLEND = 1400; // ms en los que, tras un scroll de la persona, recupera su 
 
 /**
  * Scroll automático de la home: la página baja sola, a velocidad constante, desde que carga. Mientras
- * la persona hace scroll (rueda, teclado, dedo, inercia del dedo o arrastrando la barra) le deja
+ * la persona hace scroll (rueda, dedo, inercia del dedo o arrastrando la barra) le deja
  * hacer, y cuando la página lleva un momento quieta sigue sola desde donde esté, cogiendo velocidad
  * poco a poco (curva suave). No baja más allá del final de las fotos (`children`), aunque con la galería infinita no llega a él. Si el
  * sistema pide «reducir movimiento», no se mueve.
@@ -54,6 +54,14 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
     const onScroll = () => {
       if (Math.abs(window.scrollY - own) >= 0.5) wait(); // no es nuestro: esperar a que pare
     };
+    // En la home no se hace scroll con el teclado (flechas, espacio, Av/Re Pág, Inicio, Fin): solo con
+    // el ratón o el dedo. Fuera de los campos de texto (en la home no hay, pero por si acaso).
+    const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Spacebar"]);
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, select, [contenteditable]")) return;
+      if (SCROLL_KEYS.has(e.key)) e.preventDefault();
+    };
     // Salto de la galería infinita (InfiniteGallery): no es de la persona, se sigue sin parar.
     const onJump = (e: Event) => {
       pos += (e as CustomEvent<number>).detail;
@@ -84,8 +92,8 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
 
     const opts = { passive: true } as const;
     window.addEventListener("wheel", wait, opts);
-    window.addEventListener("keydown", wait);
     window.addEventListener(GALLERY_JUMP, onJump);
+    window.addEventListener("keydown", onKey);
     window.addEventListener("touchmove", onDrag, opts);
     window.addEventListener("touchend", onRelease, opts);
     window.addEventListener("touchcancel", onRelease, opts);
@@ -94,8 +102,8 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", wait);
-      window.removeEventListener("keydown", wait);
       window.removeEventListener(GALLERY_JUMP, onJump);
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("touchmove", onDrag);
       window.removeEventListener("touchend", onRelease);
       window.removeEventListener("touchcancel", onRelease);

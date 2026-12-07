@@ -35,6 +35,7 @@ export function Picture({
   priority = false,
   decoding = "async",
   lazyOnMobile = false,
+  only,
 }: {
   src: string;
   srcSet?: string | null;
@@ -55,6 +56,11 @@ export function Picture({
    * Lo hace components/MobileLazyPhotos.tsx.
    */
   lazyOnMobile?: boolean;
+  /**
+   * Foto que solo se ve en escritorio o solo en el móvil (p. ej. la ficha de producto, que tiene una
+   * composición para cada uno y la otra oculta): en la otra pantalla no se descarga.
+   */
+  only?: "desktop" | "mobile";
 }) {
   const imgProps = {
     src: largestFromSrcSet(srcSet) ?? src,
@@ -69,8 +75,14 @@ export function Picture({
   // Móvil: un <source> solo para el móvil con una imagen vacía (no se descarga nada); la lista de
   // verdad va en data-lazy-srcset y MobileLazyPhotos la pone al acercarse. En escritorio el
   // <source> no aplica y el <img> se pide en el momento, como siempre.
+  // «only»: en la pantalla en la que no se ve, un <source> con la imagen vacía (no se descarga nada).
   const wrap = (img: ReactElement, imgSizes: string | undefined) =>
-    lazyOnMobile && srcSet ? (
+    only ? (
+      <picture>
+        <source media={only === "desktop" ? MOBILE : DESKTOP} srcSet={EMPTY} />
+        {img}
+      </picture>
+    ) : lazyOnMobile && srcSet ? (
       <picture>
         {/* suppressHydrationWarning: MobileLazyPhotos cambia estos atributos a propósito, a veces
             antes de que React termine de cargar esta parte de la página (si no, avisa de que no
@@ -147,6 +159,7 @@ export function Picture({
 
 /** Pantallas de móvil (como `lg:` de Tailwind, al revés). */
 const MOBILE = "(max-width: 1023.98px)";
+const DESKTOP = "(min-width: 1024px)";
 /** GIF transparente de 1 px, dentro del propio HTML (no se descarga nada). */
 const EMPTY = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 

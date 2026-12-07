@@ -42,7 +42,7 @@ function Logo() {
 
 /**
  * Cabecera, pegada arriba al bajar (sticky) y transparente: el logo a la izquierda y, a la derecha,
- * «Carrito» y «Menu». Escritorio: al pasar el ratón por «Menu», las páginas una debajo de otra,
+ * «Carrito (n)» y «Menu». Escritorio: al pasar el ratón por «Menu», las páginas una debajo de otra,
  * la primera en su sitio. Móvil: el menú a pantalla completa.
  */
 export function Header() {
@@ -55,8 +55,8 @@ export function Header() {
         {/* .header-cart: con el menú del móvil abierto no se ve (globals.css), sin mover nada. */}
         <span className="header-cart">
           <Suspense
-            // Mientras carga, lo mismo que se verá después: «Carrito» (sin saltos al cargar).
-            fallback={<span>Carrito</span>}
+            // Mientras carga, lo mismo que se verá después (el número llega al cargar el carrito).
+            fallback={<span>Carrito<span className="ml-[5px]">(0)</span></span>}
           >
             <HeaderCart />
           </Suspense>

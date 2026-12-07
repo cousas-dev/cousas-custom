@@ -34,10 +34,9 @@ html.site body {
 }
 
 /* Títulos: en el móvil, a 15 px; en escritorio, como el texto. Los de las filas de productos
-   («Productos relacionados», «Destacados»…) y el nombre en la ficha de producto van siempre como el
-   texto. */
+   («Productos relacionados», «Destacados»…) van siempre como el texto. */
 @media (max-width: 1023.98px) {
-  html.site :is(h1, h2):not(.product-row h2, .product-name) {
+  html.site :is(h1, h2):not(.product-row h2) {
     font-size: 15px;
   }
 }

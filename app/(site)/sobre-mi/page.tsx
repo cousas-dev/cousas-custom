@@ -36,7 +36,7 @@ async function SobreMiContent() {
   return (
     <>
       <div className="page-grid page-top">
-        <div className="col-span-6 mb-[40px] lg:col-span-1 lg:mb-0">
+        <div className="col-span-6 mb-[30px] lg:col-span-1 lg:mb-0">
           <h1 className="center-sticky">{about.title}</h1>
         </div>
         <div className="col-span-6 lg:col-span-3 lg:col-start-2 lg:row-start-1">

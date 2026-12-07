@@ -44,12 +44,12 @@ export function Footer() {
         height={42}
         className="col-span-6 block h-[42px] w-[25px] lg:col-span-2 lg:col-start-5 lg:row-start-1 lg:justify-self-center"
       />
-      <div className="col-span-6 lg:col-span-1 lg:col-start-1 lg:row-start-1">
+      <nav aria-label="Redes sociales" className="col-span-6 lg:col-span-1 lg:col-start-1 lg:row-start-1">
         <Links links={SOCIAL_LINKS} />
-      </div>
-      <div className="col-span-6 lg:col-span-2 lg:col-start-2 lg:row-start-1">
+      </nav>
+      <nav aria-label="Información legal" className="col-span-6 lg:col-span-2 lg:col-start-2 lg:row-start-1">
         <Links links={LEGAL_LINKS} />
-      </div>
+      </nav>
       <p className="col-span-6 whitespace-nowrap lg:col-span-2 lg:col-start-9 lg:row-start-1 lg:text-right">
         © <Year /> Cousas
         <br />

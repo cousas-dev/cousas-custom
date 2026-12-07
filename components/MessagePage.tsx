@@ -10,7 +10,7 @@ export function MessagePage({ title, children }: { title: React.ReactNode; child
       <div className="col-span-6 lg:col-span-1">
         <h1 className="center-sticky">{title}</h1>
       </div>
-      <div className="col-span-6 mt-[40px] lg:col-span-3 lg:col-start-7 lg:row-start-1 lg:mt-0">
+      <div className="col-span-6 mt-[30px] lg:col-span-3 lg:col-start-7 lg:row-start-1 lg:mt-0">
         {/* Caja del alto de la pantalla desde su borde de arriba (como .center-sticky) y el contenido
             centrado dentro, con 100 px arriba y abajo por si es largo. */}
         <div className="grid content-center gap-[30px] lg:-mt-[calc(var(--header-h)+50px)] lg:min-h-svh lg:py-[calc(var(--header-h)+50px)]">{children}</div>

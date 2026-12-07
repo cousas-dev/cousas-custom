@@ -25,10 +25,10 @@ export async function sendShopNewOrder(o: OrderView) {
     html: layout({
       title: "Nuevo pedido",
       number: o.number,
-      intro: `Has recibido un pedido de ${escapeHtml(o.address?.name || o.email)}. Cuando lo envíes, márcalo como enviado en el panel, con el seguimiento: al cliente le llegará el aviso.`,
+      intro: `Has recibido un pedido de ${escapeHtml(o.address?.name || o.email)}.`,
       action: { href: `${siteUrl()}/admin/pedidos/${o.id}`, label: "Abrir el pedido" },
       content:
-        (o.note ? section("Atención", p(escapeHtml(o.note), "padding-top:8px;")) : "") +
+        (o.note ? section(p(escapeHtml(o.note), "padding-top:16px;")) : "") +
         orderTable(o) +
         customerBlock(o, { phone: o.phone, email: o.email }),
     }),
@@ -44,7 +44,7 @@ export async function sendCustomerStatus(o: OrderView, status: NotifiableStatus)
     paid: {
       subject: `Gracias por tu pedido (${o.number})`,
       title: "Gracias por tu pedido",
-      intro: `${hello(o)} Tu pedido está confirmado. Cada pieza está hecha a mano, así que la prepararemos con mimo antes de enviarla. Te avisaremos en cuanto salga.`,
+      intro: `${hello(o)} Tu pedido está confirmado.`,
     },
     shipped: {
       subject: `Tu pedido está en camino (${o.number})`,
@@ -55,7 +55,7 @@ export async function sendCustomerStatus(o: OrderView, status: NotifiableStatus)
     cancelled: {
       subject: `Tu pedido ha sido cancelado (${o.number})`,
       title: "Pedido cancelado",
-      intro: `${hello(o)} Tu pedido ha sido cancelado. Si tienes cualquier duda, responde a este correo.`,
+      intro: `${hello(o)} Tu pedido ha sido cancelado.`,
     },
     refunded: {
       subject: `Te hemos devuelto el importe (${o.number})`,

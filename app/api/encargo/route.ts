@@ -124,12 +124,11 @@ export async function POST(request: Request) {
     // Con el mismo diseño que los correos de los pedidos (lib/emails/layout.ts).
     html: layout({
       title: "Nuevo encargo",
-      intro: `${safe.nombre} quiere ${safe.tipo ? `un encargo: ${safe.tipo}` : "hacer un encargo"}. Responde a este correo para contestarle.`,
+      intro: `${safe.nombre} quiere ${safe.tipo ? `un encargo: ${safe.tipo}` : "hacer un encargo"}.`,
       content:
-        section("Descripción", p(safe.descripcion, "padding-top:8px;")) +
+        section(p(safe.descripcion, "padding-top:16px;")) +
         section(
-          "Contacto",
-          p(`${safe.nombre}<br>${safe.email}`, "padding-top:8px;") +
+          p(`${safe.nombre}<br>${safe.email}`, "padding-top:16px;") +
             (attachments.length ? muted(`${attachments.length} archivo(s) adjunto(s).`, "padding-top:12px;") : ""),
         ),
     }),

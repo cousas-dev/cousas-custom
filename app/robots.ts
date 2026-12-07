@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: ["/pedido/", "/api/"] },
-      // Robots que copian webs para entrenar IA: no aportan visitas y gastan créditos de Netlify.
+      // Robots que copian webs para entrenar IA: no aportan visitas y gastan tráfico del hosting.
       // (Los buscadores, también los de IA que enlazan a la web, siguen entrando.)
       {
         userAgent: ["GPTBot", "CCBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended", "Bytespider", "Meta-ExternalAgent", "Diffbot", "Omgilibot"],
