@@ -148,7 +148,10 @@ export function CartDrawer({ countries }: { countries: string[] }) {
       {mounted &&
         createPortal(
           <>
-            {/* El panel, crema, a pantalla completa (móvil y escritorio), sin velo detrás. Aparece al
+            {/* Escritorio: capa con un poco de negro (10 %) y la página desenfocada (15 px) debajo del panel; al
+                pulsarla, se cierra el carrito. */}
+            {open && <div aria-hidden="true" onClick={close} className="fixed inset-0 z-40 hidden bg-black/10 backdrop-blur-[15px] lg:block" />}
+            {/* El panel, crema: en el móvil, a pantalla completa; en escritorio, la mitad de arriba. Aparece al
                 instante. Arriba, como la cabecera: «Carrito», el logo en el centro
                 y «Cerrar» (en el sitio de «Carrito (n)»). Cada pieza: su foto (3 / 4) y, al lado, el
                 nombre con el precio a la derecha y «Eliminar» abajo a la derecha (a la altura del pie de la
@@ -165,7 +168,10 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               style={{
                 backgroundColor: open ? "var(--bg)" : "transparent",
               }}
-              className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col px-[var(--margin)] ${open ? "visible" : "pointer-events-none invisible"}`}
+              // Escritorio: un panel que baja desde arriba, del alto de lo que lleva (crece con cada pieza,
+              // como mucho hasta la pantalla entera: entonces las piezas hacen scroll); debajo, la
+              // página desenfocada (pulsando en ella, se cierra).
+              className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col px-[var(--margin)] lg:bottom-auto lg:h-auto lg:max-h-svh ${open ? "visible" : "pointer-events-none invisible"}`}
             >
               {/* Como la cabecera: el logo a la izquierda (en el mismo sitio, sin fundido) y «Cerrar» a la
                   derecha del todo. */}
@@ -195,17 +201,18 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                   </div>
                 ) : (
                   // Móvil: las piezas (con scroll) y abajo, fijos, el subtotal, el envío y «Checkout».
-                  // Escritorio (a pantalla completa): igual, en las 4 columnas del medio (4-7); el resumen,
-                  // abajo del todo de la pantalla.
+                  // Escritorio (panel del alto de lo que lleva): igual, en las 4 columnas del medio (4-7);
+                  // el resumen, abajo del panel. La lista crece hasta 3 piezas y asoma un poco la cuarta
+                  // (un 30 % de su foto), para que se vea que hay más; se hace scroll dentro de la lista.
                   <div className="flex min-h-0 flex-1 flex-col">
                     <ul
                       data-scroll-allow
-                      className="no-scrollbar grid flex-1 content-start gap-y-[var(--gutter)] overflow-y-auto overscroll-contain pt-[50px] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)]"
+                      className="no-scrollbar grid flex-1 content-start gap-y-[30px] overflow-y-auto overscroll-contain pt-[50px] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:max-h-[calc(50px+3.3*(var(--col)*0.7*4/3)+3*30px)] lg:w-[var(--w4)]"
                     >
                       {cart.items.map((item) => (
                         <li
                           key={item.key}
-                          className="grid grid-cols-6 gap-x-[var(--gutter)] lg:grid-cols-4"
+                          className="grid grid-cols-6 gap-x-[var(--gutter)] lg:grid-cols-[calc(0.7*var(--col))_1fr]"
                         >
                           <Link
                             href={`/producto/${item.slug}`}
@@ -222,7 +229,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                               />
                             )}
                           </Link>
-                          <div className="col-span-4 flex flex-col justify-between lg:col-span-3">
+                          <div className="col-span-4 flex flex-col justify-between lg:col-span-1">
                             <div>
                               {/* El nombre y, en la misma fila, el precio a la derecha del todo; debajo, el
                                 color y la cantidad. */}
@@ -259,7 +266,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                             <button
                               type="button"
                               onClick={() => removeFromCart(item.key)}
-                              className="self-end"
+                              className="self-end text-black/40"
                             >
                               Eliminar
                             </button>
@@ -268,7 +275,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                       ))}
                     </ul>
 
-                    <div className="grid shrink-0 gap-[20px] pt-[30px] pb-[calc(40px+env(safe-area-inset-bottom))] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)]">
+                    <div className="grid shrink-0 gap-[20px] pt-[30px] pb-[calc(40px+env(safe-area-inset-bottom))] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)] lg:pb-[30px]">
                       <div className="flex justify-between">
                         <p>Subtotal</p>
                         <p>{formatMoney(cart.subtotal, cart.currency)}</p>
