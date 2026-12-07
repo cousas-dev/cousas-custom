@@ -56,7 +56,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
       }}
       aria-expanded={open}
       aria-label={open ? "Cerrar el menú" : "Abrir el menú"}
-      className="grid justify-items-end"
+      className="grid justify-items-start"
     >
       {/* Las dos palabras en la misma celda: el botón mide siempre lo que «Cerrar» y no empuja al
           carrito al cambiar. */}
@@ -77,7 +77,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
         <span className="group-focus-within:invisible group-hover:invisible">Menu</span>
         <nav
           aria-label="Principal"
-          className="invisible absolute right-0 top-0 flex flex-col items-end gap-[5px] whitespace-nowrap group-focus-within:visible group-hover:visible"
+          className="invisible absolute left-0 top-0 flex flex-col items-start gap-[5px] whitespace-nowrap group-focus-within:visible group-hover:visible"
         >
           {visible.map((item) => (
             <Link key={item.href} href={item.href}>

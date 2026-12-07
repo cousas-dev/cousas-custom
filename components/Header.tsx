@@ -33,7 +33,7 @@ async function HeaderMenu() {
 /** El logo, con su enlace a la home, a la izquierda. */
 function Logo() {
   return (
-    <Link href="/" aria-label="Cousas – inicio" className="col-span-3 justify-self-start lg:col-span-1">
+    <Link href="/" aria-label="Cousas – inicio" className="col-span-3 col-start-4 row-start-1 justify-self-end lg:col-span-1 lg:col-start-10">
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo, sin optimizar */}
       <img src="/logo-cousas-negro.svg" alt="Cousas" width={80} height={29} className="block h-auto w-[80px]" />
     </Link>
@@ -51,7 +51,8 @@ export function Header() {
     // alta y sale por abajo, la fila no crece y todo sigue centrado con el logo.
     <header className="page-grid sticky top-0 z-30 h-[var(--header-h)] grid-rows-[var(--header-h)] items-center">
       <Logo />
-      <div className="col-span-3 flex items-center justify-end gap-[12px] lg:col-span-3 lg:col-start-8 lg:gap-[50px]">
+      {/* PRUEBA: navegación a la izquierda («Menu» y luego «Carrito») y el logo a la derecha. */}
+      <div className="col-span-3 col-start-1 row-start-1 flex flex-row-reverse items-center justify-end gap-[12px] lg:col-span-3 lg:col-start-1 lg:gap-[50px]">
         {/* .header-cart: con el menú del móvil abierto no se ve (globals.css), sin mover nada. */}
         <span className="header-cart">
           <Suspense
