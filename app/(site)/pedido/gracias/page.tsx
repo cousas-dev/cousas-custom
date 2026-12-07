@@ -31,7 +31,7 @@ function Layout({ title, children, summary }: { title: string; children: React.R
         {/* Móvil (contents): lo de la izquierda pasa a ser parte de la lista de bloques, así
             «→ Seguir comprando» (order-last) va al final del todo, después de las piezas. */}
         <div className={`contents lg:col-span-3 lg:row-start-1 lg:grid lg:gap-[50px] ${summary ? "lg:col-start-6" : ""}`}>
-          <h1 className="max-lg:text-[14px]">{title}</h1>
+          <h1>{title}</h1>
           {children}
           <div className="max-lg:order-last">
             <ArrowLink href="/tienda">Seguir comprando</ArrowLink>

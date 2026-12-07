@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Picture } from "./Picture";
 
 export type HomeGalleryItem = {
@@ -7,8 +6,6 @@ export type HomeGalleryItem = {
   srcset?: string | null;
   focal?: [number, number] | null;
   alt: string;
-  /** Si la foto lleva a algún sitio (p. ej. la ficha del producto). */
-  href?: string;
 };
 
 /**
@@ -56,11 +53,7 @@ export function HomeGallery({ items, copy = false }: { items: HomeGalleryItem[];
             className="object-cover"
           />
         );
-        return item.href ? (
-          <Link key={item.key} href={item.href} className="home-gallery-item photo-bg" style={style}>
-            {photo}
-          </Link>
-        ) : (
+        return (
           <div key={item.key} className="home-gallery-item photo-bg" style={style}>
             {photo}
           </div>

@@ -192,6 +192,21 @@ html.site a:not(:has(img)) {
   }
 }
 
+/* Móvil: con el menú abierto, el carrito de la cabecera no se ve (ocupa su sitio: nada se mueve). */
+@media (max-width: 1023px) {
+  html[data-menu-open] .header-cart {
+    visibility: hidden;
+  }
+}
+
+/* Home: sin la barra de scroll del navegador (components/HideScrollbar.tsx). */
+html.hide-scrollbar {
+  scrollbar-width: none;
+}
+html.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Filas de productos que se deslizan de lado: sin barra de desplazamiento. */
 .no-scrollbar {
   scrollbar-width: none;

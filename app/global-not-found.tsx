@@ -16,8 +16,8 @@ export default function GlobalNotFound() {
   return (
     <html lang="es" className={`site ${geist.className}`} suppressHydrationWarning>
       <body>
-        <header className="page-grid relative h-[var(--header-h)] items-center">
-          <Link href="/" aria-label="Cousas – inicio" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <header className="page-grid h-[var(--header-h)] items-center">
+          <Link href="/" aria-label="Cousas – inicio" className="col-span-3 justify-self-start lg:col-span-1">
             {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
             <img src="/logo-cousas-negro.svg" alt="Cousas" width={90} height={33} className="block h-auto w-[90px]" />
           </Link>

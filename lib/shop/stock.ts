@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { sanityWrite } from "@/lib/sanity/client";
 import { parseKey } from "@/lib/shop/availability";
 
@@ -36,6 +37,8 @@ export async function adjustStock(items: string, direction: -1 | 1) {
     }
   }
   await tx.commit();
+  // La tienda enseña las unidades nuevas enseguida (sin esperar al aviso de Sanity).
+  revalidateTag("catalog", { expire: 0 });
 }
 
 /** Peso total del pedido en kg (pesos con embalaje de Sanity × unidades; sin peso, 0). */

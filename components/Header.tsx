@@ -30,10 +30,10 @@ async function HeaderMenu() {
   );
 }
 
-/** El logo, con su enlace a la home: en el centro de la cabecera. */
+/** El logo, con su enlace a la home, a la izquierda. */
 function Logo() {
   return (
-    <Link href="/" aria-label="Cousas – inicio" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+    <Link href="/" aria-label="Cousas – inicio" className="col-span-3 justify-self-start lg:col-span-1">
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo, sin optimizar */}
       <img src="/logo-cousas-negro.svg" alt="Cousas" width={90} height={33} className="block h-auto w-[90px]" />
     </Link>
@@ -41,31 +41,31 @@ function Logo() {
 }
 
 /**
- * Cabecera, pegada arriba al bajar (sticky) y transparente: la navegación a la izquierda, el logo
- * en el centro y el carrito a la derecha. Escritorio: «Menu» a la izquierda (al pasar el ratón, las páginas
- * una debajo de otra, la primera en su sitio), y
- * «Carrito (n)» en la 10. Móvil: «Menu» y «(n)».
+ * Cabecera, pegada arriba al bajar (sticky) y transparente: el logo a la izquierda y, a la derecha,
+ * el carrito y «Menu». Escritorio: «Carrito (n)» y «Menu» (al pasar el ratón, las páginas una debajo
+ * de otra, la primera en su sitio). Móvil: «(n)» y «Menu».
  */
 export function Header() {
   return (
     // Una sola fila del alto de la cabecera (grid-rows): si la lista de páginas (escritorio) es más
-    // alta y sale por abajo, la fila no crece y «Carrito (n)» sigue centrado con el logo.
+    // alta y sale por abajo, la fila no crece y todo sigue centrado con el logo.
     <header className="page-grid sticky top-0 z-30 h-[var(--header-h)] grid-rows-[var(--header-h)] items-center">
-      <div className="col-span-3 flex items-center gap-[30px] lg:col-span-2">
+      <Logo />
+      <div className="col-span-3 flex items-center justify-end gap-[30px] lg:col-span-3 lg:col-start-8 lg:gap-[50px]">
+        {/* .header-cart: con el menú del móvil abierto no se ve (globals.css), sin mover nada. */}
+        <span className="header-cart">
+          <Suspense
+            fallback={
+              <span>
+                <span className="max-lg:hidden">Carrito </span>(0)
+              </span>
+            }
+          >
+            <HeaderCart />
+          </Suspense>
+        </span>
         <Suspense fallback={<MainMenu links={MAIN_MENU} />}>
           <HeaderMenu />
-        </Suspense>
-      </div>
-      <Logo />
-      <div className="col-span-3 justify-self-end lg:col-span-1 lg:col-start-10">
-        <Suspense
-          fallback={
-            <span>
-              <span className="max-lg:hidden">Carrito </span>(0)
-            </span>
-          }
-        >
-          <HeaderCart />
         </Suspense>
       </div>
     </header>

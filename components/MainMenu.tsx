@@ -12,9 +12,9 @@ const noopSubscribe = () => () => {};
 
 /**
  * Menú de la cabecera (sin caja propia: cada pieza es un elemento de su fila).
- * - Escritorio: «Menu» a la izquierda; al pasar el ratón, las páginas en su sitio, una debajo de otra.
- * - Móvil: «Menu» a la izquierda; al pulsarlo se abre a pantalla completa, en blanco (como el
- *   carrito): arriba «Cerrar» (en el sitio de «Menu») y el logo en el centro, y las páginas en la columna 1, a 120 px del borde de arriba y separadas 5 px.
+ * - Escritorio: «Menu», junto al carrito; al pasar el ratón, las páginas en su sitio, una debajo de otra.
+ * - Móvil: «Menu» junto al carrito; al pulsarlo pasa a «Cerrar» (sin cambiar de ancho) y se abre a
+ *   pantalla completa, en blanco, por debajo de la cabecera, y las páginas en la columna 1, a 120 px del borde de arriba y separadas 5 px.
  * La página en la que se está no sale. Se cierra al pulsar una página, con Esc y al cambiar de página.
  */
 export function MainMenu({ links }: { links: NavLink[] }) {
@@ -28,6 +28,8 @@ export function MainMenu({ links }: { links: NavLink[] }) {
 
   useEffect(() => {
     if (!open) return;
+    // Con el menú abierto, en el móvil no se ve el carrito de la cabecera (globals.css).
+    document.documentElement.setAttribute("data-menu-open", "");
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
     // En móvil (pantalla completa), la página de detrás no se mueve.
@@ -35,6 +37,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
     return () => {
       document.removeEventListener("keydown", onKey);
       unlock();
+      document.documentElement.removeAttribute("data-menu-open");
     };
   }, [open]);
 
@@ -50,8 +53,13 @@ export function MainMenu({ links }: { links: NavLink[] }) {
         setOpen((v) => !v);
       }}
       aria-expanded={open}
+      aria-label={open ? "Cerrar el menú" : "Abrir el menú"}
+      className="grid justify-items-end"
     >
-      {open ? "Cerrar" : "Menu"}
+      {/* Las dos palabras en la misma celda: el botón mide siempre lo que «Cerrar» y no empuja al
+          carrito al cambiar. */}
+      <span className={`col-start-1 row-start-1 ${open ? "invisible" : ""}`}>Menu</span>
+      <span className={`col-start-1 row-start-1 ${open ? "" : "invisible"}`}>Cerrar</span>
     </button>
   );
 
@@ -61,12 +69,13 @@ export function MainMenu({ links }: { links: NavLink[] }) {
       <div className="lg:hidden">{toggle}</div>
 
       {/* Escritorio: «Menu»; al pasar el ratón (o al llegar con el teclado), en su sitio aparecen las
-          páginas, una debajo de otra (la primera a la altura de «Menu», 5 px entre ellas). */}
+          páginas, una debajo de otra (la primera a la altura de «Menu», 5 px entre ellas), alineadas
+          a la derecha: no se salen de la pantalla. */}
       <div className="group relative max-lg:hidden">
         <span className="group-focus-within:invisible group-hover:invisible">Menu</span>
         <nav
           aria-label="Principal"
-          className="invisible absolute left-0 top-0 flex flex-col gap-[5px] whitespace-nowrap group-focus-within:visible group-hover:visible"
+          className="invisible absolute right-0 top-0 flex flex-col items-end gap-[5px] whitespace-nowrap group-focus-within:visible group-hover:visible"
         >
           {visible.map((item) => (
             <Link key={item.href} href={item.href}>
@@ -84,18 +93,10 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             aria-modal="true"
             aria-label="Menú"
             inert={!open}
-            className={`fixed inset-0 z-50 touch-none bg-white transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
+            // Por debajo de la cabecera (z-20 < z-30): el logo, el carrito y «Cerrar» son los de la
+            // propia cabecera, que no se mueven al abrir.
+            className={`fixed inset-0 z-20 touch-none bg-white transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
           >
-            {/* Como la cabecera: «Cerrar» en el sitio de «Menu» (izquierda) y el logo en el centro. */}
-            <div className="page-grid relative h-[var(--header-h)] items-center">
-              <button type="button" onClick={() => setOpen(false)} className="col-span-3 justify-self-start">
-                Cerrar
-              </button>
-              <Link href="/" aria-label="Cousas – inicio" onClick={() => setOpen(false)} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
-                <img src="/logo-cousas-negro.svg" alt="Cousas" width={90} height={33} className="block h-auto w-[90px]" />
-              </Link>
-            </div>
             <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-[120px]">
               <ul className="col-span-3 grid gap-[5px]">
                 {visible.map((item) => (

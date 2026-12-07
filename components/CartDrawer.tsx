@@ -162,25 +162,15 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               }}
               className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col px-[var(--margin)] ${open ? "visible" : "pointer-events-none invisible"}`}
             >
-              {/* Como la cabecera: «Carrito» a la izquierda, el logo en el centro (sin fundido) y «Cerrar» a
-                  la derecha. */}
-              <div className="relative flex h-[var(--header-h)] shrink-0 items-center justify-between">
-                <h2 className={contentFade}>Carrito</h2>
-                <Link
-                  href="/"
-                  aria-label="Cousas – inicio"
-                  onClick={close}
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                >
+              {/* Como la cabecera: el logo a la izquierda (en el mismo sitio, sin fundido) y «Cerrar» a la
+                  derecha del todo. */}
+              <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
+                <Link href="/" aria-label="Cousas – inicio" onClick={close}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
-                  <img
-                    src="/logo-cousas-negro.svg"
-                    alt="Cousas"
-                    width={90}
-                    height={33}
-                    className="block h-auto w-[90px]"
-                  />
+                  <img src="/logo-cousas-negro.svg" alt="Cousas" width={90} height={33} className="block h-auto w-[90px]" />
                 </Link>
+                {/* Solo «Cerrar», a la derecha del todo (el título, solo para lectores de pantalla). */}
+                <h2 className="sr-only">Carrito</h2>
                 <button type="button" onClick={close} className={contentFade}>
                   Cerrar
                 </button>

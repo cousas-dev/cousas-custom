@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DropBanner } from "@/components/DropBanner";
 import { HomeGallery, type HomeGalleryItem } from "@/components/HomeGallery";
 import { AutoScroll } from "@/components/AutoScroll";
 import { InfiniteUp } from "@/components/InfiniteUp";
+import { HideScrollbar } from "@/components/HideScrollbar";
 import { getHome, getSiteSeo, isDropClosing, type Photo } from "@/lib/content";
 import { getProducts } from "@/lib/shop/catalog";
 import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/lib/seo";
@@ -29,15 +31,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Home: las fotos de Studio → Páginas → Home, sueltas y salteadas por la rejilla (de columna y media
- * en escritorio). Sin fotos en el Studio, las de los productos (cada una lleva a su ficha). Si hay un
- * drop anunciado, su anuncio (mientras dura, la tienda está cerrada).
+ * en escritorio). Sin fotos en el Studio, las de los productos. Al pulsar en cualquier sitio, a la
+ * tienda. Si hay un drop anunciado, su anuncio (mientras dura, la tienda está cerrada).
  */
 export default function HomePage() {
   return (
     // Sin pie en la home (components/HideOnHome.tsx). Mientras llega, un hueco del alto de la pantalla.
-    <Suspense fallback={<div className="min-h-svh" />}>
-      <HomeContent />
-    </Suspense>
+    <>
+      {/* En la home no se ve la barra de scroll (las fotos bajan solas). */}
+      <HideScrollbar />
+      <Suspense fallback={<div className="min-h-svh" />}>
+        <HomeContent />
+      </Suspense>
+    </>
   );
 }
 
@@ -60,8 +66,11 @@ async function HomeContent() {
           </div>
         </section>
       ) : (
-        // Fotos también hacia arriba y bajando sola (ver Gallery, más abajo).
-        <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
+        // Fotos también hacia arriba y bajando sola (ver Gallery, más abajo). Un clic en cualquier
+        // sitio (salvo la cabecera) lleva a la tienda: toda la galería es un enlace.
+        <Link href="/tienda" aria-label="Ir a la tienda" className="block">
+          <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
+        </Link>
       )}
     </div>
   );
@@ -101,7 +110,7 @@ function shuffle<T>(list: T[]): T[] {
   return a;
 }
 
-/** Las fotos de la home o, si no hay, la foto principal de cada producto (con enlace a su ficha). */
+/** Las fotos de la home o, si no hay, la foto principal de cada producto. */
 async function galleryItems(images: Photo[]): Promise<HomeGalleryItem[]> {
   if (images.length) {
     return images.map((img, i) => ({ key: `${img.id}-${i}`, src: img.url, srcset: img.srcset, focal: img.focal, alt: img.alt || "Cousas" }));
@@ -109,5 +118,5 @@ async function galleryItems(images: Photo[]): Promise<HomeGalleryItem[]> {
   const products = await getProducts({ perPage: 48 }).catch(() => []);
   return products
     .filter((p) => p.images[0])
-    .map((p) => ({ key: p.id, src: p.images[0].src, srcset: p.images[0].srcset, focal: p.images[0].focal, alt: p.name, href: `/producto/${p.slug}` }));
+    .map((p) => ({ key: p.id, src: p.images[0].src, srcset: p.images[0].srcset, focal: p.images[0].focal, alt: p.name }));
 }
