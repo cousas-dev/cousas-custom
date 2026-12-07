@@ -5,11 +5,9 @@ import { Footer } from "@/components/Footer";
 import { HideOnHome } from "@/components/HideOnHome";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ConsentScripts } from "@/components/ConsentScripts";
-import { Lora } from "next/font/google";
+import { MobileLazyPhotos } from "@/components/MobileLazyPhotos";
+import { paragon } from "@/app/fonts/paragon";
 import "../globals.css";
-
-// Lora Regular, servida desde la propia web (next/font la descarga al hacer el build).
-const lora = Lora({ subsets: ["latin"], weight: "400", display: "swap" });
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f7f5ef" };
 
@@ -32,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   // (__gcrremoteframetoken) antes de que cargue la web; sin esto, React avisa de un error que no es
   // de la web. Solo afecta a los atributos de <html>, no a lo de dentro.
   return (
-    <html lang="es" className={`site ${lora.className}`} suppressHydrationWarning>
+    <html lang="es" className={`site ${paragon.className}`} suppressHydrationWarning>
       <body>
         <Header />
         <main>{children}</main>
@@ -43,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script async src="/boot.js" />
         <CookieBanner />
         <ConsentScripts />
+        <MobileLazyPhotos />
       </body>
     </html>
   );

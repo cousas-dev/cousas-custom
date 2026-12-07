@@ -53,7 +53,7 @@ export function Footer() {
       <p className="col-span-6 lg:col-span-1 lg:col-start-10 lg:row-start-1">
         © <Year /> Cousas
         <br />
-        <a href="https://www.instagram.com/donthillhere/" target="_blank" rel="noopener noreferrer">
+        <a href="https://www.instagram.com/donthillhere/" target="_blank" rel="noopener noreferrer" className="text-black/40">
           Site by Elvis Fabricio
         </a>
       </p>

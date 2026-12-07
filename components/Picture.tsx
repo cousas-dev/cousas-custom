@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- a propósito: las fotos se sirven tal cual. */
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import { thumbnailSrc } from "@/lib/format";
 
 /** Recorte marcado en Medios: zona en % de la original y su proporción (ancho / alto). */
@@ -34,6 +34,7 @@ export function Picture({
   crop,
   priority = false,
   decoding = "async",
+  lazyOnMobile = false,
 }: {
   src: string;
   srcSet?: string | null;
@@ -48,6 +49,12 @@ export function Picture({
   priority?: boolean;
   /** «sync»: el navegador no pinta la foto hasta tenerla lista (sin hueco vacío un instante). */
   decoding?: "async" | "sync" | "auto";
+  /**
+   * En el móvil, la foto no se pide al cargar sino al acercarse a ella (para fotos lejos del
+   * principio, como las de Encargos o las filas de productos). En escritorio, como siempre.
+   * Lo hace components/MobileLazyPhotos.tsx.
+   */
+  lazyOnMobile?: boolean;
 }) {
   const imgProps = {
     src: largestFromSrcSet(srcSet) ?? src,
@@ -59,11 +66,26 @@ export function Picture({
     decoding,
     className,
   };
+  // Móvil: un <source> solo para el móvil con una imagen vacía (no se descarga nada); la lista de
+  // verdad va en data-lazy-srcset y MobileLazyPhotos la pone al acercarse. En escritorio el
+  // <source> no aplica y el <img> se pide en el momento, como siempre.
+  const wrap = (img: ReactElement, imgSizes: string | undefined) =>
+    lazyOnMobile && srcSet ? (
+      <picture>
+        {/* suppressHydrationWarning: MobileLazyPhotos cambia estos atributos a propósito, a veces
+            antes de que React termine de cargar esta parte de la página (si no, avisa de que no
+            coinciden con el HTML del servidor). */}
+        <source media={MOBILE} srcSet={EMPTY} data-lazy-srcset={srcSet} data-lazy-sizes={imgSizes} suppressHydrationWarning />
+        {img}
+      </picture>
+    ) : (
+      img
+    );
   const fx = focal?.[0] ?? 50;
   const fy = focal?.[1] ?? 50;
 
   if (!crop || !(crop.w > 0 && crop.h > 0 && crop.ratio > 0)) {
-    return (
+    return wrap(
       <img
         {...imgProps}
         alt={alt}
@@ -76,7 +98,8 @@ export function Picture({
           objectPosition: focal ? `${fx}% ${fy}%` : undefined,
           ...style,
         }}
-      />
+      />,
+      srcSet ? sizes : undefined,
     );
   }
 
@@ -96,6 +119,7 @@ export function Picture({
         containerType: "size",
       }}
     >
+      {wrap(
       <img
         {...imgProps}
         alt={alt}
@@ -114,10 +138,17 @@ export function Picture({
             ...style,
           } as CSSProperties
         }
-      />
+      />,
+      srcSet && sizes ? scaleSizes(sizes, 100 / crop.w) : undefined,
+      )}
     </span>
   );
 }
+
+/** Pantallas de móvil (como `lg:` de Tailwind, al revés). */
+const MOBILE = "(max-width: 1023.98px)";
+/** GIF transparente de 1 px, dentro del propio HTML (no se descarga nada). */
+const EMPTY = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 /** `sizes` con cada medida multiplicada (p. ej. «50vw» → «calc(50vw * 2)»). */
 function scaleSizes(sizes: string, factor: number): string {

@@ -142,9 +142,12 @@ export function CartDrawer({ countries }: { countries: string[] }) {
         onClick={openCart}
         aria-haspopup="dialog"
         aria-controls="cart-drawer"
+        // relative: el número oculto (sr-only, en absolute) se queda dentro del botón.
+        className="relative"
       >
-        {/* Móvil: solo «(n)». */}
-        <span className="max-lg:hidden">Carrito </span>({count})
+        {/* Solo «Carrito», sin el número de piezas (que sí se lee con lector de pantalla). */}
+        Carrito
+        <span className="sr-only"> ({count})</span>
       </button>
 
       {mounted &&

@@ -25,7 +25,7 @@ export function ProductRow({ title, products, shuffle = false }: { title: string
         <Shuffle enabled={shuffle}>
           {products.map((p) => (
             <div key={p.id} className="product-row-card">
-              <ProductCard product={p} variant="related" />
+              <ProductCard product={p} variant="related" lazyOnMobile />
             </div>
           ))}
         </Shuffle>

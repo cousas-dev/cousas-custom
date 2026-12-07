@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { GALLERY_JUMP } from "./InfiniteGallery";
 
 const SPEED = 70; // px por segundo (velocidad normal; al cargar ya va a esta velocidad)
 const QUIET = 150; // ms sin ningún scroll de la persona (ni inercia) para seguir sola
@@ -11,12 +12,12 @@ const BLEND = 1400; // ms en los que, tras un scroll de la persona, recupera su 
  * Scroll automático de la home: la página baja sola, a velocidad constante, desde que carga. Mientras
  * la persona hace scroll (rueda, teclado, dedo, inercia del dedo o arrastrando la barra) le deja
  * hacer, y cuando la página lleva un momento quieta sigue sola desde donde esté, cogiendo velocidad
- * poco a poco (curva suave). Se para al final de las fotos (`children` marca hasta dónde). Si el
+ * poco a poco (curva suave). No baja más allá del final de las fotos (`children`), aunque con la galería infinita no llega a él. Si el
  * sistema pide «reducir movimiento», no se mueve.
  *
  * Cómo sabe que el scroll es de la persona: guarda dónde dejó la página la última vez que la movió
  * ella misma; cualquier scroll que la deje en otro sitio no es suyo (dedo, inercia, rueda, saltos de
- * InfiniteUp) y espera a que pare. Antes se miraba si la página se movía «más de 1 px entre
+ * salvo los saltos de la galería infinita, que avisa InfiniteGallery) y espera a que pare. Antes se miraba si la página se movía «más de 1 px entre
  * fotogramas», y el final de la inercia del dedo (más lento que eso) no se detectaba: el automático
  * arrancaba mientras la página aún se deslizaba hacia arriba y se peleaban (temblaba / tirones).
  */
@@ -53,6 +54,11 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
     const onScroll = () => {
       if (Math.abs(window.scrollY - own) >= 0.5) wait(); // no es nuestro: esperar a que pare
     };
+    // Salto de la galería infinita (InfiniteGallery): no es de la persona, se sigue sin parar.
+    const onJump = (e: Event) => {
+      pos += (e as CustomEvent<number>).detail;
+      own = window.scrollY;
+    };
 
     const tick = (now: number) => {
       const dt = last ? Math.min(now - last, 100) : 0;
@@ -79,6 +85,7 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
     const opts = { passive: true } as const;
     window.addEventListener("wheel", wait, opts);
     window.addEventListener("keydown", wait);
+    window.addEventListener(GALLERY_JUMP, onJump);
     window.addEventListener("touchmove", onDrag, opts);
     window.addEventListener("touchend", onRelease, opts);
     window.addEventListener("touchcancel", onRelease, opts);
@@ -88,6 +95,7 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", wait);
       window.removeEventListener("keydown", wait);
+      window.removeEventListener(GALLERY_JUMP, onJump);
       window.removeEventListener("touchmove", onDrag);
       window.removeEventListener("touchend", onRelease);
       window.removeEventListener("touchcancel", onRelease);

@@ -12,13 +12,22 @@ html.site body {
 :root {
   --bg: #f7f5ef;
 }
-/* Letra: Lora Regular a 12 px (se carga en app/(site)/layout.tsx). */
+/* Letra: Paragon a 12 px (se carga en app/(site)/layout.tsx). */
 html.site body {
   font-weight: 400;
   font-size: 12px;
-  line-height: normal;
+  line-height: 1.45;
   background: var(--bg);
   color: #000;
+}
+
+/* Títulos: en el móvil, a 16 px; en escritorio, como el texto. Los de las filas de productos
+   («Productos relacionados», «Destacados»…) y el nombre en la ficha de producto van siempre como el
+   texto. */
+@media (max-width: 1023.98px) {
+  html.site :is(h1, h2):not(.product-row h2, .product-name) {
+    font-size: 16px;
+  }
 }
 
 /* Enlaces sin subrayado, en toda la web (también los de los textos del Studio y las cookies). */
@@ -141,16 +150,19 @@ html.site a:not(:has(img)) {
    (móvil: columna y puesto). Escritorio: de columna y media (3 / 4), 100 px entre filas. Móvil: una
    por fila, de 4 columnas, centrada (2-5), 150 px entre ellas. */
 .home-gallery {
+  /* Ancho de cada foto; alto de las verticales (3:4) y de las horizontales (4:3); separación. */
   --hw: calc(4 * var(--col) + 3 * var(--gutter));
   --hh: calc(var(--hw) * 4 / 3);
-  --step: calc(var(--hh) + 150px);
+  --hl: calc(var(--hw) * 3 / 4);
+  --gap: 150px;
   position: relative;
-  height: calc((var(--count) - 1) * var(--step) + var(--hh));
+  height: calc(var(--pm-all) * var(--hh) + var(--lm-all) * var(--hl) + (var(--count) - 1) * var(--gap));
 }
-/* Copias seguidas (components/InfiniteUp.tsx): la misma separación que entre filas. */
+/* Copias seguidas (components/InfiniteGallery.tsx): la misma separación que entre fotos. */
 .home-gallery + .home-gallery {
-  margin-top: calc(var(--step) - var(--hh));
+  margin-top: var(--gap);
 }
+/* Cada foto, debajo de las anteriores (--pm verticales y --lm horizontales antes que ella). */
 .home-gallery-item {
   position: absolute;
   display: block;
@@ -158,17 +170,25 @@ html.site a:not(:has(img)) {
   width: var(--hw);
   height: var(--hh);
   left: calc(var(--margin) + var(--xm) * (var(--col) + var(--gutter)));
-  top: calc(var(--ym) * var(--step));
+  top: calc(var(--pm) * (var(--hh) + var(--gap)) + var(--lm) * (var(--hl) + var(--gap)));
+}
+.home-gallery-item.is-landscape {
+  height: var(--hl);
 }
 @media (min-width: 1024px) {
   .home-gallery {
     --hw: calc(1.5 * var(--col) + 0.5 * var(--gutter));
-    --step: calc(var(--hh) + 100px);
-    height: calc((var(--rows) - 1) * var(--step) + var(--hh));
+    --gap: 100px;
+    height: calc(var(--pd-all) * var(--hh) + var(--ld-all) * var(--hl) + (var(--rows) - 1) * var(--gap));
   }
+  /* Por filas (--pd filas altas y --ld bajas antes que ella). */
   .home-gallery-item {
     left: calc(var(--margin) + var(--xd) * (var(--col) + var(--gutter)));
-    top: calc(var(--yd) * var(--step));
+    top: calc(var(--pd) * (var(--hh) + var(--gap)) + var(--ld) * (var(--hl) + var(--gap)));
+  }
+  /* Horizontal junto a una vertical: centrada en vertical con ella. */
+  .home-gallery-item.is-beside-tall {
+    margin-top: calc((var(--hh) - var(--hl)) / 2);
   }
 }
 

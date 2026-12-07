@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { setCartOpen } from "@/lib/cart-store";
-import type { NavLink } from "@/lib/navigation";
+import { SOCIAL_LINKS, type NavLink } from "@/lib/navigation";
 
 const noopSubscribe = () => () => {};
 
@@ -14,7 +14,8 @@ const noopSubscribe = () => () => {};
  * Menú de la cabecera (sin caja propia: cada pieza es un elemento de su fila).
  * - Escritorio: «Menu», junto al carrito; al pasar el ratón, las páginas en su sitio, una debajo de otra.
  * - Móvil: «Menu» junto al carrito; al pulsarlo pasa a «Cerrar» (sin cambiar de ancho) y se abre a
- *   pantalla completa, en blanco, por debajo de la cabecera, y las páginas en la columna 1, a 120 px del borde de arriba y separadas 5 px.
+ *   pantalla completa, por debajo de la cabecera: las páginas a 18 px, a la izquierda y centradas
+ *   en vertical, y las redes sociales abajo a la izquierda.
  * La página en la que se está no sale. Se cierra al pulsar una página, con Esc y al cambiar de página.
  */
 export function MainMenu({ links }: { links: NavLink[] }) {
@@ -97,8 +98,8 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             // propia cabecera, que no se mueven al abrir.
             className={`fixed inset-0 z-20 touch-none bg-[var(--bg)] transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
           >
-            <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-[120px]">
-              <ul className="col-span-3 grid gap-[5px]">
+            <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-1/2 -translate-y-1/2">
+              <ul className="col-span-6 grid justify-items-start gap-[10px] text-[17px]">
                 {visible.map((item) => (
                   <li key={item.href}>
                     <Link
@@ -113,6 +114,15 @@ export function MainMenu({ links }: { links: NavLink[] }) {
                 ))}
               </ul>
             </nav>
+            <ul className="absolute bottom-[calc(var(--margin)+env(safe-area-inset-bottom))] left-[var(--margin)] grid gap-[5px]">
+              {SOCIAL_LINKS.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} target="_blank" rel="noopener noreferrer">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>,
           document.body,
         )}

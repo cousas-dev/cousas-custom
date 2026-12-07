@@ -27,8 +27,14 @@ export type Photo = {
   crop?: null;
 };
 
-/** Tamaños que se piden al CDN de Sanity (en WebP/AVIF si el navegador los admite). */
-const WIDTHS = [600, 1200, 2400];
+/**
+ * Tamaños que se piden al CDN de Sanity (en WebP/AVIF si el navegador los admite). Con pasos
+ * intermedios, el navegador coge el más cercano a lo que de verdad ocupa la foto en pantalla (antes,
+ * entre 600 y 1200 no había nada y muchas veces descargaba casi el doble de lo necesario).
+ */
+const WIDTHS = [600, 900, 1200, 1600, 2400];
+/** Calidad 80: a simple vista igual que 85, y las fotos pesan bastante menos. */
+const QUALITY = 80;
 
 /**
  * Convierte una foto de Sanity en una foto de la web. El recorte («crop») lo hace el CDN de Sanity
@@ -50,7 +56,7 @@ export function toPhoto(img: SanityImage | null | undefined, fallbackAlt = ""): 
     clamp(((hx - c.left) / cropW) * 100),
     clamp(((hy - c.top) / cropH) * 100),
   ];
-  const at = (w: number) => builder.image(img).width(Math.min(w, width)).auto("format").quality(85).url();
+  const at = (w: number) => builder.image(img).width(Math.min(w, width)).auto("format").quality(QUALITY).url();
   const widths = WIDTHS.filter((w) => w < width).concat(width <= WIDTHS[WIDTHS.length - 1] ? [width] : []);
   return {
     id: img._key ?? img.asset._id,

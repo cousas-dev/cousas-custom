@@ -13,12 +13,15 @@ export function ProductCard({
   product,
   variant = "shop",
   priority = false,
+  lazyOnMobile = false,
 }: {
   product: Product;
   /** shop: la tarjeta de la tienda (solo la foto es enlace); related: productos relacionados. */
   variant?: "shop" | "related";
   /** Las de arriba del todo: su foto se pide primero. */
   priority?: boolean;
+  /** Lejos del principio de la página (filas de productos): en el móvil, la foto se pide al acercarse. */
+  lazyOnMobile?: boolean;
 }) {
   const soldOut = product.stock_status === "outofstock";
   const photo = (image: ProductImage, first = false) => (
@@ -33,6 +36,7 @@ export function ProductCard({
       alt={image.alt || product.name}
       sizes="(min-width: 1024px) 30vw, 70vw"
       priority={first && priority}
+      lazyOnMobile={lazyOnMobile}
       className="object-cover"
     />
   );
@@ -61,9 +65,11 @@ export function ProductCard({
       slides={[images[0], product.hover ?? images[1]].filter(Boolean).map((i, n) => photo(i!, n === 0))}
       swatches={swatches}
       href={variant === "shop" ? `/producto/${product.slug}` : undefined}
-      name={<p>{product.name}</p>}
+      // Con key: llegan del servidor y CardImages las pone junto a otros elementos; sin key, React
+      // avisaba en desarrollo («Each child in a list should have a unique "key"»).
+      name={<p key="name">{product.name}</p>}
       price={
-        <p>
+        <p key="price">
           <Price product={product} />
         </p>
       }

@@ -48,9 +48,10 @@ async function EncargosContent() {
                   focal={img.focal}
                   crop={img.crop}
                   alt={img.alt}
-                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  sizes="(min-width: 1024px) 40vw, calc(100vw - 30px)"
                   className="object-cover"
                   priority={i === 0}
+                  lazyOnMobile
                 />
               </div>
             ))}

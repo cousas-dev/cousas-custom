@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { DropBanner } from "@/components/DropBanner";
 import { HomeGallery, type HomeGalleryItem } from "@/components/HomeGallery";
 import { AutoScroll } from "@/components/AutoScroll";
-import { InfiniteUp } from "@/components/InfiniteUp";
+import { InfiniteGallery } from "@/components/InfiniteGallery";
 import { HideScrollbar } from "@/components/HideScrollbar";
 import { getHome, getSiteSeo, isDropClosing, type Photo } from "@/lib/content";
 import { getProducts } from "@/lib/shop/catalog";
@@ -77,8 +77,9 @@ async function HomeContent() {
 }
 
 /**
- * La galería con dos copias encima (components/InfiniteUp.tsx: al entrar se coloca en la de verdad,
- * así que hacia arriba también hay fotos, sin fin) y bajando sola (components/AutoScroll.tsx).
+ * La galería con dos copias encima y dos debajo (components/InfiniteGallery.tsx: al entrar se coloca
+ * en la de verdad y, al alejarse, salta una copia: infinita hacia arriba y hacia abajo) y bajando
+ * sola (components/AutoScroll.tsx).
  */
 function Gallery({ items: list }: { items: HomeGalleryItem[] }) {
   if (!list.length) return null;
@@ -89,11 +90,13 @@ function Gallery({ items: list }: { items: HomeGalleryItem[] }) {
   for (let i = 0; items.length % 4 !== 0; i++) items.push({ ...list[i % list.length], key: `${list[i % list.length].key}-r${i}` });
   return (
     <AutoScroll>
-      <InfiniteUp>
+      <InfiniteGallery>
         <HomeGallery items={items} copy />
         <HomeGallery items={items} copy />
         <HomeGallery items={items} />
-      </InfiniteUp>
+        <HomeGallery items={items} copy />
+        <HomeGallery items={items} copy />
+      </InfiniteGallery>
     </AutoScroll>
   );
 }
@@ -113,10 +116,13 @@ function shuffle<T>(list: T[]): T[] {
 /** Las fotos de la home o, si no hay, la foto principal de cada producto. */
 async function galleryItems(images: Photo[]): Promise<HomeGalleryItem[]> {
   if (images.length) {
-    return images.map((img, i) => ({ key: `${img.id}-${i}`, src: img.url, srcset: img.srcset, focal: img.focal, alt: img.alt || "Cousas" }));
+    return images.map((img, i) => ({ key: `${img.id}-${i}`, src: img.url, srcset: img.srcset, focal: img.focal, alt: img.alt || "Cousas", landscape: img.width > img.height }));
   }
   const products = await getProducts({ perPage: 48 }).catch(() => []);
   return products
     .filter((p) => p.images[0])
-    .map((p) => ({ key: p.id, src: p.images[0].src, srcset: p.images[0].srcset, focal: p.images[0].focal, alt: p.name }));
+    .map((p) => {
+      const img = p.images[0];
+      return { key: p.id, src: img.src, srcset: img.srcset, focal: img.focal, alt: p.name, landscape: !!(img.width && img.height && img.width > img.height) };
+    });
 }

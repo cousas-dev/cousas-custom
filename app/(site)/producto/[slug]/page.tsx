@@ -221,7 +221,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                 cada texto, centrado en esa línea (las casillas de color, encima, no cuentan). */}
             <div className="page-grid absolute inset-x-0 top-1/2 h-0 items-center">
               <div className="pointer-events-auto col-span-2">
-                <h1>{name}</h1>
+                <h1 className="product-name">{name}</h1>
                 <p>{price}</p>
               </div>
               <div className="pointer-events-auto col-span-2 col-start-9 justify-self-end text-right">{buy("end")}</div>
@@ -264,7 +264,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             )}
             <div className="col-span-6 mt-[40px]">{description}</div>
             {imgs.length > 1 && (
-              <div className="col-span-6 mt-[150px] grid gap-[var(--gutter)]">
+              <div className="col-span-6 mt-[100px] grid gap-[var(--gutter)]">
                 {imgs.slice(1).map((img) => (
                   <GalleryImage key={img.id} image={img} name={name} ratio={ratioOf(img)} sizes="100vw" className="photo-bg" />
                 ))}
@@ -280,7 +280,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         center={!defaultVariation}
         info={
           <>
-            <h1>{name}</h1>
+            <h1 className="product-name">{name}</h1>
             <p>{price}</p>
           </>
         }
