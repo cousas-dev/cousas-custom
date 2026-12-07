@@ -172,7 +172,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               <div className="flex h-[var(--header-h)] shrink-0 flex-row-reverse items-center justify-between">
                 <Link href="/" aria-label="Cousas – inicio" onClick={close}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
-                  <img src="/logo-cousas-negro.svg" alt="Cousas" width={80} height={29} className="block h-auto w-[80px]" />
+                  <img src="/logo-cousas-negro.svg" alt="Cousas" width={70} height={26} className="block h-auto w-[70px]" />
                 </Link>
                 {/* Solo «Cerrar», a la derecha del todo (el título, solo para lectores de pantalla). */}
                 <h2 className="sr-only">Carrito</h2>

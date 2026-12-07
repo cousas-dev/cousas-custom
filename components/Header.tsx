@@ -35,7 +35,7 @@ function Logo() {
   return (
     <Link href="/" aria-label="Cousas – inicio" className="col-span-3 col-start-4 row-start-1 justify-self-end lg:col-span-1 lg:col-start-10">
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo, sin optimizar */}
-      <img src="/logo-cousas-negro.svg" alt="Cousas" width={80} height={29} className="block h-auto w-[80px]" />
+      <img src="/logo-cousas-negro.svg" alt="Cousas" width={70} height={26} className="block h-auto w-[70px]" />
     </Link>
   );
 }
