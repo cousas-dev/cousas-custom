@@ -182,7 +182,9 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                 </Link>
                 {/* Solo «Cerrar», a la derecha del todo (el título, solo para lectores de pantalla). */}
                 <h2 className="sr-only">Carrito</h2>
-                <button type="button" onClick={close} className={contentFade}>
+                {/* Sin transición de opacidad (la de los botones, globals.css): al abrir aparecía con un
+                    fundido encima de «Carrito» y se veía un parpadeo. Cerrado, el panel ya es invisible. */}
+                <button type="button" onClick={close} className="!transition-none">
                   Cerrar
                 </button>
               </div>
