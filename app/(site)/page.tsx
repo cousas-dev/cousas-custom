@@ -86,18 +86,16 @@ async function HomeContent() {
       <h1 className="sr-only">Cousas</h1>
       {closed && drop.date ? (
         // Drop anunciado (tienda cerrada): las fotos siguen pasando detrás, sin enlace, y encima,
-        // a pantalla completa, una sola capa transparente con el anuncio en el centro. Al pasar el
-        // ratón por el anuncio, esa capa desenfoca lo que hay detrás (15 px; un único desenfoque de
-        // la capa, no uno por foto). Por debajo de la cabecera (z-30).
+        // el anuncio en el centro de la pantalla. Por debajo de la cabecera (z-30).
         <>
           <div aria-hidden="true" inert>
             <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
           </div>
-          <section
-            aria-label="Próximo drop"
-            className="fixed inset-0 z-20 grid place-items-center px-[var(--margin)] text-center backdrop-blur-none transition-[backdrop-filter] duration-300 has-[button:hover]:backdrop-blur-[15px]"
-          >
-            <DropBanner name={drop.name} date={drop.date} description={drop.description} />
+          <section aria-label="Próximo drop" className="pointer-events-none fixed inset-0 z-20">
+            {/* El anuncio, en el centro de la pantalla. */}
+            <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-[var(--margin)] text-center [&>*]:pointer-events-auto">
+              <DropBanner name={drop.name} date={drop.date} description={drop.description} />
+            </div>
           </section>
         </>
       ) : (

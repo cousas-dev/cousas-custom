@@ -157,13 +157,14 @@ html.site a:not(:has(img)) {
 }
 
 /* Home (components/HomeGallery.tsx): fotos sueltas y salteadas por la rejilla. Cada foto lleva
-   su posición en variables: --xd/--yd (escritorio: columna donde empieza y fila) y --xm/--ym
-   (móvil: columna y puesto). Escritorio: de columna y media (3 / 4), 100 px entre filas. Móvil: una
-   por fila, de 4 columnas, centrada (2-5), 150 px entre ellas. */
+   su posición en variables: --xd (escritorio: columna de su hueco) y cuántas fotos o filas van antes
+   (--pm/--lm en móvil, --pd/--ld en escritorio). Escritorio: columna y cuarto, centrada en su hueco
+   de columna y media, 100 px entre filas. Móvil: una por fila, de 3 columnas, centrada, 150 px entre
+   ellas. Verticales en 3:4 y horizontales en 4:3. */
 .home-gallery {
   /* Ancho de cada foto; alto de las verticales (3:4) y de las horizontales (4:3); separación. */
-  /* Móvil: 3 columnas y media, centrada (columna 1,25 + margen). */
-  --hw: calc(3.5 * var(--col) + 2.5 * var(--gutter));
+  /* Móvil: 3 columnas de ancho, centrada en la pantalla. */
+  --hw: calc(3 * var(--col) + 2 * var(--gutter));
   --hh: calc(var(--hw) * 4 / 3);
   --hl: calc(var(--hw) * 3 / 4);
   --gap: 150px;
@@ -181,7 +182,8 @@ html.site a:not(:has(img)) {
   overflow: hidden;
   width: var(--hw);
   height: var(--hh);
-  left: calc(var(--margin) + var(--xm) * (var(--col) + var(--gutter)));
+  /* Móvil: centrada en el ancho de las 6 columnas (sea cual sea su ancho). */
+  left: calc(var(--margin) + (6 * var(--col) + 5 * var(--gutter) - var(--hw)) / 2);
   top: calc(var(--pm) * (var(--hh) + var(--gap)) + var(--lm) * (var(--hl) + var(--gap)));
 }
 .home-gallery-item.is-landscape {
