@@ -67,13 +67,23 @@ export function layout({
   preheader,
   number,
   action,
+  social: withSocial = true,
+  logo: withLogo = true,
+  align = "center",
 }: {
   title: string;
-  intro: string;
+  /** Texto bajo el título (vacío: sin texto). */
+  intro?: string;
   content?: string;
   preheader?: string;
   number?: string;
   action?: { href: string; label: string };
+  /** Redes sociales al final (no en los correos que recibe la tienda). */
+  social?: boolean;
+  /** Logo arriba (no en el de encargos que recibe la tienda). */
+  logo?: boolean;
+  /** Título (y texto de debajo) centrado o a la izquierda. */
+  align?: "center" | "left";
 }) {
   const site = siteUrl();
   const logo = `${assetsUrl(site)}/logo-email.png`;
@@ -100,19 +110,17 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG};">
   <tr><td align="center" style="padding:56px 20px 48px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
-      <tr><td align="center" style="padding:0 0 56px;">
+${withLogo ? `      <tr><td align="center" style="padding:0 0 56px;">
         <a href="${site}" style="display:inline-block;text-decoration:none;"><img src="${logo}" width="120" alt="Cousas" style="display:block;margin:0 auto;width:120px;height:auto;border:0;"></a>
-      </td></tr>
+      </td></tr>` : ""}
       ${number ? `<tr><td align="center" style="padding:0 0 12px;">${muted(`Pedido nº ${escapeHtml(number)}`, "text-align:center;")}</td></tr>` : ""}
-      <tr><td align="center" style="padding:0 0 16px;">
-        <h1 style="${font}color:${TEXT};font-size:17px;line-height:23px;font-weight:400;margin:0;text-align:center;">${escapeHtml(title)}</h1>
+      <tr><td align="${align}" style="padding:0 0 16px;">
+        <h1 style="${font}color:${TEXT};font-size:17px;line-height:23px;font-weight:400;margin:0;text-align:${align};">${escapeHtml(title)}</h1>
       </td></tr>
-      <tr><td align="center" style="padding:0 24px;">${p(intro, "text-align:center;")}</td></tr>
+      ${intro ? `<tr><td align="${align}" style="padding:0 ${align === "center" ? "24px" : "0"};">${p(intro, `text-align:${align};`)}</td></tr>` : ""}
       ${action ? `<tr><td align="center" style="padding:32px 0 0;">${button(action.href, action.label)}</td></tr>` : ""}
       <tr><td style="padding:0;">${content}</td></tr>
-      <tr><td align="center" style="padding:56px 0 0;">
-        ${p(social, "text-align:center;")}
-      </td></tr>
+      ${withSocial ? `<tr><td align="center" style="padding:56px 0 0;">${p(social, "text-align:center;")}</td></tr>` : ""}
     </table>
   </td></tr>
 </table>

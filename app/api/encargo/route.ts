@@ -1,7 +1,7 @@
 import { getShopEmail } from "@/lib/content";
 import { escapeHtml, sendEmail } from "@/lib/email";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { layout, muted, p, section } from "@/lib/emails/layout";
+import { layout, link, muted, p } from "@/lib/emails/layout";
 
 /**
  * Formulario de encargos (components/EncargoForm.tsx). Comprueba lo básico y lo envía por correo
@@ -124,13 +124,18 @@ export async function POST(request: Request) {
     // Con el mismo diseño que los correos de los pedidos (lib/emails/layout.ts).
     html: layout({
       title: "Nuevo encargo",
-      intro: `${safe.nombre} quiere ${safe.tipo ? `un encargo: ${safe.tipo}` : "hacer un encargo"}.`,
+      social: false,
+      logo: false,
+      align: "left",
+      // Poca información: todo seguido, sin líneas ni tanto espacio. El correo, como enlace negro
+      // (si no, Gmail lo pinta azul).
       content:
-        section(p(safe.descripcion, "padding-top:16px;")) +
-        section(
-          p(`${safe.nombre}<br>${safe.email}`, "padding-top:16px;") +
-            (attachments.length ? muted(`${attachments.length} archivo(s) adjunto(s).`, "padding-top:12px;") : ""),
-        ),
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:32px 0 0;"><tr><td>` +
+        p(`${safe.nombre}<br>${link(`mailto:${email}`, email)}`) +
+        (safe.tipo ? p(safe.tipo, "padding-top:16px;") : "") +
+        p(safe.descripcion, "padding-top:16px;") +
+        (attachments.length ? muted(`${attachments.length === 1 ? "1 archivo adjunto" : `${attachments.length} archivos adjuntos`}.`, "padding-top:16px;") : "") +
+        `</td></tr></table>`,
     }),
     attachments,
   });

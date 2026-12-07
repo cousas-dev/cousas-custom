@@ -2,7 +2,9 @@ import { EncargoForm } from "@/components/EncargoForm";
 import { Picture } from "@/components/Picture";
 import { decodeEntities } from "@/lib/format";
 import { pageContentMetadata } from "@/components/PageContent";
-import { getEncargosPage, getPage } from "@/lib/content";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { getEncargosPage, getHome, getPage, isDropClosing } from "@/lib/content";
 import { getProducts } from "@/lib/shop/catalog";
 import { ProductRow } from "@/components/ProductRow";
 
@@ -16,10 +18,9 @@ export function generateMetadata() {
  * la 2-5. Debajo, «Productos destacados». Móvil: el texto y el formulario y debajo las fotos.
  */
 async function EncargosContent() {
-  const [page, { images, types }, products] = await Promise.all([
+  const [page, { images, types }] = await Promise.all([
     getPage("encargos").catch(() => null),
     getEncargosPage().catch(() => ({ images: [], types: [] })),
-    getProducts({ perPage: 48 }).catch(() => []),
   ]);
   const title = page?.title ?? "Encargos";
   const html = page?.html ?? "";
@@ -58,12 +59,27 @@ async function EncargosContent() {
           </div>
         )}
       </div>
-      <ProductRow title="Productos destacados" products={products.slice(0, 8)} />
+      <Suspense fallback={null}>
+        <FeaturedProducts />
+      </Suspense>
     </>
   );
 }
 
-// Sin <Suspense>: todo lo que pide está en caché, así que la página entera sale ya en el primer
+/**
+ * «Productos destacados». Con un drop anunciado (tienda cerrada) no sale: depende de la hora, así
+ * que se comprueba en cada visita (connection) y va en su propio <Suspense> (al final de la página:
+ * si llega un instante después, no mueve nada de lo de arriba).
+ */
+async function FeaturedProducts() {
+  await connection();
+  const home = await getHome().catch(() => null);
+  if (home && isDropClosing(home.drop)) return null;
+  const products = await getProducts({ perPage: 48 }).catch(() => []);
+  return <ProductRow title="Productos destacados" products={products.slice(0, 8)} />;
+}
+
+// Sin <Suspense> (salvo los destacados, abajo del todo): todo lo que pide está en caché, así que la página entera sale ya en el primer
 // HTML. Si no, al recargar con el scroll abajo se veía un instante el principio de la página
 // (el navegador no podía volver a la posición hasta que llegaba el resto).
 export default function EncargosPage() {

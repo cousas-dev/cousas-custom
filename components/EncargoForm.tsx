@@ -77,8 +77,8 @@ export function EncargoForm({ types }: { types: string[] }) {
     openedAt.current = Date.now();
   }, []);
 
-  // Móvil: al enviarse, el formulario (largo) se cambia por el mensaje de gracias, que puede quedar
-  // fuera de la pantalla. Se baja (o sube) hasta él, en el centro de la pantalla.
+  // Móvil: al enviarse, el formulario (largo) se cambia por el mensaje de gracias y la página sube
+  // arriba del todo (el título, el texto y debajo el mensaje).
   const thanksRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (state !== "sent" || !window.matchMedia("(max-width: 1023px)").matches)
@@ -86,15 +86,13 @@ export function EncargoForm({ types }: { types: string[] }) {
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    thanksRef.current?.scrollIntoView({
-      behavior: reduce ? "auto" : "smooth",
-      block: "center",
-    });
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }, [state]);
 
   if (state === "sent") {
     return (
-      <p ref={thanksRef} role="status">
+      // Al tamaño de los títulos del móvil (15 px), en el móvil y en escritorio.
+      <p ref={thanksRef} role="status" className="text-[15px]">
         Gracias, he recibido tu encargo.
         <br />
         Te contestaré en cuanto me sea posible.

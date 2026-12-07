@@ -155,6 +155,12 @@ html.site a:not(:has(img)) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* Tienda en el móvil (2 por fila, tarjetas estrechas): el nombre y debajo el precio y los colores. */
+@media (max-width: 1023.98px) {
+  .product-grid .card-info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 /* Home (components/HomeGallery.tsx): fotos sueltas y salteadas por la rejilla. Cada foto lleva
    su posición en variables: --xd (escritorio: columna de su hueco) y cuántas fotos o filas van antes
