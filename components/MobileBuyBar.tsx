@@ -49,7 +49,7 @@ export function MobileBuyBar({
     <>
       <div ref={end} aria-hidden="true" className="lg:hidden" />
       <div
-        className={`fixed inset-x-0 bottom-0 z-20 box-content flex h-[75px] items-center justify-between bg-white px-[var(--margin)] pb-[env(safe-area-inset-bottom)] transition-opacity duration-300 lg:hidden ${atEnd ? "pointer-events-none opacity-0" : ""}`}
+        className={`fixed inset-x-0 bottom-0 z-20 box-content flex h-[75px] items-center justify-between bg-[var(--bg)] px-[var(--margin)] pb-[env(safe-area-inset-bottom)] transition-opacity duration-300 lg:hidden ${atEnd ? "pointer-events-none opacity-0" : ""}`}
       >
         {/* La fila, centrada en vertical en la barra; dentro, los dos lados alineados por abajo (el
             precio a la altura de «Añadir al carrito»), o centrados entre sí si no hay colores. */}

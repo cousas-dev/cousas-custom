@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist } from "next/font/google";
+import { Lora } from "next/font/google";
 import { ArrowLink } from "@/components/Arrow";
 import { MessagePage } from "@/components/MessagePage";
 import "./globals.css";
@@ -10,11 +10,11 @@ import "./globals.css";
 // Aquí, la misma letra y composición, con el logo arriba (sin cabecera ni pie completos).
 export const metadata: Metadata = { title: "No encontrada – Cousas", robots: { index: false } };
 
-const geist = Geist({ subsets: ["latin"], weight: "400", display: "swap" });
+const lora = Lora({ subsets: ["latin"], weight: "400", display: "swap" });
 
 export default function GlobalNotFound() {
   return (
-    <html lang="es" className={`site ${geist.className}`} suppressHydrationWarning>
+    <html lang="es" className={`site ${lora.className}`} suppressHydrationWarning>
       <body>
         <header className="page-grid h-[var(--header-h)] items-center">
           <Link href="/" aria-label="Cousas – inicio" className="col-span-3 justify-self-start lg:col-span-1">

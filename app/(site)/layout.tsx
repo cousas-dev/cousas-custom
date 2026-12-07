@@ -5,13 +5,13 @@ import { Footer } from "@/components/Footer";
 import { HideOnHome } from "@/components/HideOnHome";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ConsentScripts } from "@/components/ConsentScripts";
-import { Geist } from "next/font/google";
+import { Lora } from "next/font/google";
 import "../globals.css";
 
-// Geist Regular, servida desde la propia web (next/font la descarga al hacer el build).
-const geist = Geist({ subsets: ["latin"], weight: "400", display: "swap" });
+// Lora Regular, servida desde la propia web (next/font la descarga al hacer el build).
+const lora = Lora({ subsets: ["latin"], weight: "400", display: "swap" });
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f7f5ef" };
 
 // SEO por defecto; cada página añade lo suyo (lib/seo.ts). Títulos «Página – Cousas».
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   // (__gcrremoteframetoken) antes de que cargue la web; sin esto, React avisa de un error que no es
   // de la web. Solo afecta a los atributos de <html>, no a lo de dentro.
   return (
-    <html lang="es" className={`site ${geist.className}`} suppressHydrationWarning>
+    <html lang="es" className={`site ${lora.className}`} suppressHydrationWarning>
       <body>
         <Header />
         <main>{children}</main>

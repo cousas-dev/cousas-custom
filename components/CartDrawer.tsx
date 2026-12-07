@@ -165,7 +165,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               // del fondo (no el panel entero): así el logo, que está justo encima del de la cabecera,
               // no cambia nada al abrir ni al cerrar.
               style={{
-                backgroundColor: open ? "#fff" : "rgb(255 255 255 / 0)",
+                backgroundColor: open ? "var(--bg)" : "transparent",
               }}
               className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col px-[var(--margin)] ${open ? "visible" : "pointer-events-none invisible"}`}
             >

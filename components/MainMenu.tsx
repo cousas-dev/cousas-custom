@@ -95,7 +95,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             inert={!open}
             // Por debajo de la cabecera (z-20 < z-30): el logo, el carrito y «Cerrar» son los de la
             // propia cabecera, que no se mueven al abrir.
-            className={`fixed inset-0 z-20 touch-none bg-white transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
+            className={`fixed inset-0 z-20 touch-none bg-[var(--bg)] transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
           >
             <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-[120px]">
               <ul className="col-span-3 grid gap-[5px]">
