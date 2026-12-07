@@ -11,7 +11,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
     return <p className="col-span-6 lg:col-span-9 lg:col-start-2">Todavía no hay productos publicados.</p>;
   }
   return (
-    <div className="col-span-6 grid gap-y-[50px] lg:col-span-4 lg:col-start-4 lg:gap-y-[150px]">
+    <div className="col-span-6 grid gap-y-[100px] lg:col-span-4 lg:col-start-4 lg:gap-y-[200px]">
       {products.map((p, i) => (
         <ProductCard key={p.id} product={p} priority={i < 2} sizes="(min-width: 1024px) 40vw, 100vw" />
       ))}
