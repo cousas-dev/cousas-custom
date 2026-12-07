@@ -45,6 +45,13 @@ export function CartDrawer({ countries }: { countries: string[] }) {
   const [payError, setPayError] = useState<string | null>(null);
   const [shipping, setShipping] = useState<ShippingState>(null);
   const onShipping = useCallback((s: ShippingState) => setShipping(s), []);
+  // El aviso del último intento de pago («Otra persona está pagando…», «ya no está disponible»…)
+  // es sobre las piezas de ese momento: si cambia el carrito (se quita una pieza o cambian las
+  // unidades), deja de valer y se quita.
+  const cartSignature = cart?.items.map((i) => `${i.key}:${i.quantity}`).join(",") ?? "";
+  useEffect(() => {
+    setPayError(null);
+  }, [cartSignature]);
   const open = useSyncExternalStore(
     subscribeCart,
     getOpenSnapshot,
@@ -61,7 +68,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
   }, [pathname]);
   // Si se ha ido al pago de Stripe y vuelve a la web sin pagar (con «Atrás» del navegador), ese
   // pago se cierra y las piezas vuelven a estar a la venta enseguida (si no, se verían vendidas
-  // hasta 30 min). El pago a medias se guarda solo en esta pestaña (sessionStorage): abrir la web
+  // hasta 10 min). El pago a medias se guarda solo en esta pestaña (sessionStorage): abrir la web
   // en otra mientras se paga no lo cierra.
   useEffect(() => {
     const releasePending = () => {

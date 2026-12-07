@@ -3,7 +3,7 @@ import { cancelCheckout } from "@/lib/shop/reservations";
 
 /**
  * El cliente se va del pago de Stripe sin pagar: se cierra ese pago y se liberan enseguida las
- * piezas apartadas (si no, quedarían reservadas hasta 30 min).
+ * piezas apartadas (si no, quedarían reservadas hasta 10 min).
  * - GET: «Atrás» dentro de Stripe. Vuelve a la tienda.
  * - POST: «Atrás» del navegador (el carrito lateral lo avisa al volver a la web).
  */

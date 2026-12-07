@@ -6,20 +6,21 @@ import { sanityWrite } from "@/lib/sanity/client";
 import { cleanDestination } from "@/lib/shop/destination";
 import { siteUrl } from "@/lib/seo";
 import { getSellable } from "@/lib/shop/availability";
-import { cancelCheckout, reservationKey } from "@/lib/shop/reservations";
+import { cancelCheckout, RESERVE_MINUTES, reservationKey, sealSession, takeOverExpired } from "@/lib/shop/reservations";
 import { stripe, toCents } from "@/lib/stripe";
 import { clientIp, createRateLimit } from "@/lib/rate-limit";
 
 /**
  * «Checkout» del carrito lateral: comprueba en Sanity que todo sigue disponible y al precio de
- * ahora, aparta las piezas 30 minutos (lo que dura el pago) y crea el pago en Stripe Checkout.
+ * ahora, aparta las piezas 10 minutos y crea el pago en Stripe Checkout.
  * Devuelve la dirección del pago; el carrito lateral lleva allí al cliente.
  *
  * Al terminar, Stripe avisa a /api/stripe/webhook (pedido en Sanity, stock y correos) y manda al
  * cliente a /pedido/gracias. Si vuelve sin pagar, app/api/checkout/cancel libera las piezas; si
- * deja el pago abierto, la reserva caduca sola a los 30 minutos.
+ * deja el pago abierto, la reserva caduca a los 10 minutos (la pieza vuelve a la venta) y, si otra
+ * persona la va a pagar, ese pago se cierra en Stripe (lib/shop/reservations.ts, takeOverExpired).
  */
-const RESERVE_MINUTES = 31; // Stripe pide al menos 30 min de validez
+const STRIPE_MINUTES = 31; // lo que dura el pago en Stripe (pide al menos 30 min)
 
 type Body = {
   items?: { key?: string; quantity?: number }[];
@@ -43,7 +44,7 @@ function orderNumber() {
 
 /*
  * Límite de pagos empezados por dirección IP: 8 cada 10 minutos (en la memoria del servidor).
- * Cada pago aparta las piezas 30 minutos: sin límite, alguien podría dejar «reservada» toda la
+ * Cada pago aparta las piezas 10 minutos: sin límite, alguien podría dejar «reservada» toda la
  * tienda (p. ej. en un drop) abriendo pagos sin terminarlos.
  */
 const RATE_LIMIT = 8;
@@ -116,6 +117,15 @@ export async function POST(request: Request) {
     }
   }
 
+  // Si alguna pieza la tenía apartada otro pago cuya reserva ya ha caducado (más de 10 min), ese
+  // pago se cierra en Stripe antes de seguir. Si se acababa de pagar, la pieza ya no está.
+  const sold = await takeOverExpired(wanted.map((w) => ({ ...w, available: sellable.get(w.key)!.available })));
+  for (const key of sold) {
+    const s = sellable.get(key);
+    const name = s ? `${s.name}${s.variantName ? ` (${s.variantName})` : ""}` : "Una de las piezas";
+    return fail(`«${name}» ya no está disponible. Quítala del carrito para seguir.`, 409);
+  }
+
   const lines = wanted.map((w) => ({ ...w, s: sellable.get(w.key)! }));
   const subtotal = lines.reduce((n, l) => n + l.s.price * l.quantity, 0);
 
@@ -158,7 +168,8 @@ export async function POST(request: Request) {
   }
   // Al pagar, el envío se crea solo en Packlink PRO como borrador (app/api/stripe/webhook).
   const number = orderNumber();
-  const expiresAt = Math.floor(Date.now() / 1000) + RESERVE_MINUTES * 60;
+  const expiresAt = Math.floor(Date.now() / 1000) + STRIPE_MINUTES * 60;
+  const reservedUntil = new Date(Date.now() + RESERVE_MINUTES * 60 * 1000).toISOString();
   const site = siteUrl();
 
   let session;
@@ -225,7 +236,8 @@ export async function POST(request: Request) {
       ...(l.s.variantKey ? { variantKey: l.s.variantKey } : {}),
       quantity: l.quantity,
       sessionKey: reservationKey(session.id),
-      expiresAt: new Date(expiresAt * 1000).toISOString(),
+      session: sealSession(session.id),
+      expiresAt: reservedUntil,
     });
   }
   await tx.commit();
@@ -237,7 +249,7 @@ export async function POST(request: Request) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: (RESERVE_MINUTES + 5) * 60,
+    maxAge: (STRIPE_MINUTES + 5) * 60,
   });
   return Response.json({ url: session.url, session: session.id });
 }
