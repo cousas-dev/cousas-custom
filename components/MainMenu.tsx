@@ -16,7 +16,8 @@ const noopSubscribe = () => () => {};
  * - Móvil: «Menu» junto al carrito; al pulsarlo pasa a «Cerrar» (sin cambiar de ancho) y se abre a
  *   pantalla completa, por debajo de la cabecera: las páginas a 18 px, a la izquierda y centradas
  *   en vertical, y las redes sociales abajo a la izquierda.
- * La página en la que se está no sale. Se cierra al pulsar una página, con Esc y al cambiar de página.
+ * La página en la que se está no sale. Se cierra con Esc y al cambiar de página (en el móvil, al
+ * pulsar una página no se cierra hasta que la nueva ha cargado).
  */
 export function MainMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
@@ -99,12 +100,13 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             className={`fixed inset-0 z-20 touch-none bg-[var(--bg)] transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
           >
             <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-1/2 -translate-y-1/2">
-              <ul className="col-span-6 grid justify-items-start gap-[10px] text-[17px]">
+              <ul className="col-span-6 grid justify-items-start gap-[10px] text-[15px]">
                 {visible.map((item) => (
                   <li key={item.href}>
+                    {/* Sin cerrar al pulsar: el menú se cierra cuando ya ha cargado la página nueva (al
+                        cambiar la dirección, arriba), así no se ve la página de antes mientras carga. */}
                     <Link
                       href={item.href}
-                      onClick={() => setOpen(false)}
                       aria-current={current(item.href) ? "page" : undefined}
                       className={current(item.href) ? "opacity-40" : ""}
                     >

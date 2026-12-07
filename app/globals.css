@@ -24,13 +24,18 @@ html.site main {
   position: relative;
   flex: 1 0 auto;
 }
-/* Letra: Paragon a 11 px (se carga en app/(site)/layout.tsx). */
+/* Letra: Paragon a 12 px en el móvil y 11 px en escritorio (se carga en app/(site)/layout.tsx). */
 html.site body {
   font-weight: 400;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   background: var(--bg);
   color: #000;
+}
+@media (min-width: 1024px) {
+  html.site body {
+    font-size: 11px;
+  }
 }
 
 /* Títulos de página (y de los apartados de las páginas legales): a 15 px, en el móvil y en
