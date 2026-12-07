@@ -14,6 +14,7 @@ export function ProductCard({
   variant = "shop",
   priority = false,
   lazyOnMobile = false,
+  sizes = "(min-width: 1024px) 30vw, 70vw",
 }: {
   product: Product;
   /** shop: la tarjeta de la tienda (solo la foto es enlace); related: productos relacionados. */
@@ -22,6 +23,8 @@ export function ProductCard({
   priority?: boolean;
   /** Lejos del principio de la página (filas de productos): en el móvil, la foto se pide al acercarse. */
   lazyOnMobile?: boolean;
+  /** Ancho de la foto en pantalla (para pedir el tamaño justo): depende de dónde va la tarjeta. */
+  sizes?: string;
 }) {
   const soldOut = product.stock_status === "outofstock";
   const photo = (image: ProductImage, first = false) => (
@@ -34,7 +37,7 @@ export function ProductCard({
       focal={image.focal}
       crop={image.crop}
       alt={image.alt || product.name}
-      sizes="(min-width: 1024px) 30vw, 70vw"
+      sizes={sizes}
       priority={first && priority}
       lazyOnMobile={lazyOnMobile}
       className="object-cover"
