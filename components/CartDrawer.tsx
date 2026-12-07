@@ -148,7 +148,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
       {mounted &&
         createPortal(
           <>
-            {/* El panel, blanco, a pantalla completa (móvil y escritorio), sin velo detrás. Aparece al
+            {/* El panel, crema, a pantalla completa (móvil y escritorio), sin velo detrás. Aparece al
                 instante. Arriba, como la cabecera: «Carrito», el logo en el centro
                 y «Cerrar» (en el sitio de «Carrito (n)»). Cada pieza: su foto (3 / 4) y, al lado, el
                 nombre con el precio a la derecha y «Eliminar» abajo a la derecha (a la altura del pie de la
