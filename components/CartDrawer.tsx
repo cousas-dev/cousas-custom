@@ -188,7 +188,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               </div>
               <div className={`flex min-h-0 flex-1 flex-col ${contentFade}`}>
                 {!cart || cart.items.length === 0 ? (
-                  <div className="grid content-start gap-[30px] pt-[50px] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)]">
+                  <div className="grid content-start gap-[30px] pt-[50px] pb-[calc(40px+env(safe-area-inset-bottom))] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)] lg:pb-[calc(var(--header-h)+50px)]">
                     <p>Tu carrito está vacío.</p>
                     <Link
                       href="/tienda"
@@ -275,7 +275,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                       ))}
                     </ul>
 
-                    <div className="grid shrink-0 gap-[20px] pt-[30px] pb-[calc(40px+env(safe-area-inset-bottom))] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)] lg:pb-[30px]">
+                    <div className="grid shrink-0 gap-[20px] pt-[30px] pb-[calc(40px+env(safe-area-inset-bottom))] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)] lg:pb-[calc(var(--header-h)+50px)]">
                       <div className="flex justify-between">
                         <p>Subtotal</p>
                         <p>{formatMoney(cart.subtotal, cart.currency)}</p>
