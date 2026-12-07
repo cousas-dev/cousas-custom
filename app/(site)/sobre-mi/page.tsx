@@ -40,7 +40,7 @@ async function SobreMiContent() {
           <h1 className="center-sticky">{about.title}</h1>
         </div>
         <div className="col-span-6 lg:col-span-3 lg:col-start-2 lg:row-start-1">
-          <div className="center-sticky max-lg:grid gap-[15px]" dangerouslySetInnerHTML={{ __html: about.html }} />
+          <div className="center-sticky max-lg:grid gap-[15px] min-[1800px]:w-[60%]" dangerouslySetInnerHTML={{ __html: about.html }} />
         </div>
         {about.photo && (
           <div className="photo-bg relative col-span-6 mt-[40px] aspect-[3/4] overflow-hidden lg:col-span-4 lg:col-start-6 lg:row-start-1 lg:mt-0">
