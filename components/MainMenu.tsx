@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { setCartOpen } from "@/lib/cart-store";
@@ -29,6 +29,16 @@ export function MainMenu({ links }: { links: NavLink[] }) {
   // Al cambiar de página, cerrado (se ajusta al renderizar, sin efecto: así se cierra en el mismo
   // momento en que se pinta la página nueva).
   const [shownPath, setShownPath] = useState(pathname);
+  // Al llegar a una página desde el menú, arriba del todo. Next.js no siempre la subía: con el menú
+  // abierto la página de detrás está bloqueada (lib/scroll-lock.ts) y se quedaba con el scroll de la
+  // anterior. Se sube después de desbloquearla (React deshace el bloqueo antes de este efecto).
+  const fromMenu = useRef(false);
+  useEffect(() => {
+    if (!fromMenu.current) return;
+    fromMenu.current = false;
+    // La home se coloca sola en su galería (components/InfiniteGallery.tsx).
+    if (pathname !== "/") window.scrollTo(0, 0);
+  }, [pathname]);
   if (pathname !== shownPath) {
     setShownPath(pathname);
     setClosedByNav(true);
@@ -113,6 +123,9 @@ export function MainMenu({ links }: { links: NavLink[] }) {
                         cambiar la dirección, arriba), así no se ve la página de antes mientras carga. */}
                     <Link
                       href={item.href}
+                      onClick={() => {
+                        fromMenu.current = true;
+                      }}
                       aria-current={current(item.href) ? "page" : undefined}
                       className={current(item.href) ? "opacity-40" : ""}
                     >
