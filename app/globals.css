@@ -181,7 +181,7 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
 /* Home (components/HomeGallery.tsx): fotos sueltas y salteadas por la rejilla. Cada foto lleva
    su posición en variables: --xd (escritorio: columna de su hueco) y cuántas fotos o filas van antes
    (--pm/--lm en móvil, --pd/--ld en escritorio). Escritorio: columna y cuarto, centrada en su hueco
-   de columna y media, 100 px entre filas. Móvil: una por fila, de 3 columnas, centrada, 150 px entre
+   de columna y media, 100 px entre filas. Móvil: una por fila, de 3 columnas, centrada, 200 px entre
    ellas. Verticales en 3:4 y horizontales en 4:3. */
 .home-gallery {
   /* Ancho de cada foto; alto de las verticales (3:4) y de las horizontales (4:3); separación. */
@@ -189,9 +189,15 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
   --hw: calc(3 * var(--col) + 2 * var(--gutter));
   --hh: calc(var(--hw) * 4 / 3);
   --hl: calc(var(--hw) * 3 / 4);
-  --gap: 150px;
+  --gap: 200px;
   position: relative;
   height: calc(var(--pm-all) * var(--hh) + var(--lm-all) * var(--hl) + (var(--count) - 1) * var(--gap));
+}
+/* Cada copia de la galería (hay 5, components/InfiniteGallery.tsx): lo que está lejos de la pantalla
+   no se dibuja (content-visibility), así el navegador solo pinta las fotos que se ven mientras baja
+   sola. El alto de cada copia está fijado arriba, así que no cambia nada de sitio. */
+.home-gallery {
+  content-visibility: auto;
 }
 /* Copias seguidas (components/InfiniteGallery.tsx): la misma separación que entre fotos. */
 .home-gallery + .home-gallery {
@@ -215,6 +221,8 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
   .home-gallery {
     /* Escritorio: columna y cuarto (antes, columna y media). */
     --hw: calc(1.25 * var(--col) + 0.25 * var(--gutter));
+    /* Hueco de cada foto (columna y media): la foto va centrada en él. */
+    --slot: calc(1.5 * var(--col) + 0.5 * var(--gutter));
     --gap: 100px;
     height: calc(var(--pd-all) * var(--hh) + var(--ld-all) * var(--hl) + (var(--rows) - 1) * var(--gap));
   }
@@ -222,12 +230,23 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
   /* Cada foto, centrada en su hueco de columna y media (el de antes): las posiciones del
      salteado (--xd) son las de ese hueco. */
   .home-gallery-item {
-    left: calc(var(--margin) + var(--xd) * (var(--col) + var(--gutter)) + (1.5 * var(--col) + 0.5 * var(--gutter) - var(--hw)) / 2);
+    left: calc(var(--margin) + var(--xd) * (var(--col) + var(--gutter)) + (var(--slot) - var(--hw)) / 2);
     top: calc(var(--pd) * (var(--hh) + var(--gap)) + var(--ld) * (var(--hl) + var(--gap)));
   }
   /* Horizontal junto a una vertical: centrada en vertical con ella. */
   .home-gallery-item.is-beside-tall {
     margin-top: calc((var(--hh) - var(--hl)) / 2);
+  }
+}
+
+/* «Home 2» (app/(site)/home-2): las mismas fotos, un 15 % más grandes que en la home (mismo
+   centro y posiciones del salteado). */
+.home-gallery--large {
+  --hw: calc((3 * var(--col) + 2 * var(--gutter)) * 1.15);
+}
+@media (min-width: 1024px) {
+  .home-gallery--large {
+    --hw: calc((1.25 * var(--col) + 0.25 * var(--gutter)) * 1.15);
   }
 }
 

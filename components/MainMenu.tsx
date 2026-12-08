@@ -37,7 +37,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
     if (!fromMenu.current) return;
     fromMenu.current = false;
     // La home se coloca sola en su galería (components/InfiniteGallery.tsx).
-    if (pathname !== "/") window.scrollTo(0, 0);
+    if (pathname !== "/" && pathname !== "/home-2") window.scrollTo(0, 0);
   }, [pathname]);
   if (pathname !== shownPath) {
     setShownPath(pathname);

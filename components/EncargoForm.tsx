@@ -100,10 +100,11 @@ export function EncargoForm({ types }: { types: string[] }) {
     );
   }
 
-  // Debajo del formulario, en absolute (no ocupa sitio: el formulario no se mueve): el aviso de error
-  // (si lo hay) y la lista de adjuntos elegidos, cada uno con «Quitar» al lado de su nombre.
+  // Debajo de todo el formulario (después de «Enviar»), en absolute: no ocupa sitio, así el
+  // formulario ni se tapa ni se mueve (centrado en la pantalla, subía al crecer). El aviso de error (si
+  // lo hay) y la lista de adjuntos elegidos, cada uno con «Quitar» al lado de su nombre.
   const notes = (state === "error" || files.length > 0) && (
-    <div className="absolute inset-x-0">
+    <div className="absolute inset-x-0 top-full mt-[20px] grid gap-[10px] text-[10px]">
       {state === "error" && (
         <p role="alert" className="text-[var(--error)]">
           {message}
@@ -112,8 +113,8 @@ export function EncargoForm({ types }: { types: string[] }) {
       {files.length > 0 && (
         <ul>
           {files.map((f, i) => (
-            <li key={`${f.name}-${f.size}-${i}`}>
-              <span>{f.name}</span>
+            <li key={`${f.name}-${f.size}-${i}`} className="flex justify-between gap-[15px]">
+              <span className="min-w-0 truncate">{f.name}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -262,8 +263,7 @@ export function EncargoForm({ types }: { types: string[] }) {
         </svg>
       </div>
 
-      {/* relative: la lista de adjuntos va debajo, en absolute (así el formulario no se mueve). */}
-      <div className="relative">
+      <div>
         <label
           className={`flex cursor-pointer justify-between gap-[10px] border-b border-current pb-[6px] ${filesBad ? "text-[var(--error)]" : ""}`}
         >
@@ -304,13 +304,11 @@ export function EncargoForm({ types }: { types: string[] }) {
       <textarea
         name="descripcion"
         required
-        rows={4}
+        rows={3}
         placeholder="Descripción"
         aria-label="Descripción: pieza deseada, forma, tamaño y colores"
         className={`${FIELD} resize-none`}
       />
-
-      {notes}
 
       {/* Comprobación anti-robots (invisible salvo que Cloudflare necesite un clic). */}
       <Turnstile
@@ -328,6 +326,8 @@ export function EncargoForm({ types }: { types: string[] }) {
         <Arrow />
         {state === "sending" ? "Enviando…" : "Enviar"}
       </button>
+
+      {notes}
     </form>
   );
 }

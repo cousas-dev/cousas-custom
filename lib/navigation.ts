@@ -8,6 +8,8 @@ export const MAIN_MENU: NavLink[] = [
   { label: "Tienda", href: "/tienda" },
   { label: "Encargos", href: "/encargos" },
   { label: "Sobre mí", href: "/sobre-mi" },
+  // Prueba para Claudia: la home con las fotos más grandes (quitar cuando se decida).
+  { label: "Home 2", href: "/home-2" },
 ];
 
 /** Pie: redes sociales (rellenar las direcciones reales). */

@@ -27,10 +27,21 @@ export function InfiniteGallery({ children }: { children: React.ReactNode }) {
     const real = el.querySelector<HTMLElement>("[data-gallery-real]");
     if (copies.length < 3 || !real) return;
     const top = (n: HTMLElement) => n.getBoundingClientRect().top + window.scrollY;
-    const gap = () => (window.matchMedia("(min-width: 1024px)").matches ? 130 : 120);
-    // Donde empieza la de verdad (a 130/120 px del borde de arriba) y lo que mide cada copia.
-    const start = () => top(real) - gap();
-    const period = () => top(copies[1]) - top(copies[0]);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    // Donde empieza la de verdad (a 130/120 px del borde de arriba) y lo que mide cada copia. Se miden
+    // una vez y solo se vuelven a medir si cambia el tamaño (ResizeObserver, abajo): medir en cada
+    // scroll obligaba al navegador a recalcular la página entera en cada fotograma.
+    let startY = 0;
+    let periodY = 0;
+    const measure = () => {
+      startY = top(real) - (desktop.matches ? 130 : 120);
+      periodY = top(copies[1]) - top(copies[0]);
+    };
+    measure();
+    const start = () => startY;
+    const period = () => periodY;
+    const resize = new ResizeObserver(measure);
+    resize.observe(el);
 
     // Al entrar. Se repite en los dos fotogramas siguientes: al entrar desde otra página, Next.js sube
     // la página arriba del todo justo después (y el móvil a veces recoloca el scroll al cargar).
@@ -80,6 +91,7 @@ export function InfiniteGallery({ children }: { children: React.ReactNode }) {
     window.addEventListener("touchend", onTouchEnd, opts);
     window.addEventListener("touchcancel", onTouchEnd, opts);
     return () => {
+      resize.disconnect();
       cancelAnimationFrame(f1);
       cancelAnimationFrame(f2);
       window.clearTimeout(timer);
