@@ -13,8 +13,8 @@ const noopSubscribe = () => () => {};
 /**
  * Menú de la cabecera: «Menu», junto al carrito; al pulsarlo pasa a «Cerrar» (sin cambiar de ancho)
  * y se abre a pantalla completa, por debajo de la cabecera: las páginas a 15 px, a la izquierda y
- * centradas en vertical, y las redes sociales abajo a la izquierda. Móvil: fondo crema. Escritorio:
- * fondo transparente con la página desenfocada.
+ * centradas en vertical, y las redes sociales abajo a la izquierda. Fondo: un poco de crema y la página
+ * desenfocada detrás.
  * La página en la que se está no sale. Se cierra con Esc y al cambiar de página (en el móvil, al
  * pulsar una página no se cierra hasta que la nueva ha cargado).
  */
@@ -69,8 +69,8 @@ export function MainMenu({ links }: { links: NavLink[] }) {
       {/* «Menu» (pasa a «Cerrar» con el menú abierto), en el móvil y en escritorio. */}
       {toggle}
 
-      {/* Pantalla completa: en el móvil, con el fondo crema; en escritorio, transparente con la
-          página desenfocada detrás (15 px). */}
+      {/* Pantalla completa, con un poco de crema (30 %) y la página desenfocada detrás (15 px), en el
+          móvil y en escritorio. */}
       {mounted &&
         createPortal(
           <div
@@ -78,9 +78,14 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             aria-modal="true"
             aria-label="Menú"
             inert={!open}
+            // Al pulsar en cualquier sitio del menú que no sea un enlace, se cierra. (Los enlaces no lo
+            // cierran: se cierra al cargar la página nueva.)
+            onClick={(e) => {
+              if (!(e.target as Element).closest("a")) setOpen(false);
+            }}
             // Por debajo de la cabecera (z-20 < z-30): el logo, el carrito y «Cerrar» son los de la
             // propia cabecera, que no se mueven al abrir.
-            className={`fixed inset-0 z-20 touch-none bg-[var(--bg)] transition-[opacity,visibility] duration-300 lg:bg-transparent lg:backdrop-blur-[15px] ${fade}`}
+            className={`fixed inset-0 z-20 touch-none bg-[color-mix(in_srgb,var(--bg)_30%,transparent)] backdrop-blur-[15px] transition-[opacity,visibility] duration-300 ${fade}`}
           >
             <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-1/2 -translate-y-1/2">
               <ul className="col-span-6 grid justify-items-start gap-[10px] text-[15px]">

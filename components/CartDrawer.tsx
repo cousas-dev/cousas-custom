@@ -129,8 +129,8 @@ export function CartDrawer({ countries }: { countries: string[] }) {
   );
 
   const count = cart?.itemCount ?? 0;
-  // El panel aparece y desaparece al instante (sin fundido).
-  const contentFade = open ? "" : "opacity-0";
+  // Aparece y desaparece con un fundido, como el menú (components/MainMenu.tsx).
+  const fade = open ? "visible opacity-100" : "pointer-events-none invisible opacity-0";
   // Con un drop anunciado (tienda cerrada), ni «Carrito» ni su panel.
   if (shopClosed) return null;
 
@@ -148,9 +148,13 @@ export function CartDrawer({ countries }: { countries: string[] }) {
       {mounted &&
         createPortal(
           <>
-            {/* Escritorio: capa con un poco de negro (10 %) y la página desenfocada (15 px) debajo del panel; al
+            {/* Escritorio: capa con un poco del crema de la web (30 %) y la página desenfocada (15 px) debajo del panel; al
                 pulsarla, se cierra el carrito. */}
-            {open && <div aria-hidden="true" onClick={close} className="fixed inset-0 z-40 hidden bg-black/10 backdrop-blur-[15px] lg:block" />}
+            <div
+              aria-hidden="true"
+              onClick={close}
+              className={`fixed inset-0 z-40 hidden bg-[color-mix(in_srgb,var(--bg)_30%,transparent)] backdrop-blur-[15px] transition-[opacity,visibility] duration-300 lg:block ${fade}`}
+            />
             {/* El panel, crema: en el móvil, a pantalla completa; en escritorio, la mitad de arriba. Aparece al
                 instante. Arriba, como la cabecera: «Carrito», el logo en el centro
                 y «Cerrar» (en el sitio de «Carrito (n)»). Cada pieza: su foto (3 / 4) y, al lado, el
@@ -162,16 +166,11 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               aria-modal="true"
               aria-label="Carrito"
               inert={!open}
-              // Al instante, sin fundido (móvil y escritorio). Se cambia el color
-              // del fondo (no el panel entero): así el logo, que está justo encima del de la cabecera,
-              // no cambia nada al abrir ni al cerrar.
-              style={{
-                backgroundColor: open ? "var(--bg)" : "transparent",
-              }}
+              // Con un fundido de 0,3 s al abrir y al cerrar, como el menú.
               // Escritorio: un panel que baja desde arriba, del alto de lo que lleva (crece con cada pieza,
               // como mucho hasta la pantalla entera: entonces las piezas hacen scroll); debajo, la
               // página desenfocada (pulsando en ella, se cierra).
-              className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col px-[var(--margin)] lg:bottom-auto lg:h-auto lg:max-h-svh ${open ? "visible" : "pointer-events-none invisible"}`}
+              className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-[var(--bg)] px-[var(--margin)] transition-[opacity,visibility] duration-300 lg:bottom-auto lg:h-auto lg:max-h-svh ${fade}`}
             >
               {/* Como la cabecera: el logo en el centro (en el mismo sitio, sin fundido) y «Cerrar» a la
                   derecha del todo, donde está «Carrito (n)». */}
@@ -188,7 +187,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                   Cerrar
                 </button>
               </div>
-              <div className={`flex min-h-0 flex-1 flex-col ${contentFade}`}>
+              <div className="flex min-h-0 flex-1 flex-col">
                 {!cart || cart.items.length === 0 ? (
                   <div className="grid content-start gap-[30px] pt-[50px] pb-[calc(40px+env(safe-area-inset-bottom))] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)] lg:pb-[calc(var(--header-h)+50px)]">
                     <p>Tu carrito está vacío.</p>

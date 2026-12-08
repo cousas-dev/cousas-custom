@@ -115,7 +115,7 @@ export function CardImages({
       ) : (
         <div {...photoProps}>{photos}</div>
       )}
-      <div className="mt-[8px]">
+      <div className="mt-[10px]">
         {/* El nombre y, en la misma fila, el precio a la derecha («Vendido» en su sitio, si lo
             está); debajo del nombre, las casillas de color. */}
         <div className="flex items-baseline justify-between gap-[15px]">

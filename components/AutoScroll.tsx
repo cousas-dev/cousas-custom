@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { GALLERY_JUMP } from "./InfiniteGallery";
 
-const SPEED = 70; // px por segundo (velocidad normal; al cargar ya va a esta velocidad)
+const SPEED = 90; // px por segundo (velocidad normal; al cargar ya va a esta velocidad)
 const QUIET = 150; // ms sin ningún scroll de la persona (ni inercia) para seguir sola
 const QUIET_TOUCH = 450; // en el móvil, más: la inercia del dedo acaba muy despacio
 const BLEND = 1400; // ms en los que, tras un scroll de la persona, recupera su velocidad poco a poco
