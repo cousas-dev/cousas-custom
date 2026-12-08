@@ -115,8 +115,9 @@ const HANDMADE_NOTE =
   "Ten en cuenta que cada pieza se hace de forma artesanal y por tanto puede haber pequeñas variaciones en cuanto color, tamaño y forma.";
 
 /** Proporción de una foto («ancho / alto»), de su tamaño real (3 / 4 si no se sabe). */
-const ratioOf = (img: ProductImage) => (img.width && img.height ? `${img.width} / ${img.height}` : "3 / 4");
-const isLandscape = (img: ProductImage) => !!img.width && !!img.height && img.width > img.height;
+// Todas las fotos de la ficha en 3:4, como en el resto de la web (se recortan centradas en su punto
+// de interés del Studio).
+const ratioOf = (_img: ProductImage) => "3 / 4";
 
 /** «Productos relacionados»: los demás productos, en orden aleatorio (fila que se desliza). */
 async function RelatedProducts({ product }: { product: Product }) {
@@ -234,20 +235,20 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             </div>
           </div>
         </div>
-        {/* La primera foto, justo debajo de la cabecera (a 65 px del borde de arriba); por abajo sale
-            de la pantalla (a propósito). */}
+        {/* La primera foto, a 130 px del borde de arriba (la cabecera y otro tanto de aire, como las
+            demás páginas); por abajo sale de la pantalla (a propósito). */}
         {slot((imgs) => (
-          <div className="page-grid gap-y-[var(--gutter)]">
+          <div className="page-grid gap-y-[var(--gutter)] pt-[var(--header-h)]">
             {imgs.map((img, i) => (
               <GalleryImage
                 key={img.id}
                 image={img}
                 name={name}
                 ratio={ratioOf(img)}
-                sizes={isLandscape(img) ? "60vw" : "40vw"}
+                sizes="40vw"
                 priority={i === 0}
                 only="desktop"
-                className={isLandscape(img) ? "photo-bg col-span-6 col-start-3" : "photo-bg col-span-4 col-start-4"}
+                className="photo-bg col-span-4 col-start-4"
               />
             ))}
             <p className="col-span-2 col-start-9 mb-[var(--margin)] self-end" style={{ gridRow: imgs.length || 1 }}>

@@ -11,7 +11,7 @@ import { Shuffle } from "./Shuffle";
 export function ProductRow({ title, products, shuffle = false }: { title: string; products: Product[]; shuffle?: boolean }) {
   if (!products.length) return null;
   return (
-    <section className="product-row block-gap">
+    <section data-lazy-group className="product-row block-gap">
       <div className="flex items-baseline justify-between px-[var(--margin)]">
         <h2>{title}</h2>
         <Link href="/tienda">Ver todo</Link>

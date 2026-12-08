@@ -28,22 +28,12 @@ async function Year() {
 }
 
 /**
- * Pie. Escritorio, en una fila abajo: redes (columna 1), legales (2), el icono en el centro y el © y
- * la firma (10). Móvil: el icono y debajo, uno debajo de otro, redes, legales y ©.
- * El icono es public/icono-cousas.svg.
+ * Pie. Escritorio, en una fila abajo: redes (columna 1), legales (2) y el © y la firma (9-10).
+ * Móvil: uno debajo de otro, redes, legales y ©.
  */
 export function Footer() {
   return (
     <footer className="page-grid block-gap gap-y-[40px] pb-[var(--margin)] lg:items-end">
-      {/* eslint-disable-next-line @next/next/no-img-element -- SVG del icono */}
-      <img
-        src="/icono-cousas.svg"
-        alt=""
-        aria-hidden="true"
-        width={25}
-        height={42}
-        className="col-span-6 block h-[42px] w-[25px] lg:col-span-2 lg:col-start-5 lg:row-start-1 lg:justify-self-center"
-      />
       <nav aria-label="Redes sociales" className="col-span-6 lg:col-span-1 lg:col-start-1 lg:row-start-1">
         <Links links={SOCIAL_LINKS} />
       </nav>

@@ -38,18 +38,27 @@ async function EncargosContent() {
             </div>
           </div>
         </div>
-        {/* Las fotos de Studio → Páginas → Encargos. */}
+        {/* Las fotos de Studio → Páginas → Encargos. Móvil: una fila que se desliza de lado (de borde
+            a borde de la pantalla, cada foto de 4 columnas, como las filas de productos). Escritorio:
+            una debajo de otra en las columnas 2-5. data-lazy-group: en el móvil se piden todas a la
+            vez al acercarse la fila (components/MobileLazyPhotos.tsx). */}
         {images.length > 0 && (
-          <div className="col-span-6 mt-[60px] grid gap-[var(--gutter)] lg:col-span-4 lg:col-start-2 lg:row-start-1 lg:mt-0">
+          <div
+            data-lazy-group
+            className="no-scrollbar relative col-span-6 -mx-[var(--margin)] mt-[60px] flex snap-x snap-mandatory scroll-px-[var(--margin)] gap-[var(--gutter)] overflow-x-auto px-[var(--margin)] lg:col-span-4 lg:col-start-2 lg:row-start-1 lg:mx-0 lg:mt-0 lg:grid lg:snap-none lg:overflow-visible lg:px-0"
+          >
             {images.map((img, i) => (
-              <div key={`${img.url}-${i}`} className="photo-bg relative aspect-[3/4] overflow-hidden">
+              <div
+                key={`${img.url}-${i}`}
+                className="photo-bg relative aspect-[3/4] w-[calc(4*var(--col)+3*var(--gutter))] shrink-0 snap-start overflow-hidden lg:w-auto"
+              >
                 <Picture
                   src={img.url}
                   srcSet={img.srcset}
                   focal={img.focal}
                   crop={img.crop}
                   alt={img.alt}
-                  sizes="(min-width: 1024px) 40vw, calc(100vw - 30px)"
+                  sizes="(min-width: 1024px) 40vw, 65vw"
                   className="object-cover"
                   priority={i === 0}
                   lazyOnMobile

@@ -21,9 +21,10 @@ export function MobileLazyPhotos() {
       source.srcset = srcset;
       delete source.dataset.lazySrcset;
     };
-    // Lo que se vigila: la fila de productos entera (sus tarjetas de la derecha quedan fuera de la
-    // pantalla por el lado y no «se acercarían» al bajar: se piden todas con la fila) o la foto.
-    const targetOf = (s: HTMLSourceElement) => s.closest(".product-row") ?? s.parentElement?.querySelector("img") ?? null;
+    // Lo que se vigila: una fila que se desliza de lado entera (data-lazy-group: filas de productos,
+    // fotos de Encargos en el móvil; lo de la derecha queda fuera de la pantalla por el lado y no «se
+    // acercaría» al bajar: se pide todo con la fila) o la foto.
+    const targetOf = (s: HTMLSourceElement) => s.closest("[data-lazy-group]") ?? s.parentElement?.querySelector("img") ?? null;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {

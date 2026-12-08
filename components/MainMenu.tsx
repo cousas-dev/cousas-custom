@@ -11,11 +11,10 @@ import { SOCIAL_LINKS, type NavLink } from "@/lib/navigation";
 const noopSubscribe = () => () => {};
 
 /**
- * Menú de la cabecera (sin caja propia: cada pieza es un elemento de su fila).
- * - Escritorio: «Menu», junto al carrito; al pasar el ratón, las páginas en su sitio, una debajo de otra.
- * - Móvil: «Menu» junto al carrito; al pulsarlo pasa a «Cerrar» (sin cambiar de ancho) y se abre a
- *   pantalla completa, por debajo de la cabecera: las páginas a 18 px, a la izquierda y centradas
- *   en vertical, y las redes sociales abajo a la izquierda.
+ * Menú de la cabecera: «Menu», junto al carrito; al pulsarlo pasa a «Cerrar» (sin cambiar de ancho)
+ * y se abre a pantalla completa, por debajo de la cabecera: las páginas a 15 px, a la izquierda y
+ * centradas en vertical, y las redes sociales abajo a la izquierda. Móvil: fondo crema. Escritorio:
+ * fondo transparente con la página desenfocada.
  * La página en la que se está no sale. Se cierra con Esc y al cambiar de página (en el móvil, al
  * pulsar una página no se cierra hasta que la nueva ha cargado).
  */
@@ -34,8 +33,8 @@ export function MainMenu({ links }: { links: NavLink[] }) {
     document.documentElement.setAttribute("data-menu-open", "");
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    // En móvil (pantalla completa), la página de detrás no se mueve.
-    const unlock = window.matchMedia("(max-width: 1023px)").matches ? lockPageScroll({ touch: true }) : () => {};
+    // Con el menú a pantalla completa, la página de detrás no se mueve.
+    const unlock = lockPageScroll({ touch: true });
     return () => {
       document.removeEventListener("keydown", onKey);
       unlock();
@@ -67,27 +66,11 @@ export function MainMenu({ links }: { links: NavLink[] }) {
 
   return (
     <>
-      {/* Móvil: «Menu». */}
-      <div className="lg:hidden">{toggle}</div>
+      {/* «Menu» (pasa a «Cerrar» con el menú abierto), en el móvil y en escritorio. */}
+      {toggle}
 
-      {/* Escritorio: «Menu»; al pasar el ratón (o al llegar con el teclado), en su sitio aparecen las
-          páginas, una debajo de otra (la primera a la altura de «Menu», 5 px entre ellas), alineadas
-          a la derecha: no se salen de la pantalla. */}
-      <div className="group relative max-lg:hidden">
-        <span className="group-focus-within:invisible group-hover:invisible">Menu</span>
-        <nav
-          aria-label="Principal"
-          className="invisible absolute left-0 top-0 flex flex-col items-start gap-[5px] whitespace-nowrap group-focus-within:visible group-hover:visible"
-        >
-          {visible.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      {/* Móvil: pantalla completa. */}
+      {/* Pantalla completa: en el móvil, con el fondo crema; en escritorio, transparente con la
+          página desenfocada detrás (15 px). */}
       {mounted &&
         createPortal(
           <div
@@ -97,7 +80,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             inert={!open}
             // Por debajo de la cabecera (z-20 < z-30): el logo, el carrito y «Cerrar» son los de la
             // propia cabecera, que no se mueven al abrir.
-            className={`fixed inset-0 z-20 touch-none bg-[var(--bg)] transition-[opacity,visibility] duration-300 lg:hidden ${fade}`}
+            className={`fixed inset-0 z-20 touch-none bg-[var(--bg)] transition-[opacity,visibility] duration-300 lg:bg-transparent lg:backdrop-blur-[15px] ${fade}`}
           >
             <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-1/2 -translate-y-1/2">
               <ul className="col-span-6 grid justify-items-start gap-[10px] text-[15px]">

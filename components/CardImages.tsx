@@ -12,8 +12,8 @@ export type CardSwatch = { id: string; label: string; swatch: string; soldOut: b
  *   al pasar por encima la primera vez, para no pedirlas todas al abrir la tienda. Esa primera
  *   vez, la segunda foto se pone primero transparente y no entra hasta que ha cargado: si no, al
  *   aparecer ya visible (sin un estado de partida) no había fundido y el cambio era de golpe.
- * - Producto con colores: casillas a la derecha, en la fila del nombre y el precio. Al pulsar una, la ficha se abre con ese
- *   color elegido.
+ * - Debajo: el nombre y el precio a la derecha, en la misma fila; debajo del nombre, las casillas de
+ *   color (producto con colores). Al pulsar una, la ficha se abre con ese color elegido.
  */
 export function CardImages({
   productId,
@@ -115,18 +115,14 @@ export function CardImages({
       ) : (
         <div {...photoProps}>{photos}</div>
       )}
-      {/* Debajo de la foto: el nombre y, en la misma fila, el precio a la mitad (globals.css,
-          .card-info) y las casillas de color, a la derecha. */}
       <div className="mt-[8px]">
-        <div className="card-info">
+        {/* El nombre y, en la misma fila, el precio a la derecha («Vendido» en su sitio, si lo
+            está); debajo del nombre, las casillas de color. */}
+        <div className="flex items-baseline justify-between gap-[15px]">
           {name}
-          {/* El precio a la mitad y, en la misma fila, las casillas de color a la derecha. */}
-          <div className="flex items-center justify-between gap-[10px]">
-            {/* Vendido: «Vendido» en el sitio del precio. */}
-            {soldOut ? <p>Vendido</p> : price}
-            {!soldOut && swatchList}
-          </div>
+          <div className="shrink-0 text-right">{soldOut ? <p>Vendido</p> : price}</div>
         </div>
+        {!soldOut && swatchList && <div className="mt-[6px]">{swatchList}</div>}
       </div>
     </>
   );

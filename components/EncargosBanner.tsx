@@ -23,7 +23,7 @@ export async function EncargosBanner() {
         <div className="lg:sticky lg:top-[calc(var(--header-h)+50px)]">
           {text && (
             <div
-              className="grid gap-[15px] min-[1800px]:w-[60%]"
+              className="grid gap-[15px] min-[1800px]:w-[70%]"
               dangerouslySetInnerHTML={{ __html: text }}
             />
           )}

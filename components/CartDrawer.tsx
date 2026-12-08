@@ -173,10 +173,10 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               // página desenfocada (pulsando en ella, se cierra).
               className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col px-[var(--margin)] lg:bottom-auto lg:h-auto lg:max-h-svh ${open ? "visible" : "pointer-events-none invisible"}`}
             >
-              {/* Como la cabecera: el logo a la izquierda (en el mismo sitio, sin fundido) y «Cerrar» a la
-                  derecha del todo. */}
-              <div className="flex h-[var(--header-h)] shrink-0 flex-row-reverse items-center justify-between">
-                <Link href="/" aria-label="Cousas – inicio" onClick={close}>
+              {/* Como la cabecera: el logo en el centro (en el mismo sitio, sin fundido) y «Cerrar» a la
+                  derecha del todo, donde está «Carrito (n)». */}
+              <div className="relative flex h-[var(--header-h)] shrink-0 items-center justify-end">
+                <Link href="/" aria-label="Cousas – inicio" onClick={close} className="absolute left-1/2 -translate-x-1/2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
                   <img src="/logo-cousas-negro.svg" alt="Cousas" width={70} height={26} className="block h-auto w-[70px]" />
                 </Link>

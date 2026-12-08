@@ -38,10 +38,10 @@ html.site body {
   }
 }
 
-/* Títulos de página (y de los apartados de las páginas legales): a 15 px, en el móvil y en
-   escritorio. Los de las filas de productos («Productos relacionados», «Destacados»…) van como el
-   texto. (El nombre en la ficha de producto no es un título visible: va como texto.) */
-html.site :is(h1, h2):not(.product-row h2) {
+/* Títulos de página, de los apartados de las páginas legales y de las filas de productos
+   («Productos relacionados», «Productos destacados»): a 15 px, en el móvil y en escritorio. (El
+   nombre en la ficha de producto no es un título visible: va como texto.) */
+html.site :is(h1, h2) {
   font-size: 15px;
 }
 
@@ -136,14 +136,14 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
 }
 
 /* Comienzo de las páginas, debajo de la cabecera: móvil, a 120 px del borde de arriba del
-   navegador (120 menos el alto de la cabecera); escritorio, justo donde acaba la cabecera (a 65 px
-   del borde de arriba, su alto). */
+   navegador (120 menos el alto de la cabecera); escritorio, a 130 px del borde de arriba (la cabecera
+   y debajo otro tanto de aire), en todas las páginas. */
 .page-top {
   padding-top: calc(120px - var(--header-h));
 }
 @media (min-width: 1024px) {
   .page-top {
-    padding-top: 0;
+    padding-top: var(--header-h);
   }
 }
 
@@ -159,12 +159,12 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
 
 /* Escritorio: títulos y textos a media altura de la pantalla, quietos mientras se baja por su
    bloque (sticky). La caja mide la pantalla y empieza en su borde de arriba (las páginas empiezan
-   justo debajo de la cabecera). */
+   a 130 px del borde de arriba: la cabecera y otro tanto de aire, .page-top). */
 @media (min-width: 1024px) {
   .center-sticky {
     position: sticky;
     top: 0;
-    margin-top: calc(-1 * var(--header-h));
+    margin-top: calc(-2 * var(--header-h));
     height: 100svh;
     display: flex;
     flex-direction: column;
@@ -172,7 +172,7 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
   }
 }
 
-/* Debajo de la foto de la tarjeta: el nombre y, en la misma fila, el precio a la mitad. */
+/* Dos columnas iguales (las filas de la ventana de cookies). */
 .card-info {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

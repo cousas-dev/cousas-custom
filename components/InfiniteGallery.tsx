@@ -8,7 +8,7 @@ export const GALLERY_JUMP = "cousas:gallery-jump";
 /**
  * Home: galería infinita hacia arriba y hacia abajo, en móvil y escritorio. Dentro van varias copias
  * iguales de la galería (data-gallery-copy), la de verdad en medio (data-gallery-real). Al entrar,
- * la página se coloca con la de verdad a 65 px del borde de arriba en escritorio (justo bajo la cabecera) y a 120 en móvil. Cuando el
+ * la página se coloca con la de verdad a 130 px del borde de arriba en escritorio y a 120 en móvil. Cuando el
  * scroll se aleja más de media copia de ella, hacia arriba o hacia abajo, salta una copia entera en
  * sentido contrario: como las copias son iguales, no se nota, y nunca se llega a ningún final.
  *
@@ -27,8 +27,8 @@ export function InfiniteGallery({ children }: { children: React.ReactNode }) {
     const real = el.querySelector<HTMLElement>("[data-gallery-real]");
     if (copies.length < 3 || !real) return;
     const top = (n: HTMLElement) => n.getBoundingClientRect().top + window.scrollY;
-    const gap = () => (window.matchMedia("(min-width: 1024px)").matches ? 65 : 120);
-    // Donde empieza la de verdad (a 65/120 px del borde de arriba) y lo que mide cada copia.
+    const gap = () => (window.matchMedia("(min-width: 1024px)").matches ? 130 : 120);
+    // Donde empieza la de verdad (a 130/120 px del borde de arriba) y lo que mide cada copia.
     const start = () => top(real) - gap();
     const period = () => top(copies[1]) - top(copies[0]);
 
