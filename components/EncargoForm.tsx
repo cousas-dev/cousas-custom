@@ -91,8 +91,8 @@ export function EncargoForm({ types }: { types: string[] }) {
 
   if (state === "sent") {
     return (
-      // Al tamaño de los títulos del móvil (15 px), en el móvil y en escritorio.
-      <p ref={thanksRef} role="status" className="text-[15px]">
+      // Al tamaño de los títulos (14 px), en el móvil y en escritorio.
+      <p ref={thanksRef} role="status" className="text-[14px]">
         Gracias, he recibido tu encargo.
         <br />
         Te contestaré en cuanto me sea posible.

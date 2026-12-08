@@ -28,7 +28,7 @@ html.site main {
 html.site body {
   font-weight: 400;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.55;
   background: var(--bg);
   color: #000;
 }
@@ -39,10 +39,10 @@ html.site body {
 }
 
 /* Títulos de página, de los apartados de las páginas legales y de las filas de productos
-   («Productos relacionados», «Productos destacados»): a 15 px, en el móvil y en escritorio. (El
+   («Productos relacionados», «Productos destacados»): a 14 px, en el móvil y en escritorio. (El
    nombre en la ficha de producto no es un título visible: va como texto.) */
 html.site :is(h1, h2) {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 /* Fundido al cambiar de página (app/(site)/template.tsx). */

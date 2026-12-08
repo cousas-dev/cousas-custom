@@ -224,11 +224,12 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             {/* Nombre, precio y «Añadir al carrito»: una fila de alto 0 en el centro de la pantalla;
                 cada texto, centrado en esa línea (las casillas de color, encima, no cuentan). */}
             <div className="page-grid absolute inset-x-0 top-1/2 h-0 items-center">
-              <div className="pointer-events-auto col-span-2">
+              {/* Nombre, precio y «Añadir al carrito», a 14 px (el tamaño de los títulos). */}
+              <div className="pointer-events-auto col-span-2 text-[14px]">
                 <p aria-hidden="true">{name}</p>
                 <p>{price}</p>
               </div>
-              <div className="pointer-events-auto col-span-2 col-start-9 justify-self-end text-right">{buy("end")}</div>
+              <div className="pointer-events-auto col-span-2 col-start-9 justify-self-end text-right text-[14px]">{buy("end")}</div>
             </div>
             <div className="pointer-events-auto absolute bottom-[var(--margin)] left-[var(--margin)] w-[var(--w2)]">
               {description}

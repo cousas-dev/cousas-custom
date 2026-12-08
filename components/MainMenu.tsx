@@ -12,7 +12,7 @@ const noopSubscribe = () => () => {};
 
 /**
  * Menú de la cabecera: «Menu», junto al carrito; al pulsarlo pasa a «Cerrar» (sin cambiar de ancho)
- * y se abre a pantalla completa, por debajo de la cabecera: las páginas a 15 px, a la izquierda y
+ * y se abre a pantalla completa, por debajo de la cabecera: las páginas a 14 px, a la izquierda y
  * centradas en vertical, y las redes sociales abajo a la izquierda. Fondo: un poco de crema y la página
  * desenfocada detrás.
  * La página en la que se está no sale. Se cierra con Esc y al cambiar de página (en el móvil, al
@@ -88,7 +88,7 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             className={`fixed inset-0 z-20 touch-none bg-[color-mix(in_srgb,var(--bg)_30%,transparent)] backdrop-blur-[15px] transition-[opacity,visibility] duration-300 ${fade}`}
           >
             <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-1/2 -translate-y-1/2">
-              <ul className="col-span-6 grid justify-items-start gap-[10px] text-[15px]">
+              <ul className="col-span-6 grid justify-items-start gap-[10px] text-[14px]">
                 {visible.map((item) => (
                   <li key={item.href}>
                     {/* Sin cerrar al pulsar: el menú se cierra cuando ya ha cargado la página nueva (al
