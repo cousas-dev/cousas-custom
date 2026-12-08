@@ -20,18 +20,30 @@ const noopSubscribe = () => () => {};
  */
 export function MainMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
+  // Cerrado al llegar a la página nueva: sin fundido (con él, las páginas del menú se veían un momento
+  // encima de la página ya cargada). Al cerrarlo a mano («Cerrar», Esc, pulsando fuera), con fundido.
+  const [closedByNav, setClosedByNav] = useState(false);
   const pathname = usePathname();
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
-  // Al cambiar de página, cerrado.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setOpen(false), [pathname]);
+  // Al cambiar de página, cerrado (se ajusta al renderizar, sin efecto: así se cierra en el mismo
+  // momento en que se pinta la página nueva).
+  const [shownPath, setShownPath] = useState(pathname);
+  if (pathname !== shownPath) {
+    setShownPath(pathname);
+    setClosedByNav(true);
+    setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;
     // Con el menú abierto, en el móvil no se ve el carrito de la cabecera (globals.css).
     document.documentElement.setAttribute("data-menu-open", "");
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setClosedByNav(false);
+      setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
     // Con el menú a pantalla completa, la página de detrás no se mueve.
     const unlock = lockPageScroll({ touch: true });
@@ -45,12 +57,15 @@ export function MainMenu({ links }: { links: NavLink[] }) {
   const current = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   // La página en la que se está no sale en la navegación.
   const visible = links.filter((item) => !current(item.href));
-  const fade = open ? "visible opacity-100" : "pointer-events-none invisible opacity-0";
+  const fade = open
+    ? "visible opacity-100 duration-300"
+    : `pointer-events-none invisible opacity-0 ${closedByNav ? "duration-0" : "duration-300"}`;
   const toggle = (
     <button
       type="button"
       onClick={() => {
         setCartOpen(false); // si el carrito estaba abierto, se cierra
+        setClosedByNav(false);
         setOpen((v) => !v);
       }}
       aria-expanded={open}
@@ -81,11 +96,14 @@ export function MainMenu({ links }: { links: NavLink[] }) {
             // Al pulsar en cualquier sitio del menú que no sea un enlace, se cierra. (Los enlaces no lo
             // cierran: se cierra al cargar la página nueva.)
             onClick={(e) => {
-              if (!(e.target as Element).closest("a")) setOpen(false);
+              if (!(e.target as Element).closest("a")) {
+                setClosedByNav(false);
+                setOpen(false);
+              }
             }}
             // Por debajo de la cabecera (z-20 < z-30): el logo, el carrito y «Cerrar» son los de la
             // propia cabecera, que no se mueven al abrir.
-            className={`fixed inset-0 z-20 touch-none bg-[color-mix(in_srgb,var(--bg)_30%,transparent)] backdrop-blur-[15px] transition-[opacity,visibility] duration-300 ${fade}`}
+            className={`fixed inset-0 z-20 touch-none bg-[color-mix(in_srgb,var(--bg)_30%,transparent)] backdrop-blur-[15px] transition-[opacity,visibility] ${fade}`}
           >
             <nav aria-label="Principal" className="page-grid absolute inset-x-0 top-1/2 -translate-y-1/2">
               <ul className="col-span-6 grid justify-items-start gap-[10px] text-[14px]">
