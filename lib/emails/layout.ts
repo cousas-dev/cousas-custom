@@ -6,7 +6,7 @@ import type { OrderView } from "@/lib/shop/orders";
 /*
  * Diseño de los correos, con la estructura de los de Shopify y la estética de la web: el fondo crema,
  * Paragon (Georgia donde no se puede cargar), los tamaños de la web (texto a 12 px y títulos a 13 px,
- * sin negritas), texto negro y gris para lo secundario y líneas negras al 30 %.
+ * sin negritas), texto negro y gris para lo secundario y líneas negras al 15 %.
  * - Arriba, el logo a la izquierda y el número de pedido a la derecha. Debajo, el título y el texto
  *   (alineados a la izquierda), el botón negro de la acción principal y «o Visita la tienda».
  * - «Resumen del pedido»: cada pieza con su miniatura, «Nombre × unidades», el color debajo y el
@@ -20,8 +20,8 @@ import type { OrderView } from "@/lib/shop/orders";
 const TEXT = "#000000";
 const MUTED = "#777777";
 const ITEM = "#555555"; // nombres y precios de las piezas
-// Negro al 30 % sobre el crema, ya mezclado (#adaca7): Outlook no entiende los colores con transparencia.
-const LINE = "1px solid #adaca7";
+// Negro al 15 % sobre el crema, ya mezclado (#d2d0cb): Outlook no entiende los colores con transparencia.
+const LINE = "1px solid #d2d0cb";
 const BG = "#f7f5ef"; // el fondo crema de la web
 // Paragon, la letra de la web, se carga con @font-face (Apple Mail, iPhone y otros que lo permiten).
 // Gmail y Outlook no cargan letras propias: ahí sale Georgia, la serif más parecida que tiene todo el mundo.
@@ -194,7 +194,7 @@ export function orderTable(order: OrderView) {
       const cell = `padding:${n === 0 ? "0" : "16px"} 0 16px;${n < order.items.length - 1 ? `border-bottom:${LINE};` : ""}vertical-align:middle;`;
       const name = `${escapeHtml(i.name)} × ${i.quantity}`;
       return `<tr>
-  <td width="76" style="${cell}">${i.image ? `<img src="${escapeHtml(thumb(i.image))}" width="60" height="80" alt="" style="display:block;width:60px;height:80px;object-fit:cover;border:1px solid #e3e0d8;border-radius:8px;">` : ""}</td>
+  <td width="76" style="${cell}">${i.image ? `<img src="${escapeHtml(thumb(i.image))}" width="60" height="80" alt="" style="display:block;width:60px;height:80px;object-fit:cover;border:1px solid #e3e0d8;">` : ""}</td>
   <td style="${cell}">${p(name, `color:${ITEM};`)}${i.variant ? muted(escapeHtml(i.variant)) : ""}</td>
   <td align="right" style="${cell}text-align:right;white-space:nowrap;">${p(formatMoney(i.total, "EUR"), `color:${ITEM};`)}</td>
 </tr>`;
