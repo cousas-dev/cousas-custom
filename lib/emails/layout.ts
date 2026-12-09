@@ -103,7 +103,7 @@ export function layout({
   const buttons = action
     ? `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
   <td style="vertical-align:middle;">${button(action.href, action.label)}</td>
-  ${store ? `<td style="padding:0 0 0 15px;vertical-align:middle;white-space:nowrap;${font}color:${TEXT};font-size:12px;line-height:19px;">o&nbsp;${storeLink}</td>` : ""}
+  ${store ? `<td style="padding:0 0 0 10px;vertical-align:middle;white-space:nowrap;${font}color:${TEXT};font-size:12px;line-height:19px;">o&nbsp;${storeLink}</td>` : ""}
 </tr></table>`
     : store
       ? button(site, "Visita la tienda")
