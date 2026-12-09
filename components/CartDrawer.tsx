@@ -155,8 +155,8 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               onClick={close}
               className={`fixed inset-0 z-40 hidden bg-[color-mix(in_srgb,var(--bg)_30%,transparent)] backdrop-blur-[15px] transition-[opacity,visibility] duration-300 lg:block ${fade}`}
             />
-            {/* El panel, crema: en el móvil, a pantalla completa; en escritorio, la mitad de arriba. Aparece al
-                instante. Arriba, como la cabecera: «Carrito», el logo en el centro
+            {/* El panel, crema: en el móvil, a pantalla completa; en escritorio, a la derecha. Aparece al
+                instante. Arriba, «Carrito» a la izquierda
                 y «Cerrar» (en el sitio de «Carrito (n)»). Cada pieza: su foto (3 / 4) y, al lado, el
                 nombre con el precio a la derecha y «Eliminar» abajo a la derecha (a la altura del pie de la
                 foto). Resumen: subtotal, envío (país y código postal), total y «→ Checkout». */}
@@ -167,20 +167,14 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               aria-label="Carrito"
               inert={!open}
               // Con un fundido de 0,3 s al abrir y al cerrar, como el menú.
-              // Escritorio: un panel que baja desde arriba, del alto de lo que lleva (crece con cada pieza,
-              // como mucho hasta la pantalla entera: entonces las piezas hacen scroll); debajo, la
-              // página desenfocada (pulsando en ella, se cierra).
-              className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-[var(--bg)] px-[var(--margin)] transition-[opacity,visibility] duration-300 lg:bottom-auto lg:h-auto lg:max-h-svh ${fade}`}
+              // Escritorio: un panel lateral a la derecha, de toda la altura y 3 columnas de ancho (como mucho 550 px) (más los
+              // márgenes); las piezas hacen scroll y el resumen queda abajo. Al lado, la página
+              // desenfocada (pulsando en ella, se cierra).
+              className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-[var(--bg)] px-[var(--margin)] transition-[opacity,visibility] duration-300 lg:w-[calc(var(--w3)+2*var(--margin))] lg:max-w-[550px] ${fade}`}
             >
-              {/* Como la cabecera: el logo en el centro (en el mismo sitio, sin fundido) y «Cerrar» a la
-                  derecha del todo, donde está «Carrito (n)». */}
-              <div className="relative flex h-[var(--header-h)] shrink-0 items-center justify-end">
-                <Link href="/" aria-label="Cousas – inicio" onClick={close} className="absolute left-1/2 -translate-x-1/2">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
-                  <img src="/logo-cousas-negro.svg" alt="Cousas" width={80} height={30} className="block h-auto w-[80px]" />
-                </Link>
-                {/* Solo «Cerrar», a la derecha del todo (el título, solo para lectores de pantalla). */}
-                <h2 className="sr-only">Carrito</h2>
+              {/* Arriba: «Carrito» a la izquierda y «Cerrar» a la derecha del todo, donde está «Carrito (n)». */}
+              <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">
+                <h2>Carrito</h2>
                 {/* Sin transición de opacidad (la de los botones, globals.css): al abrir aparecía con un
                     fundido encima de «Carrito» y se veía un parpadeo. Cerrado, el panel ya es invisible. */}
                 <button type="button" onClick={close} className="!transition-none">
@@ -189,7 +183,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
               </div>
               <div className="flex min-h-0 flex-1 flex-col">
                 {!cart || cart.items.length === 0 ? (
-                  <div className="grid content-start gap-[30px] pt-[50px] pb-[calc(40px+env(safe-area-inset-bottom))] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)] lg:pb-[calc(var(--header-h)+50px)]">
+                  <div className="grid content-start gap-[30px] pt-[50px] pb-[calc(40px+env(safe-area-inset-bottom))]">
                     <p>Tu carrito está vacío.</p>
                     <Link
                       href="/tienda"
@@ -202,13 +196,11 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                   </div>
                 ) : (
                   // Móvil: las piezas (con scroll) y abajo, fijos, el subtotal, el envío y «Checkout».
-                  // Escritorio (panel del alto de lo que lleva): igual, en las 4 columnas del medio (4-7);
-                  // el resumen, abajo del panel. La lista crece hasta 3 piezas y asoma un poco la cuarta
-                  // (un 30 % de su foto), para que se vea que hay más; se hace scroll dentro de la lista.
+                  // Escritorio (panel lateral): igual, con el resumen abajo del panel.
                   <div className="flex min-h-0 flex-1 flex-col">
                     <ul
                       data-scroll-allow
-                      className="no-scrollbar grid flex-1 content-start gap-y-[30px] overflow-y-auto overscroll-contain pt-[50px] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:max-h-[calc(50px+3.3*(var(--col)*0.7*4/3)+3*30px)] lg:w-[var(--w4)]"
+                      className="no-scrollbar grid flex-1 content-start gap-y-[30px] overflow-y-auto overscroll-contain pt-[50px]"
                     >
                       {cart.items.map((item) => (
                         <li
@@ -276,7 +268,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                       ))}
                     </ul>
 
-                    <div className="grid shrink-0 gap-[20px] pt-[30px] pb-[calc(40px+env(safe-area-inset-bottom))] lg:ml-[calc(3*(var(--col)+var(--gutter)))] lg:w-[var(--w4)] lg:pb-[calc(var(--header-h)+50px)]">
+                    <div className="grid shrink-0 gap-[20px] pt-[30px] pb-[calc(40px+env(safe-area-inset-bottom))]">
                       <div className="flex justify-between">
                         <p>Subtotal</p>
                         <p>{formatMoney(cart.subtotal, cart.currency)}</p>
