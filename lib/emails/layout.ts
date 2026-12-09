@@ -48,7 +48,7 @@ function assetsUrl(site: string) {
 
 /** Botón negro con el texto blanco. */
 function button(href: string, label: string) {
-  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${TEXT};border-radius:4px;vertical-align:middle;">
+  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${TEXT};vertical-align:middle;">
   <a href="${escapeHtml(href)}" style="${font}display:inline-block;padding:10px 15px;color:#ffffff;font-size:12px;line-height:19px;white-space:nowrap;text-decoration:none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }

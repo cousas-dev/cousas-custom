@@ -1,7 +1,6 @@
 import { getShopEmail } from "@/lib/content";
 import { escapeHtml, sendEmail } from "@/lib/email";
 import { verifyTurnstile } from "@/lib/turnstile";
-import { layout, link, muted, p } from "@/lib/emails/layout";
 
 /**
  * Formulario de encargos (components/EncargoForm.tsx). Comprueba lo básico y lo envía por correo
@@ -121,24 +120,27 @@ export async function POST(request: Request) {
     to,
     replyTo: email,
     subject: `Nuevo encargo de ${nombre.slice(0, 80)}${tipo ? ` · ${tipo}` : ""}`,
-    // Con el mismo diseño que los correos de los pedidos (lib/emails/layout.ts).
-    html: layout({
-      title: "Nuevo encargo",
-      footer: false,
-      logo: false,
-      store: false,
-      // Poca información: todo seguido, sin líneas ni tanto espacio. El correo, como enlace negro
-      // (si no, Gmail lo pinta azul).
-      content:
-        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:32px 0 0;"><tr><td>` +
-        p(`${safe.nombre}<br>${link(`mailto:${email}`, email)}`) +
-        (safe.tipo ? p(safe.tipo, "padding-top:16px;") : "") +
-        p(safe.descripcion, "padding-top:16px;") +
-        (attachments.length ? muted(`${attachments.length === 1 ? "1 archivo adjunto" : `${attachments.length} archivos adjuntos`}.`, "padding-top:16px;") : "") +
-        `</td></tr></table>`,
-    }),
+    // Correo interno para la tienda: sin diseño, como un aviso de Stripe (fondo blanco y la letra
+    // del sistema). El correo del cliente, en negro (si no, Gmail lo pinta azul).
+    html: plainEmail([
+      `${safe.nombre}<br><a href="mailto:${safe.email}" style="color:#000000;text-decoration:none;">${safe.email}</a>`,
+      safe.tipo,
+      safe.descripcion,
+      attachments.length ? `<span style="color:#6b6b6b;">${attachments.length === 1 ? "1 archivo adjunto" : `${attachments.length} archivos adjuntos`}.</span>` : "",
+    ]),
     attachments,
   });
   if (!sent) return reply(502, "No se ha podido enviar. Inténtalo de nuevo en unos minutos.");
   return Response.json({ ok: true });
+}
+
+/** Correo sin diseño: fondo blanco, la letra del sistema y un párrafo por bloque (los vacíos se quitan). */
+function plainEmail(blocks: string[]) {
+  const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+  const body = blocks
+    .filter(Boolean)
+    .map((b) => `<p style="margin:0 0 16px;font-family:${font};font-size:14px;line-height:21px;color:#000000;">${b}</p>`)
+    .join("");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="color-scheme" content="light only"></head>
+<body style="margin:0;padding:24px;background:#ffffff;">${body}</body></html>`;
 }
