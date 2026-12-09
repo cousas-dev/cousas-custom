@@ -2,9 +2,6 @@
 
 import { useLayoutEffect, useRef } from "react";
 
-/** Evento que avisa a AutoScroll de un salto de la galería (detail: px saltados), para que no lo tome por un scroll de la persona. */
-export const GALLERY_JUMP = "cousas:gallery-jump";
-
 /**
  * Home: galería infinita hacia arriba y hacia abajo, en móvil y escritorio. Dentro van varias copias
  * iguales de la galería (data-gallery-copy), la de verdad en medio (data-gallery-real). Al entrar,
@@ -13,8 +10,8 @@ export const GALLERY_JUMP = "cousas:gallery-jump";
  * sentido contrario: como las copias son iguales, no se nota, y nunca se llega a ningún final.
  *
  * Cuándo salta: si el dedo acaba de mover la página (arrastrando o por la inercia), espera a que se
- * quede quieta, porque saltar mientras se desliza corta la inercia de golpe (tirón). Si no (scroll
- * automático, rueda, teclado), salta en el momento. Y si se llega cerca de un extremo (un deslizamiento
+ * quede quieta, porque saltar mientras se desliza corta la inercia de golpe (tirón). Si no (rueda,
+ * teclado), salta en el momento. Y si se llega cerca de un extremo (un deslizamiento
  * muy rápido), salta siempre en el momento: hay dos copias de margen por cada lado.
  */
 export function InfiniteGallery({ children }: { children: React.ReactNode }) {
@@ -26,7 +23,13 @@ export function InfiniteGallery({ children }: { children: React.ReactNode }) {
     const copies = el.querySelectorAll<HTMLElement>("[data-gallery-copy]");
     const real = el.querySelector<HTMLElement>("[data-gallery-real]");
     if (copies.length < 3 || !real) return;
-    const top = (n: HTMLElement) => n.getBoundingClientRect().top + window.scrollY;
+    // Posición en la página sin contar el movimiento de AutoScroll (un transform sobre la galería):
+    // offsetTop no tiene en cuenta los transform; getBoundingClientRect sí.
+    const top = (n: HTMLElement) => {
+      let y = 0;
+      for (let e: HTMLElement | null = n; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+      return y;
+    };
     const desktop = window.matchMedia("(min-width: 1024px)");
     // Donde empieza la de verdad (a 95/120 px del borde de arriba) y lo que mide cada copia. Se miden
     // una vez y solo se vuelven a medir si cambia el tamaño (ResizeObserver, abajo): medir en cada
@@ -64,7 +67,6 @@ export function InfiniteGallery({ children }: { children: React.ReactNode }) {
       const by = off < -p / 2 ? p : off > p / 2 ? -p : 0;
       if (!by) return;
       window.scrollTo(0, window.scrollY + by);
-      window.dispatchEvent(new CustomEvent(GALLERY_JUMP, { detail: by }));
     };
 
     let touching = false;

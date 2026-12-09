@@ -1,75 +1,117 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { GALLERY_JUMP } from "./InfiniteGallery";
 
-const SPEED = 75; // px por segundo (velocidad normal; al cargar ya va a esta velocidad)
-const QUIET = 150; // ms sin scroll de la persona (ni inercia) para seguir sola
-const QUIET_TOUCH = 300; // en el móvil, algo más: el final de la inercia del dedo llega a saltos
+const SPEED = 75; // px por segundo
+const QUIET = 150; // ms sin rueda de la persona para seguir sola
+const QUIET_TOUCH = 300; // en el móvil, algo más tras soltar el dedo
 const BLEND = 700; // ms en los que recupera su velocidad (curva suave)
 
 /**
- * Scroll automático de la home, lo más sencillo posible: la página baja sola a velocidad constante.
- * En cuanto la persona hace scroll (rueda, trackpad, dedo, inercia, barra) se aparta del todo y no
- * toca nada; cuando la página lleva un instante quieta, vuelve a bajar desde donde esté, cogiendo
- * velocidad con una curva suave. Nunca se mezcla con el scroll de la persona (mezclarlos daba
- * tirones, temblores o «escalones»).
- * No baja más allá del final de las fotos (`children`), aunque con la galería infinita no llega a él.
- * Si el sistema pide «reducir movimiento», no se mueve. En la home no se hace scroll con el teclado.
+ * Movimiento automático de la home: la galería sube sola a velocidad constante.
  *
- * Cómo sabe que el scroll es de la persona: guarda dónde dejó la página la última vez que la movió
- * él mismo; un scroll que la deja en otro sitio es de la persona (salvo los saltos de la galería
- * infinita, que avisa InfiniteGallery).
+ * No mueve el scroll de la página: mueve la galería con una animación de `transform` que hace la
+ * tarjeta gráfica (Web Animations). Antes movía el scroll en cada fotograma con JavaScript y en el
+ * iPhone (Safari y Chrome, que usa el mismo motor) iba a tirones, como a 10 fotogramas por segundo:
+ * allí el scroll lo lleva otro proceso y no se sincroniza bien fotograma a fotograma. Una animación de
+ * `transform` va fluida en cualquier móvil, aunque la página esté ocupada cargando.
+ *
+ * La galería se repite (varias copias iguales, components/InfiniteGallery.tsx), así que la animación
+ * sube exactamente una copia y vuelve a empezar: no se nota el salto. El scroll de la persona sigue
+ * siendo el normal del navegador y se suma al movimiento (la galería infinita se encarga de él).
+ *
+ * Cuando la persona usa la rueda o arrastra con el dedo, la animación se para; cuando lleva un instante
+ * sin tocar nada, vuelve a moverse cogiendo velocidad con una curva suave. Los toques en un panel
+ * abierto (menú, carrito) no cuentan: la página está bloqueada (lib/scroll-lock.ts).
+ * Si el sistema pide «reducir movimiento», no se mueve. En la home no se hace scroll con el teclado.
  */
 export function AutoScroll({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof el.animate !== "function") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const quiet = window.matchMedia("(pointer: coarse)").matches ? QUIET_TOUCH : QUIET;
 
-    let frame = 0;
-    let last = 0;
-    let pos = window.scrollY; // posición exacta (con decimales) que lleva el automático
-    let own = NaN; // dónde lo dejó el automático la última vez
-    let holding = false; // dedo apoyado arrastrando la página
-    let resumeAt = 0; // a partir de cuándo puede volver a moverla (tras un scroll de la persona)
-    let paused = false; // la persona la ha movido: arranca de nuevo desde 0 al volver
-
-    // Hasta dónde puede bajar (el final de las fotos en el final de la pantalla). Se mide una vez y al
-    // cambiar el tamaño de la galería o de la ventana, no en cada fotograma.
-    let end = Infinity;
-    const measure = () => {
-      const el = ref.current;
-      if (el) end = el.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+    // Lo que mide una copia de la galería (la distancia entre el principio de dos copias seguidas),
+    // sin contar el propio movimiento (offsetTop no tiene en cuenta los transform).
+    const docTop = (n: HTMLElement) => {
+      let y = 0;
+      for (let e: HTMLElement | null = n; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+      return y;
     };
-    measure();
-    const resize = new ResizeObserver(measure);
-    if (ref.current) resize.observe(ref.current);
-    window.addEventListener("resize", measure);
-
-    const userMoved = () => {
-      paused = true;
-      resumeAt = performance.now() + quiet;
+    const periodOf = () => {
+      const copies = el.querySelectorAll<HTMLElement>("[data-gallery-copy], [data-gallery-real]");
+      return copies.length > 1 ? docTop(copies[1]) - docTop(copies[0]) : 0;
     };
-    // El dedo para el automático cuando empieza a ARRASTRAR (touchmove), no al tocar: un toque
-    // (p. ej. en una foto para ir a la tienda) no lo para.
-    // Con un panel abierto (menú, carrito) la página está bloqueada (lib/scroll-lock.ts): los toques
-    // son del panel, no arrastran la página. Al pulsar una página del menú, el dedo se mueve un poco y
-    // eso paraba el automático casi un segundo mientras cargaba la página nueva.
+
+    let anim: Animation | null = null;
+    let period = 0;
+    // (Re)crea la animación si cambia lo que mide una copia, manteniendo por dónde iba.
+    const setup = () => {
+      const p = periodOf();
+      if (!(p > 0) || Math.abs(p - period) < 0.5) return;
+      const progress = anim && period ? ((anim.currentTime as number) || 0) / ((period / SPEED) * 1000) : 0;
+      const rate = anim?.playbackRate ?? 1;
+      const wasPaused = anim?.playState === "paused";
+      anim?.cancel();
+      period = p;
+      anim = el.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(0,${-p}px,0)` }], {
+        duration: (p / SPEED) * 1000,
+        iterations: Infinity,
+        easing: "linear",
+      });
+      anim.currentTime = (progress % 1) * (p / SPEED) * 1000;
+      anim.playbackRate = rate;
+      if (wasPaused) anim.pause();
+    };
+    setup();
+    const resize = new ResizeObserver(setup);
+    resize.observe(el);
+
+    // Parar y volver a arrancar (con una curva suave de la velocidad).
+    let resumeTimer = 0;
+    let ramp = 0;
+    const stop = () => {
+      cancelAnimationFrame(ramp);
+      window.clearTimeout(resumeTimer);
+      anim?.pause();
+    };
+    const resumeLater = (delay: number) => {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        if (!anim) return;
+        const t0 = performance.now();
+        anim.playbackRate = 0.001;
+        anim.play();
+        const step = (now: number) => {
+          if (!anim) return;
+          const t = Math.min(1, (now - t0) / BLEND);
+          anim.playbackRate = Math.max(0.001, t * t * (3 - 2 * t));
+          if (t < 1) ramp = requestAnimationFrame(step);
+        };
+        ramp = requestAnimationFrame(step);
+      }, delay);
+    };
+
     const locked = () => document.documentElement.hasAttribute("data-scroll-locked");
+    const onWheel = () => {
+      stop();
+      resumeLater(quiet);
+    };
+    // El dedo la para cuando empieza a ARRASTRAR (no al tocar: un toque en una foto para ir a la tienda
+    // no la para) y sigue al rato de soltarlo.
+    let holding = false;
     const onDrag = () => {
       if (locked()) return;
       holding = true;
-      userMoved();
+      stop();
     };
     const onRelease = () => {
       if (!holding) return;
       holding = false;
-      userMoved();
-    };
-    const onScroll = () => {
-      if (Math.abs(window.scrollY - own) >= 1.5) userMoved();
+      resumeLater(quiet);
     };
     // En la home no se hace scroll con el teclado (flechas, espacio, Av/Re Pág, Inicio, Fin).
     const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Spacebar"]);
@@ -78,56 +120,30 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
       if (t?.closest("input, textarea, select, [contenteditable]")) return;
       if (SCROLL_KEYS.has(e.key)) e.preventDefault();
     };
-    // Salto de la galería infinita (InfiniteGallery): no es de la persona, se sigue sin parar.
-    const onJump = (e: Event) => {
-      pos += (e as CustomEvent<number>).detail;
-      own = pos;
-    };
-
-    const tick = (now: number) => {
-      const dt = last ? Math.min(now - last, 100) : 0;
-      last = now;
-      if (holding || now < resumeAt) {
-        // Lo mueve la persona: no se toca nada.
-      } else {
-        if (paused) {
-          // Vuelve tras un scroll de la persona: desde donde esté.
-          paused = false;
-          pos = window.scrollY;
-        }
-        const t = Math.min(1, (now - resumeAt) / BLEND);
-        const speed = SPEED * t * t * (3 - 2 * t);
-        if (pos < end) {
-          pos = Math.min(end, pos + (speed * dt) / 1000);
-          window.scrollTo(0, pos);
-          own = pos; // sin volver a leerla (leerla justo después obligaba a recalcular)
-        }
-      }
-      frame = requestAnimationFrame(tick);
-    };
 
     const opts = { passive: true } as const;
-    window.addEventListener("wheel", userMoved, opts);
-    window.addEventListener(GALLERY_JUMP, onJump);
+    window.addEventListener("wheel", onWheel, opts);
     window.addEventListener("keydown", onKey);
     window.addEventListener("touchmove", onDrag, opts);
     window.addEventListener("touchend", onRelease, opts);
     window.addEventListener("touchcancel", onRelease, opts);
-    window.addEventListener("scroll", onScroll, opts);
-    frame = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("wheel", userMoved);
-      window.removeEventListener(GALLERY_JUMP, onJump);
+      cancelAnimationFrame(ramp);
+      window.clearTimeout(resumeTimer);
+      resize.disconnect();
+      anim?.cancel();
+      anim = null;
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("touchmove", onDrag);
       window.removeEventListener("touchend", onRelease);
       window.removeEventListener("touchcancel", onRelease);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", measure);
-      resize.disconnect();
     };
   }, []);
 
-  return <div ref={ref}>{children}</div>;
+  return (
+    <div ref={ref} className="will-change-transform">
+      {children}
+    </div>
+  );
 }
