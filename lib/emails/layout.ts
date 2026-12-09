@@ -48,8 +48,8 @@ function assetsUrl(site: string) {
 
 /** Botón negro con el texto blanco. */
 function button(href: string, label: string) {
-  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${TEXT};border-radius:4px;">
-  <a href="${escapeHtml(href)}" style="${font}display:inline-block;padding:12px 22px;color:#ffffff;font-size:12px;line-height:16px;text-decoration:none;">${escapeHtml(label)}</a>
+  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${TEXT};border-radius:4px;vertical-align:middle;">
+  <a href="${escapeHtml(href)}" style="${font}display:inline-block;padding:10px 15px;color:#ffffff;font-size:12px;line-height:19px;white-space:nowrap;text-decoration:none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
@@ -102,8 +102,8 @@ export function layout({
   const storeLink = `<a href="${site}" style="${font}color:${TEXT};font-size:12px;line-height:19px;text-decoration:none;">Visita la tienda</a>`;
   const buttons = action
     ? `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
-  <td>${button(action.href, action.label)}</td>
-  ${store ? `<td style="padding:0 0 0 18px;${font}color:${TEXT};font-size:12px;">o&nbsp;${storeLink}</td>` : ""}
+  <td style="vertical-align:middle;">${button(action.href, action.label)}</td>
+  ${store ? `<td style="padding:0 0 0 15px;vertical-align:middle;white-space:nowrap;${font}color:${TEXT};font-size:12px;line-height:19px;">o&nbsp;${storeLink}</td>` : ""}
 </tr></table>`
     : store
       ? button(site, "Visita la tienda")
