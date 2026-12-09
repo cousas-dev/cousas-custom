@@ -9,7 +9,5 @@ import { usePathname } from "next/navigation";
  * pie en las demás páginas.
  */
 export function HideOnHome({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
-  // También en «Home 2» (la prueba de la home con las fotos más grandes).
-  return path === "/" || path === "/home-2" ? null : <>{children}</>;
+  return usePathname() === "/" ? null : <>{children}</>;
 }

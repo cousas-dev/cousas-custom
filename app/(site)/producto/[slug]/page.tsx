@@ -224,16 +224,18 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             {/* Nombre, precio y «Añadir al carrito»: una fila de alto 0 en el centro de la pantalla;
                 cada texto, centrado en esa línea (las casillas de color, encima, no cuentan). */}
             <div className="page-grid absolute inset-x-0 top-1/2 h-0 items-center">
-              {/* Nombre, precio y «Añadir al carrito», a 14 px (el tamaño de los títulos). */}
-              <div className="pointer-events-auto col-span-2 text-[14px]">
+              {/* Nombre, precio y «Añadir al carrito», a 13 px (el tamaño de los títulos). */}
+              <div className="pointer-events-auto col-span-2 text-[13px]">
                 <p aria-hidden="true">{name}</p>
                 <p>{price}</p>
               </div>
-              <div className="pointer-events-auto col-span-2 col-start-9 justify-self-end text-right text-[14px]">{buy("end")}</div>
+              <div className="pointer-events-auto col-span-2 col-start-9 justify-self-end text-right text-[13px]">{buy("end")}</div>
             </div>
             <div className="pointer-events-auto absolute bottom-[var(--margin)] left-[var(--margin)] w-[var(--w2)]">
               {description}
             </div>
+            {/* El aviso de pieza artesanal, también fijo, abajo a la derecha (columnas 9-10). */}
+            <p className="pointer-events-auto absolute bottom-[var(--margin)] right-[var(--margin)] w-[var(--w2)]">{note}</p>
           </div>
         </div>
         {/* La primera foto, a 130 px del borde de arriba (la cabecera y otro tanto de aire, como las
@@ -252,9 +254,6 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                 className="photo-bg col-span-4 col-start-4"
               />
             ))}
-            <p className="col-span-2 col-start-9 mb-[var(--margin)] self-end" style={{ gridRow: imgs.length || 1 }}>
-              {note}
-            </p>
           </div>
         ))}
       </section>

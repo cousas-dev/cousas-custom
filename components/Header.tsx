@@ -47,7 +47,7 @@ function Logo() {
 export function Header() {
   return (
     // Una sola fila del alto de la cabecera (grid-rows).
-    <header className="page-grid sticky top-0 z-30 h-[var(--header-h)] grid-rows-[var(--header-h)] items-center">
+    <header className="page-grid sticky top-0 z-30 h-[var(--header-h)] grid-rows-[var(--header-h)] items-center text-[13px]">
       <div className="col-span-2 col-start-1 row-start-1 justify-self-start">
         <Suspense fallback={<MainMenu links={MAIN_MENU} />}>
           <HeaderMenu />

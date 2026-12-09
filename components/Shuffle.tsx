@@ -7,7 +7,16 @@ import { Children, useEffect, useState } from "react";
  * el mismo orden para todos) y el orden se mezcla en el navegador, nada más cargar: así no hace
  * falta generar la página en cada visita.
  */
-export function Shuffle({ children, enabled = true }: { children: React.ReactNode; enabled?: boolean }) {
+export function Shuffle({
+  children,
+  enabled = true,
+  limit,
+}: {
+  children: React.ReactNode;
+  enabled?: boolean;
+  /** Cuántos se ven como mucho (los primeros, ya mezclados: así salen unos distintos cada vez). */
+  limit?: number;
+}) {
   const items = Children.toArray(children);
   const [order, setOrder] = useState<number[] | null>(null);
 
@@ -23,5 +32,6 @@ export function Shuffle({ children, enabled = true }: { children: React.ReactNod
     // eslint-disable-next-line react-hooks/exhaustive-deps -- una vez, al cargar
   }, []);
 
-  return <>{order ? order.map((i) => items[i]) : items}</>;
+  const shown = order ? order.map((i) => items[i]) : items;
+  return <>{limit ? shown.slice(0, limit) : shown}</>;
 }

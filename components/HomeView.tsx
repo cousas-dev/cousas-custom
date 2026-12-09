@@ -7,16 +7,13 @@ import { InfiniteGallery } from "@/components/InfiniteGallery";
 import { getHome, isDropClosing, type Photo } from "@/lib/content";
 import { getProducts } from "@/lib/shop/catalog";
 
-/*
- * Contenido de la home (app/(site)/page.tsx) y de su variante con las fotos más grandes
- * (app/(site)/home-2/page.tsx, `large`): las fotos que bajan solas, infinitas, y el drop.
- */
+/* Contenido de la home (app/(site)/page.tsx): las fotos que bajan solas, infinitas, y el drop. */
 
 /**
  * Si el drop está anunciado depende de la hora de ahora: se decide en cada visita (connection()),
  * no al generar la página.
  */
-export async function HomeContent({ large = false }: { large?: boolean }) {
+export async function HomeContent() {
   await connection();
   const home = await getHome().catch(() => null);
   const drop = home?.drop ?? { active: false, name: "", date: null, description: "" };
@@ -29,7 +26,7 @@ export async function HomeContent({ large = false }: { large?: boolean }) {
         // el anuncio en el centro de la pantalla. Por debajo de la cabecera (z-30).
         <>
           <div aria-hidden="true" inert>
-            <Gallery large={large} items={shuffle(await galleryItems(home?.images ?? []))} />
+            <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
           </div>
           <section aria-label="Próximo drop" className="pointer-events-none fixed inset-0 z-20">
             {/* El anuncio, en el centro de la pantalla. */}
@@ -42,7 +39,7 @@ export async function HomeContent({ large = false }: { large?: boolean }) {
         // Fotos también hacia arriba y bajando sola (ver Gallery, más abajo). Un clic en cualquier
         // sitio (salvo la cabecera) lleva a la tienda: toda la galería es un enlace.
         <Link href="/tienda" aria-label="Ir a la tienda" className="block">
-          <Gallery large={large} items={shuffle(await galleryItems(home?.images ?? []))} />
+          <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
         </Link>
       )}
     </div>
@@ -54,7 +51,7 @@ export async function HomeContent({ large = false }: { large?: boolean }) {
  * en la de verdad y, al alejarse, salta una copia: infinita hacia arriba y hacia abajo) y bajando
  * sola (components/AutoScroll.tsx).
  */
-function Gallery({ items: list, large }: { items: HomeGalleryItem[]; large: boolean }) {
+function Gallery({ items: list }: { items: HomeGalleryItem[] }) {
   if (!list.length) return null;
   // En escritorio van de dos en dos, con dos tipos de fila que se alternan. Para que al pasar de una
   // copia a la siguiente no quede una foto sola en su fila ni se repita el mismo tipo de fila, el
@@ -64,11 +61,11 @@ function Gallery({ items: list, large }: { items: HomeGalleryItem[]; large: bool
   return (
     <AutoScroll>
       <InfiniteGallery>
-        <HomeGallery items={items} large={large} copy />
-        <HomeGallery items={items} large={large} copy />
-        <HomeGallery items={items} large={large} />
-        <HomeGallery items={items} large={large} copy />
-        <HomeGallery items={items} large={large} copy />
+        <HomeGallery items={items} copy />
+        <HomeGallery items={items} copy />
+        <HomeGallery items={items} />
+        <HomeGallery items={items} copy />
+        <HomeGallery items={items} copy />
       </InfiniteGallery>
     </AutoScroll>
   );

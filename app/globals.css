@@ -39,10 +39,10 @@ html.site body {
 }
 
 /* Títulos de página, de los apartados de las páginas legales y de las filas de productos
-   («Productos relacionados», «Productos destacados»): a 14 px, en el móvil y en escritorio. (El
+   («Productos relacionados», «Productos destacados»): a 13 px, en el móvil y en escritorio. (El
    nombre en la ficha de producto no es un título visible: va como texto.) */
 html.site :is(h1, h2) {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 /* Fundido al cambiar de página (app/(site)/template.tsx). */
@@ -193,12 +193,6 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
   position: relative;
   height: calc(var(--pm-all) * var(--hh) + var(--lm-all) * var(--hl) + (var(--count) - 1) * var(--gap));
 }
-/* Cada copia de la galería (hay 5, components/InfiniteGallery.tsx): lo que está lejos de la pantalla
-   no se dibuja (content-visibility), así el navegador solo pinta las fotos que se ven mientras baja
-   sola. El alto de cada copia está fijado arriba, así que no cambia nada de sitio. */
-.home-gallery {
-  content-visibility: auto;
-}
 /* Copias seguidas (components/InfiniteGallery.tsx): la misma separación que entre fotos. */
 .home-gallery + .home-gallery {
   margin-top: var(--gap);
@@ -239,23 +233,12 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
   }
 }
 
-/* «Home 2» (app/(site)/home-2): las mismas fotos, un 15 % más grandes que en la home (mismo
-   centro y posiciones del salteado). */
-.home-gallery--large {
-  --hw: calc((3 * var(--col) + 2 * var(--gutter)) * 1.15);
-}
-@media (min-width: 1024px) {
-  .home-gallery--large {
-    --hw: calc((1.25 * var(--col) + 0.25 * var(--gutter)) * 1.15);
-  }
-}
-
 /* Filas de productos que se deslizan de lado (productos relacionados y destacados). El ancho de
    cada tarjeta se calcula sobre el ancho de la fila (cqw: la fila es un «contenedor»), no sobre el
    de la pantalla (vw): con vw, en el móvil, las tarjetas que se salen por la derecha hacían que el
    navegador ensanchara la página, eso volvía a ensanchar las tarjetas… y la página se veía alejada
    (más estrecha que la pantalla y la barra fija más ancha). Móvil: 4 columnas por tarjeta;
-   escritorio: 3. */
+   escritorio: un cuarto del ancho. */
 .product-row {
   container-type: inline-size;
 }
@@ -264,9 +247,10 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
   width: calc(4 * var(--row-col) + 3 * var(--gutter));
   flex-shrink: 0;
 }
+/* Escritorio: las 4 tarjetas (como mucho hay 4) se reparten todo el ancho de la fila. */
 @media (min-width: 1024px) {
   .product-row-card {
-    width: calc(3 * var(--row-col) + 2 * var(--gutter));
+    width: calc((100cqw - 2 * var(--margin) - 3 * var(--gutter)) / 4);
   }
 }
 

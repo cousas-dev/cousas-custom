@@ -85,7 +85,7 @@ async function FeaturedProducts() {
   const home = await getHome().catch(() => null);
   if (home && isDropClosing(home.drop)) return null;
   const products = await getProducts({ perPage: 48 }).catch(() => []);
-  return <ProductRow title="Productos destacados" products={products.slice(0, 8)} shuffle />;
+  return <ProductRow title="Productos destacados" products={products} shuffle />;
 }
 
 // Sin <Suspense> (salvo los destacados, abajo del todo): todo lo que pide está en caché, así que la página entera sale ya en el primer

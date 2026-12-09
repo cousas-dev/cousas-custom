@@ -22,7 +22,8 @@ export function ProductRow({ title, products, shuffle = false }: { title: string
           colocaba respecto a la página, fuera de la pantalla, y el móvil la ensanchaba (se veía alejada). */}
       <div className="no-scrollbar relative mt-[30px] flex gap-[var(--gutter)] overflow-x-auto px-[var(--margin)]">
         {/* shuffle: en orden aleatorio en cada visita. */}
-        <Shuffle enabled={shuffle}>
+        {/* Como mucho 4 tarjetas (al azar entre todas, si se mezclan). */}
+        <Shuffle enabled={shuffle} limit={4}>
           {products.map((p) => (
             <div key={p.id} className="product-row-card">
               <ProductCard product={p} variant="related" lazyOnMobile />

@@ -14,7 +14,7 @@ export function ProductCard({
   variant = "shop",
   priority = false,
   lazyOnMobile = false,
-  sizes = "(min-width: 1024px) 30vw, 70vw",
+  sizes = "(min-width: 1024px) 25vw, 70vw",
 }: {
   product: Product;
   /** shop: la tarjeta de la tienda (solo la foto es enlace); related: productos relacionados. */

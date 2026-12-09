@@ -29,13 +29,10 @@ const DESKTOP_ROWS = [
 export function HomeGallery({
   items,
   copy = false,
-  large = false,
 }: {
   items: HomeGalleryItem[];
   /** Copia repetida (arriba o abajo): oculta a lectores de pantalla y sin tabulador. */
   copy?: boolean;
-  /** Fotos más grandes («Home 2»). */
-  large?: boolean;
 }) {
   if (!items.length) return null;
   const rows = Math.ceil(items.length / 2);
@@ -53,7 +50,7 @@ export function HomeGallery({
   const totalD = before(rowLandscape, rows);
   return (
     <div
-      className={`home-gallery${large ? " home-gallery--large" : ""}`}
+      className="home-gallery"
       data-gallery-copy
       data-gallery-real={copy ? undefined : ""}
       aria-hidden={copy || undefined}
@@ -87,7 +84,7 @@ export function HomeGallery({
               srcSet={item.srcset}
               focal={item.focal}
               alt={item.alt}
-              sizes={large ? "(min-width: 1024px) 18vw, 60vw" : "(min-width: 1024px) 15vw, 50vw"}
+              sizes="(min-width: 1024px) 15vw, 50vw"
               priority={!copy && i < 2}
               className="object-cover"
             />
