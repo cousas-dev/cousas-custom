@@ -15,6 +15,26 @@
  */
 export function lockPageScroll({ touch = false }: { touch?: boolean } = {}): () => void {
   if (typeof window === "undefined") return () => {};
+  // Marca en <html> mientras está bloqueada: el scroll automático de la home (AutoScroll) no toma los
+  // toques de los paneles (p. ej. pulsar una página del menú) por un arrastre de la página.
+  const root = document.documentElement;
+  locks++;
+  root.setAttribute("data-scroll-locked", "");
+  const unlockMark = () => {
+    locks = Math.max(0, locks - 1);
+    if (!locks) root.removeAttribute("data-scroll-locked");
+  };
+  const release = lock(touch);
+  return () => {
+    release();
+    unlockMark();
+  };
+}
+
+/** Paneles abiertos a la vez (menú y carrito): la marca se quita al cerrarse el último. */
+let locks = 0;
+
+function lock(touch: boolean): () => void {
   if (window.matchMedia("(pointer: fine)").matches) {
     // En <html>, no en <body>: <html> lleva overflow-x: clip (globals.css), así que el overflow del
     // body ya no pasa a la ventana y el body se volvía él mismo la caja con scroll. La cabecera

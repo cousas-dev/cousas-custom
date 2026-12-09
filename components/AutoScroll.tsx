@@ -54,7 +54,12 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
     };
     // El dedo para el automático cuando empieza a ARRASTRAR (touchmove), no al tocar: un toque
     // (p. ej. en una foto para ir a la tienda) no lo para.
+    // Con un panel abierto (menú, carrito) la página está bloqueada (lib/scroll-lock.ts): los toques
+    // son del panel, no arrastran la página. Al pulsar una página del menú, el dedo se mueve un poco y
+    // eso paraba el automático casi un segundo mientras cargaba la página nueva.
+    const locked = () => document.documentElement.hasAttribute("data-scroll-locked");
     const onDrag = () => {
+      if (locked()) return;
       holding = true;
       userMoved();
     };
