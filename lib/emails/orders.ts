@@ -27,8 +27,10 @@ export async function sendShopNewOrder(o: OrderView) {
       number: o.number,
       intro: `Has recibido un pedido de ${escapeHtml(o.address?.name || o.email)}.`,
       action: { href: `${siteUrl()}/admin/pedidos/${o.id}`, label: "Abrir el pedido" },
+      store: false,
+      footer: false,
       content:
-        (o.note ? section(p(escapeHtml(o.note), "padding-top:16px;")) : "") +
+        (o.note ? section("Atención", p(escapeHtml(o.note))) : "") +
         orderTable(o) +
         customerBlock(o, { phone: o.phone, email: o.email }),
     }),
@@ -49,7 +51,7 @@ export async function sendCustomerStatus(o: OrderView, status: NotifiableStatus)
     shipped: {
       subject: `Tu pedido está en camino (${o.number})`,
       title: "Tu pedido está en camino",
-      intro: `${hello(o)} Ya hemos enviado tu pedido${t.carrier ? ` con ${escapeHtml(t.carrier)}` : ""}.${t.number ? ` El número de seguimiento es ${escapeHtml(t.number)}.` : ""}`,
+      intro: `${hello(o)} Ya hemos enviado tu pedido${t.carrier ? ` con ${escapeHtml(t.carrier)}` : ""}.`,
       action: t.url ? { href: t.url, label: "Seguir el envío" } : undefined,
     },
     cancelled: {
@@ -73,6 +75,12 @@ export async function sendCustomerStatus(o: OrderView, status: NotifiableStatus)
       number: o.number,
       intro: m.intro,
       action: m.action,
+      contact: shop,
+      // Enviado: el número de seguimiento bajo los botones.
+      extra:
+        status === "shipped" && t.number
+          ? p(`<span style="color:#777777;">Número de seguimiento:</span> ${escapeHtml(t.number)}`, "font-size:14px;")
+          : undefined,
       preheader: m.intro.replace(/<[^>]+>/g, ""),
       content: orderTable(o) + customerBlock(o),
     }),

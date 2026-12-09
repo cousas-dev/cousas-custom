@@ -124,9 +124,9 @@ export async function POST(request: Request) {
     // Con el mismo diseño que los correos de los pedidos (lib/emails/layout.ts).
     html: layout({
       title: "Nuevo encargo",
-      social: false,
+      footer: false,
       logo: false,
-      align: "left",
+      store: false,
       // Poca información: todo seguido, sin líneas ni tanto espacio. El correo, como enlace negro
       // (si no, Gmail lo pinta azul).
       content:

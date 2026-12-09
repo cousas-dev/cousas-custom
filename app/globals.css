@@ -136,14 +136,14 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
 }
 
 /* Comienzo de las páginas, debajo de la cabecera: móvil, a 120 px del borde de arriba del
-   navegador (120 menos el alto de la cabecera); escritorio, a 130 px del borde de arriba (la cabecera
-   y debajo otro tanto de aire), en todas las páginas. */
+   navegador (120 menos el alto de la cabecera); escritorio, 30 px por debajo de la cabecera (a 95 px
+   del borde de arriba), en todas las páginas. */
 .page-top {
   padding-top: calc(120px - var(--header-h));
 }
 @media (min-width: 1024px) {
   .page-top {
-    padding-top: var(--header-h);
+    padding-top: 30px;
   }
 }
 
@@ -159,12 +159,12 @@ html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
 
 /* Escritorio: títulos y textos a media altura de la pantalla, quietos mientras se baja por su
    bloque (sticky). La caja mide la pantalla y empieza en su borde de arriba (las páginas empiezan
-   a 130 px del borde de arriba: la cabecera y otro tanto de aire, .page-top). */
+   30 px por debajo de la cabecera, .page-top). */
 @media (min-width: 1024px) {
   .center-sticky {
     position: sticky;
     top: 0;
-    margin-top: calc(-2 * var(--header-h));
+    margin-top: calc(-1 * (var(--header-h) + 30px));
     height: 100svh;
     display: flex;
     flex-direction: column;

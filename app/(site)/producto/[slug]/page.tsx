@@ -238,10 +238,10 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             <p className="pointer-events-auto absolute bottom-[var(--margin)] right-[var(--margin)] w-[var(--w2)]">{note}</p>
           </div>
         </div>
-        {/* La primera foto, a 130 px del borde de arriba (la cabecera y otro tanto de aire, como las
-            demás páginas); por abajo sale de la pantalla (a propósito). */}
+        {/* La primera foto, 30 px por debajo de la cabecera (como las demás páginas); por abajo sale
+            de la pantalla (a propósito). */}
         {slot((imgs) => (
-          <div className="page-grid gap-y-[var(--gutter)] pt-[var(--header-h)]">
+          <div className="page-grid gap-y-[var(--gutter)] pt-[30px]">
             {imgs.map((img, i) => (
               <GalleryImage
                 key={img.id}
