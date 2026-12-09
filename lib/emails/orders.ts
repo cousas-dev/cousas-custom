@@ -79,7 +79,7 @@ export async function sendCustomerStatus(o: OrderView, status: NotifiableStatus)
       // Enviado: el número de seguimiento bajo los botones.
       extra:
         status === "shipped" && t.number
-          ? p(`<span style="color:#777777;">Número de seguimiento:</span> ${escapeHtml(t.number)}`, "font-size:14px;")
+          ? p(`<span style="color:#777777;">Número de seguimiento:</span> ${escapeHtml(t.number)}`)
           : undefined,
       preheader: m.intro.replace(/<[^>]+>/g, ""),
       content: orderTable(o) + customerBlock(o),

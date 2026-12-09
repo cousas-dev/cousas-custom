@@ -4,13 +4,14 @@ import { siteUrl } from "@/lib/seo";
 import type { OrderView } from "@/lib/shop/orders";
 
 /*
- * Diseño de los correos, como los de Shopify: fondo blanco, letra de palo seco (Geist o, donde no se
- * puede cargar, la del sistema), texto negro y gris para lo secundario.
+ * Diseño de los correos, con la estructura de los de Shopify y la estética de la web: el fondo crema,
+ * Paragon (Georgia donde no se puede cargar), los tamaños de la web (texto a 12 px y títulos a 13 px,
+ * sin negritas), texto negro y gris para lo secundario y líneas negras al 30 %.
  * - Arriba, el logo a la izquierda y el número de pedido a la derecha. Debajo, el título y el texto
  *   (alineados a la izquierda), el botón negro de la acción principal y «o Visita la tienda».
  * - «Resumen del pedido»: cada pieza con su miniatura, «Nombre × unidades», el color debajo y el
  *   precio a la derecha, separadas por líneas finas grises; debajo, a la derecha, subtotal, envío, IVA
- *   y el total en grande.
+ *   y el total.
  * - «Información del cliente»: dirección y método de envío, en dos columnas (en móvil, una debajo de otra).
  * - Abajo, una línea a todo el ancho y «Si tienes cualquier duda, responde a este correo».
  * Siempre en claro, también con el modo oscuro del programa de correo. Sin subrayados. Todo con
@@ -19,14 +20,15 @@ import type { OrderView } from "@/lib/shop/orders";
 const TEXT = "#000000";
 const MUTED = "#777777";
 const ITEM = "#555555"; // nombres y precios de las piezas
-const LINE = "1px solid #e5e5e5";
-const BG = "#ffffff";
-// De palo seco, tipo Geist: Geist en los programas que cargan letras propias (Apple Mail, iOS…) y,
-// en los que no (Gmail, Outlook), la del sistema, que es muy parecida (San Francisco, Segoe, Roboto…).
-const FONT = "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+// Negro al 30 % sobre el crema, ya mezclado (#adaca7): Outlook no entiende los colores con transparencia.
+const LINE = "1px solid #adaca7";
+const BG = "#f7f5ef"; // el fondo crema de la web
+// Paragon, la letra de la web, se carga con @font-face (Apple Mail, iPhone y otros que lo permiten).
+// Gmail y Outlook no cargan letras propias: ahí sale Georgia, la serif más parecida que tiene todo el mundo.
+const FONT = "Paragon, Georgia, 'Times New Roman', Times, serif";
 
 const font = `font-family:${FONT};`;
-const base = `${font}color:${TEXT};font-size:15px;line-height:22px;font-weight:400;`;
+const base = `${font}color:${TEXT};font-size:12px;line-height:19px;font-weight:400;`;
 export const p = (html: string, extra = "") => `<p style="${base}margin:0;${extra}">${html}</p>`;
 export const muted = (html: string, extra = "") => p(html, `color:${MUTED};${extra}`);
 export const link = (href: string, label: string) =>
@@ -47,14 +49,14 @@ function assetsUrl(site: string) {
 /** Botón negro con el texto blanco. */
 function button(href: string, label: string) {
   return `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${TEXT};border-radius:4px;">
-  <a href="${escapeHtml(href)}" style="${font}display:inline-block;padding:16px 26px;color:#ffffff;font-size:16px;line-height:20px;text-decoration:none;">${escapeHtml(label)}</a>
+  <a href="${escapeHtml(href)}" style="${font}display:inline-block;padding:12px 22px;color:#ffffff;font-size:12px;line-height:16px;text-decoration:none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
 /** Sección con su título («Resumen del pedido», «Información del cliente»…). */
 export function section(title: string, html: string) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:56px 0 0;">
-  <tr><td style="padding:0 0 20px;"><h2 style="${font}color:${TEXT};font-size:20px;line-height:26px;font-weight:400;margin:0;">${escapeHtml(title)}</h2></td></tr>
+  <tr><td style="padding:0 0 20px;"><h2 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h2></td></tr>
   <tr><td style="padding:0;">${html}</td></tr>
 </table>`;
 }
@@ -97,11 +99,11 @@ export function layout({
 }) {
   const site = siteUrl();
   const logo = `${assetsUrl(site)}/logo-email.png`;
-  const storeLink = `<a href="${site}" style="${font}color:${TEXT};font-size:16px;line-height:20px;text-decoration:none;">Visita la tienda</a>`;
+  const storeLink = `<a href="${site}" style="${font}color:${TEXT};font-size:12px;line-height:19px;text-decoration:none;">Visita la tienda</a>`;
   const buttons = action
     ? `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
   <td>${button(action.href, action.label)}</td>
-  ${store ? `<td style="padding:0 0 0 18px;${font}color:${TEXT};font-size:13px;">o&nbsp;${storeLink}</td>` : ""}
+  ${store ? `<td style="padding:0 0 0 18px;${font}color:${TEXT};font-size:12px;">o&nbsp;${storeLink}</td>` : ""}
 </tr></table>`
     : store
       ? button(site, "Visita la tienda")
@@ -110,7 +112,7 @@ export function layout({
     withLogo || number
       ? `<tr><td style="padding:0 0 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
   <td style="vertical-align:middle;">${withLogo ? `<a href="${site}" style="text-decoration:none;"><img src="${logo}" width="110" alt="Cousas" style="display:block;width:110px;height:auto;border:0;"></a>` : ""}</td>
-  <td align="right" style="vertical-align:middle;${font}color:${MUTED};font-size:14px;line-height:20px;text-transform:uppercase;letter-spacing:0.02em;">${number ? `Pedido nº ${escapeHtml(number)}` : ""}</td>
+  <td align="right" style="vertical-align:middle;${font}color:${MUTED};font-size:12px;line-height:19px;text-transform:uppercase;letter-spacing:0.02em;">${number ? `Pedido nº ${escapeHtml(number)}` : ""}</td>
 </tr></table></td></tr>`
       : "";
   const contactLine = `Si tienes cualquier duda, responde a este correo${contact ? ` o escríbenos a <a href="mailto:${escapeHtml(contact)}" style="color:${TEXT};text-decoration:none;">${escapeHtml(contact)}</a>` : ""}.`;
@@ -122,8 +124,8 @@ export function layout({
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light">
 <title>${escapeHtml(title)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&display=swap" rel="stylesheet" type="text/css">
 <style>
+@font-face { font-family: "Paragon"; src: url("${assetsUrl(site)}/fonts/paragon-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
 :root { color-scheme: light only; supported-color-schemes: light; }
 body, table, td, p, a, span, h1, h2 { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; text-size-adjust: 100%; }
 a { text-decoration: none !important; }
@@ -137,7 +139,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
   <tr><td align="center" style="padding:40px 20px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
       ${head}
-      <tr><td style="padding:0 0 10px;"><h1 style="${font}color:${TEXT};font-size:24px;line-height:30px;font-weight:400;margin:0;">${escapeHtml(title)}</h1></td></tr>
+      <tr><td style="padding:0 0 10px;"><h1 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h1></td></tr>
       ${intro ? `<tr><td>${muted(intro)}</td></tr>` : ""}
       ${buttons ? `<tr><td style="padding:28px 0 0;">${buttons}</td></tr>` : ""}
       ${extra ? `<tr><td style="padding:20px 0 0;">${extra}</td></tr>` : ""}
@@ -147,7 +149,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
   ${
     footer
       ? `<tr><td style="border-top:${LINE};padding:36px 20px 48px;" align="center">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td>${muted(contactLine, "font-size:14px;line-height:20px;")}</td></tr></table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td>${muted(contactLine)}</td></tr></table>
   </td></tr>`
       : ""
   }
@@ -162,26 +164,46 @@ const VAT_RATE = 21;
 const vatIncluded = (total: number) => Math.round((total - total / (1 + VAT_RATE / 100)) * 100) / 100;
 
 /**
- * «Resumen del pedido»: cada pieza con su miniatura (60 px), «Nombre × unidades», el color debajo y
+ * «Resumen del pedido»: cada pieza con su miniatura (60 × 80, en 3:4), «Nombre × unidades», el color debajo y
  * el precio a la derecha, separadas por líneas finas; debajo, a la derecha, subtotal, envío, el IVA
- * que va incluido y el total en grande (el IVA solo en los correos; en la web no se muestra).
+ * que va incluido y el total (el IVA solo en los correos; en la web no se muestra).
  */
+/**
+ * Miniatura de una pieza en 3:4 (60 × 80). Las fotos de Sanity se piden ya recortadas a esa
+ * proporción (fit=crop, centradas): en Gmail no se puede recortar con CSS (object-fit).
+ */
+function thumb(src: string) {
+  try {
+    const u = new URL(src);
+    if (u.hostname === "cdn.sanity.io") {
+      u.search = "";
+      u.searchParams.set("w", "120");
+      u.searchParams.set("h", "160");
+      u.searchParams.set("fit", "crop");
+      u.searchParams.set("fm", "jpg");
+      u.searchParams.set("q", "85");
+      return u.toString();
+    }
+  } catch {}
+  return src;
+}
+
 export function orderTable(order: OrderView) {
   const rows = order.items
     .map((i, n) => {
       const cell = `padding:${n === 0 ? "0" : "16px"} 0 16px;${n < order.items.length - 1 ? `border-bottom:${LINE};` : ""}vertical-align:middle;`;
       const name = `${escapeHtml(i.name)} × ${i.quantity}`;
       return `<tr>
-  <td width="76" style="${cell}">${i.image ? `<img src="${escapeHtml(i.image)}" width="60" height="60" alt="" style="display:block;width:60px;height:60px;object-fit:cover;border:1px solid #e5e5e5;border-radius:8px;">` : ""}</td>
-  <td style="${cell}">${p(name, `color:${ITEM};font-weight:600;`)}${i.variant ? muted(escapeHtml(i.variant), "font-size:14px;line-height:20px;") : ""}</td>
-  <td align="right" style="${cell}text-align:right;white-space:nowrap;">${p(formatMoney(i.total, "EUR"), `color:${ITEM};font-weight:600;`)}</td>
+  <td width="76" style="${cell}">${i.image ? `<img src="${escapeHtml(thumb(i.image))}" width="60" height="80" alt="" style="display:block;width:60px;height:80px;object-fit:cover;border:1px solid #e3e0d8;border-radius:8px;">` : ""}</td>
+  <td style="${cell}">${p(name, `color:${ITEM};`)}${i.variant ? muted(escapeHtml(i.variant)) : ""}</td>
+  <td align="right" style="${cell}text-align:right;white-space:nowrap;">${p(formatMoney(i.total, "EUR"), `color:${ITEM};`)}</td>
 </tr>`;
     })
     .join("");
   const subtotal = order.items.reduce((n, i) => n + i.total, 0);
   const line = (label: string, value: string) => `<tr>
   <td style="padding:4px 0;">${muted(label)}</td>
-  <td align="right" style="padding:4px 0;text-align:right;white-space:nowrap;">${p(value, `color:${ITEM};font-weight:600;`)}</td>
+  <td align="right" style="padding:4px 0;text-align:right;white-space:nowrap;">${p(value, `color:${ITEM};`)}</td>
 </tr>`;
   // Importes: un bloque a la derecha (desde la mitad), como en Shopify.
   const totals = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:${LINE};"><tr>
@@ -194,7 +216,7 @@ export function orderTable(order: OrderView) {
       <tr><td colspan="2" style="padding:16px 0 0;border-bottom:${LINE};"></td></tr>
       <tr>
         <td style="padding:20px 0 0;">${muted("Total")}</td>
-        <td align="right" style="padding:20px 0 0;text-align:right;white-space:nowrap;">${p(`${formatMoney(order.total, "EUR")} EUR`, `color:${ITEM};font-size:24px;line-height:30px;font-weight:600;`)}</td>
+        <td align="right" style="padding:20px 0 0;text-align:right;white-space:nowrap;">${p(`${formatMoney(order.total, "EUR")} EUR`, `color:${ITEM};font-size:13px;line-height:20px;`)}</td>
       </tr>
     </table>
   </td>
@@ -220,7 +242,7 @@ export function customerBlock(order: OrderView, extra: { phone?: string; email?:
     .map((l) => escapeHtml(String(l)))
     .join("<br>");
   const col = (title: string, html: string) =>
-    `<td class="col" width="50%" style="padding:0 16px 0 0;vertical-align:top;">${p(title, `color:${ITEM};font-weight:600;padding-bottom:4px;`)}${muted(html)}</td>`;
+    `<td class="col" width="50%" style="padding:0 16px 0 0;vertical-align:top;">${p(title, `color:${ITEM};padding-bottom:4px;`)}${muted(html)}</td>`;
   return section(
     "Información del cliente",
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${address ? col("Dirección de envío", address) : ""}${col("Método de envío", shipping)}</tr></table>`,
