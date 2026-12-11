@@ -51,11 +51,16 @@ html.site :is(h1, h2) {
     opacity: 0;
   }
 }
+/* Fotos del carrusel de encargos en el móvil (components/EncargoPhotos.tsx): la nueva, con fundido. */
+.photo-fade {
+  animation: page-fade-in 0.4s ease both;
+}
 .page-fade {
   animation: page-fade-in 0.4s ease both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-fade {
+  .page-fade,
+  .photo-fade {
     animation: none;
   }
 }

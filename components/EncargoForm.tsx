@@ -104,7 +104,10 @@ export function EncargoForm({ types }: { types: string[] }) {
   // formulario ni se tapa ni se mueve (centrado en la pantalla, subía al crecer). El aviso de error (si
   // lo hay) y la lista de adjuntos elegidos, cada uno con «Quitar» al lado de su nombre.
   const notes = (state === "error" || files.length > 0) && (
-    <div className="absolute inset-x-0 top-full mt-[20px] grid gap-[10px] text-[10px]">
+    // Escritorio: debajo de «Enviar», fuera del formulario (absoluto: no lo alarga ni mueve el bloque
+    // fijo a media pantalla). Móvil: dentro del formulario, en su sitio, para que empuje lo de
+    // debajo (si no, la lista de adjuntos quedaba encima de las fotos).
+    <div className="grid gap-[10px] text-[10px] lg:absolute lg:inset-x-0 lg:top-full lg:mt-[20px]">
       {state === "error" && (
         <p role="alert" className="text-[var(--error)]">
           {message}

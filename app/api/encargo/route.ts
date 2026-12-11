@@ -122,11 +122,13 @@ export async function POST(request: Request) {
     subject: `Nuevo encargo de ${nombre.slice(0, 80)}${tipo ? ` · ${tipo}` : ""}`,
     // Correo interno para la tienda: sin diseño, como un aviso de Stripe (fondo blanco y la letra
     // del sistema). El correo del cliente, en negro (si no, Gmail lo pinta azul).
+    // Cada dato con el nombre de su campo delante («Nombre: …»).
     html: plainEmail([
-      `${safe.nombre}<br><a href="mailto:${safe.email}" style="color:#000000;text-decoration:none;">${safe.email}</a>`,
-      safe.tipo,
-      safe.descripcion,
-      attachments.length ? `<span style="color:#6b6b6b;">${attachments.length === 1 ? "1 archivo adjunto" : `${attachments.length} archivos adjuntos`}.</span>` : "",
+      `Nombre: ${safe.nombre}`,
+      `Email: <a href="mailto:${safe.email}" style="color:#000000;text-decoration:none;">${safe.email}</a>`,
+      safe.tipo ? `Tipo de pieza: ${safe.tipo}` : "",
+      `Descripción: ${safe.descripcion}`,
+      attachments.length ? `Archivos adjuntos: ${attachments.length}` : "",
     ]),
     attachments,
   });
@@ -142,5 +144,5 @@ function plainEmail(blocks: string[]) {
     .map((b) => `<p style="margin:0 0 16px;font-family:${font};font-size:14px;line-height:21px;color:#000000;">${b}</p>`)
     .join("");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="color-scheme" content="light only"></head>
-<body style="margin:0;padding:24px;background:#ffffff;">${body}</body></html>`;
+<body style="margin:0;padding:0;background:#ffffff;">${body}</body></html>`;
 }

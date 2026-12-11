@@ -49,7 +49,7 @@ function googleCalendarUrl(
   const end = new Date(start.getTime() + 60 * 60 * 1000);
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: `Drop Cousas: ${name}`,
+    text: `Cousas: ${name}`,
     dates: `${fmt(start)}/${fmt(end)}`,
     details: [description, window.location.origin].filter(Boolean).join("\n\n"),
     location: window.location.origin,
@@ -116,7 +116,9 @@ export function DropBanner({
     <button
       type="button"
       data-no-hover
-      className="grid justify-items-center text-center"
+      // Zona de hover y de clic más grande que el texto: 30 px de relleno alrededor (con margen
+      // negativo, para que el texto no se mueva).
+      className="-m-[30px] grid justify-items-center p-[30px] text-center"
       onClick={() => window.open(googleCalendarUrl(name, date, description), "_blank", "noopener,noreferrer")}
     >
       {lines}
