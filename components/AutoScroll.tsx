@@ -97,16 +97,19 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
     };
 
     const locked = () => document.documentElement.hasAttribute("data-scroll-locked");
-    const onWheel = () => {
-      if (locked()) return;
+    // Rueda o dedo dentro de una zona con scroll propio (los detalles del aviso de cookies, la lista del
+    // carrito: data-scroll-allow, con overscroll-contain): mueven esa zona, no la página.
+    const inOwnScroll = (e: Event) => !!(e.target as Element | null)?.closest?.("[data-scroll-allow]");
+    const onWheel = (e: WheelEvent) => {
+      if (locked() || inOwnScroll(e)) return;
       stop();
       resumeLater(quiet);
     };
     // El dedo la para cuando empieza a ARRASTRAR (no al tocar: un toque en una foto para ir a la tienda
     // no la para) y sigue al rato de soltarlo.
     let holding = false;
-    const onDrag = () => {
-      if (locked()) return;
+    const onDrag = (e: TouchEvent) => {
+      if (locked() || inOwnScroll(e)) return;
       holding = true;
       stop();
     };
