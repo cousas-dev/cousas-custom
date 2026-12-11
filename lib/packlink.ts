@@ -1,5 +1,6 @@
 import { getPacklinkSettings, type PacklinkSettings } from "@/lib/content";
-import { orderWeightKg } from "@/lib/shop/stock";
+import { orderBoxUnits, orderWeightKg } from "@/lib/shop/stock";
+import { orderBoxFor, type BoxUnits } from "@/lib/shop/availability";
 import type { OrderView } from "@/lib/shop/orders";
 
 /**
@@ -61,17 +62,18 @@ function customerPrice(packlink: number, settings: PacklinkSettings) {
  * El envío a domicilio más barato de Packlink para un país y código postal, con la caja del Studio
  * y el peso de las piezas. null si Packlink no tiene ninguno para ese destino.
  */
-export async function getHomeQuote(country: string, zip: string, weightKg: number): Promise<HomeQuote | null> {
+export async function getHomeQuote(country: string, zip: string, weightKg: number, units: BoxUnits = []): Promise<HomeQuote | null> {
   const settings = await getPacklinkSettings();
   if (!settings) throw new Error("Packlink no está configurado (Studio → Métodos de envío).");
+  const b = orderBoxFor(units, settings.box);
   const q = new URLSearchParams({
     "from[country]": settings.sender.country,
     "from[zip]": settings.sender.zip_code,
     "to[country]": country,
     "to[zip]": zip,
-    "packages[0][width]": String(settings.box.width),
-    "packages[0][height]": String(settings.box.height),
-    "packages[0][length]": String(settings.box.length),
+    "packages[0][width]": String(b.width),
+    "packages[0][height]": String(b.height),
+    "packages[0][length]": String(b.length),
     "packages[0][weight]": String(Math.max(0.1, weightKg)),
   });
   const services = await call<PacklinkService[]>(`/services?${q}`);
@@ -104,6 +106,7 @@ export async function createPacklinkDraft(order: OrderView): Promise<string> {
   const a = order.address;
   if (!a) throw new Error("El pedido no tiene dirección de envío.");
   const weight = Math.max(0.1, await orderWeightKg(order.itemKeys));
+  const box = orderBoxFor(await orderBoxUnits(order.itemKeys), settings.box);
   const { name, surname } = splitName(a.name);
 
   const body = {
@@ -121,7 +124,7 @@ export async function createPacklinkDraft(order: OrderView): Promise<string> {
       phone: order.phone,
       email: order.email,
     },
-    packages: [{ weight, ...settings.box }],
+    packages: [{ weight, ...box }],
     content: settings.content,
     contentvalue: Math.round((order.total - order.shippingTotal) * 100) / 100,
     // El servicio con el que se calculó el precio en el carrito (si lo hay).

@@ -115,6 +115,7 @@ export function DropBanner({
   return (
     <button
       type="button"
+      data-no-hover
       className="grid justify-items-center text-center"
       onClick={() => window.open(googleCalendarUrl(name, date, description), "_blank", "noopener,noreferrer")}
     >

@@ -28,7 +28,13 @@ export async function HomeContent() {
           <div aria-hidden="true" inert>
             <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
           </div>
-          <section aria-label="Próximo drop" className="pointer-events-none fixed inset-0 z-20">
+          <section aria-label="Próximo drop" className="group/drop pointer-events-none fixed inset-0 z-20">
+            {/* Escritorio: al pasar el ratón por el anuncio, las fotos de detrás se desenfocan (15 px,
+                con un fundido). Sin hover, sin desenfoque: no gasta la tarjeta gráfica. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 backdrop-blur-[0px] transition-[backdrop-filter] duration-300 lg:group-hover/drop:backdrop-blur-[15px]"
+            />
             {/* El anuncio, en el centro de la pantalla. */}
             <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-[var(--margin)] text-center [&>*]:pointer-events-auto">
               <DropBanner name={drop.name} date={drop.date} description={drop.description} />

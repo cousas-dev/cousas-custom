@@ -130,6 +130,7 @@ export async function POST(request: Request) {
   const subtotal = lines.reduce((n, l) => n + l.s.price * l.quantity, 0);
 
   const weightKg = lines.reduce((n, l) => n + l.s.weight * l.quantity, 0) / 1000;
+  const units = lines.map((l) => ({ box: l.s.box, quantity: l.quantity }));
   let options: { name: string; price: number; metadata: Record<string, string> }[];
   let countries: string[];
   const shipMeta: Record<string, string> = {};
@@ -140,7 +141,7 @@ export async function POST(request: Request) {
   if (dest && packlinkEnabled()) {
     // 1) Con Packlink PRO: el envío a domicilio al país y código postal del carrito. El precio se
     //    vuelve a pedir aquí (no se fía del navegador) y el pago solo admite direcciones de ese país.
-    const quote = await getHomeQuote(dest.country, dest.zip, weightKg).catch((e) => {
+    const quote = await getHomeQuote(dest.country, dest.zip, weightKg, units).catch((e) => {
       console.error("[envío] Packlink no ha dado precio:", e);
       return undefined;
     });

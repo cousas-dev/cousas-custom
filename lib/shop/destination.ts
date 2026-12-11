@@ -1,6 +1,6 @@
 import { getShipCountries } from "@/lib/content";
 import { normalizeZip, validZip } from "@/lib/postcodes";
-import { getSellable } from "@/lib/shop/availability";
+import { getSellable, type BoxUnits } from "@/lib/shop/availability";
 
 /** País (de los de envío del Studio) y código postal limpios, o null si no son válidos. */
 export async function cleanDestination(country: unknown, zip: unknown) {
@@ -10,8 +10,8 @@ export async function cleanDestination(country: unknown, zip: unknown) {
   return { country: c, zip: z };
 }
 
-/** Peso del carrito en kg, con los pesos de Sanity (no los del navegador). */
-export async function cartWeight(items: unknown) {
+/** Paquete del carrito: peso en kg y las cajas de sus piezas, con los datos de Sanity (no los del navegador). */
+export async function cartPackage(items: unknown): Promise<{ weightKg: number; units: BoxUnits }> {
   const list = (Array.isArray(items) ? items : [])
     .filter((i): i is { key: string; quantity?: number } => typeof i?.key === "string")
     .slice(0, 30)
@@ -19,5 +19,5 @@ export async function cartWeight(items: unknown) {
   const sellable = await getSellable(list.map((i) => i.key));
   let grams = 0;
   for (const i of list) grams += (sellable.get(i.key)?.weight ?? 0) * i.quantity;
-  return grams / 1000;
+  return { weightKg: grams / 1000, units: list.map((i) => ({ box: sellable.get(i.key)?.box ?? null, quantity: i.quantity })) };
 }

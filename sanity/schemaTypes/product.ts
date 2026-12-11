@@ -34,7 +34,7 @@ export const product = defineType({
   fieldsets: [
     { name: "price", title: "Precio", options: { columns: 2 } },
     { name: "inventory", title: "Inventario" },
-    { name: "shipping", title: "Envío" },
+    { name: "shipping", title: "Envío", options: { columns: 4 } },
   ],
   fields: [
     orderRankField({ type: "product" }),
@@ -121,7 +121,12 @@ export const product = defineType({
     { ...measures, options: { columns: 3, collapsible: false } },
 
     // Envío
+    // Peso y caja de la pieza ya embalada: el precio del envío en el carrito y el borrador de Packlink.
+    // Sin caja, la de Métodos de envío.
     defineField({ name: "weight", title: "Peso con embalaje (g)", type: "number", fieldset: "shipping" }),
+    defineField({ name: "boxLength", title: "Caja: largo (cm)", type: "number", fieldset: "shipping" }),
+    defineField({ name: "boxWidth", title: "Caja: ancho (cm)", type: "number", fieldset: "shipping" }),
+    defineField({ name: "boxHeight", title: "Caja: alto (cm)", type: "number", fieldset: "shipping" }),
   ],
   preview: {
     select: { title: "name", price: "price", stock: "stock", variants: "variants", media: "mainImage" },

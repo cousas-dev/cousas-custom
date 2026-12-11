@@ -66,13 +66,14 @@ html.site a {
 }
 /* Enlaces y botones de texto («Carrito», «Añadir al carrito», «Menu», «Checkout»…): al pasar el
    ratón, más claros. No cambian los que llevan foto (tarjetas, logo), las casillas de color ni los
-   interruptores (tienen su propio estado), ni los botones desactivados. Solo con ratón: en el
+   interruptores (tienen su propio estado), ni los botones desactivados, ni los marcados con
+   data-no-hover (el anuncio del drop: al pasar por él se desenfoca el fondo). Solo con ratón: en el
    móvil no se quedan a medias al tocarlos. */
-html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img)) {
+html.site :is(a, button:not([role="radio"], [role="switch"])):not(:has(img), [data-no-hover]) {
   transition: opacity 0.2s ease;
 }
 @media (hover: hover) {
-  html.site :is(a, button:not([role="radio"], [role="switch"], :disabled)):not(:has(img)):hover {
+  html.site :is(a, button:not([role="radio"], [role="switch"], :disabled)):not(:has(img), [data-no-hover]):hover {
     opacity: 0.5;
   }
 }

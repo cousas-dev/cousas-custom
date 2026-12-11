@@ -1,6 +1,6 @@
 import { revalidateTag } from "next/cache";
 import { sanityWrite } from "@/lib/sanity/client";
-import { parseKey } from "@/lib/shop/availability";
+import { boxOf, parseKey, type BoxUnits } from "@/lib/shop/availability";
 
 /** «clave:unidades,clave:unidades» (metadatos del pago) → lista. */
 export function parseItems(items: string) {
@@ -39,6 +39,21 @@ export async function adjustStock(items: string, direction: -1 | 1) {
   await tx.commit();
   // La tienda enseña las unidades nuevas enseguida (sin esperar al aviso de Sanity).
   revalidateTag("catalog", { expire: 0 });
+}
+
+/** Las cajas de las piezas del pedido, con sus unidades (sin caja: null, la de Métodos de envío). */
+export async function orderBoxUnits(items: string): Promise<BoxUnits> {
+  const list = parseItems(items);
+  if (!list.length) return [];
+  const ids = [...new Set(list.map((i) => i.productId))];
+  const rows = await sanityWrite().fetch<{ _id: string; boxLength: number | null; boxWidth: number | null; boxHeight: number | null }[]>(
+    `*[_id in $ids]{ _id, boxLength, boxWidth, boxHeight }`,
+    { ids },
+  );
+  return list.map((i) => {
+    const r = rows.find((x) => x._id === i.productId);
+    return { box: r ? boxOf(r) : null, quantity: i.quantity };
+  });
 }
 
 /** Peso total del pedido en kg (pesos con embalaje de Sanity × unidades; sin peso, 0). */

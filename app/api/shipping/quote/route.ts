@@ -1,7 +1,7 @@
 import { getHomeQuote, packlinkEnabled, PacklinkError } from "@/lib/packlink";
 import { clientIp, createRateLimit } from "@/lib/rate-limit";
 import { getShipCountries } from "@/lib/content";
-import { cartWeight, cleanDestination } from "@/lib/shop/destination";
+import { cartPackage, cleanDestination } from "@/lib/shop/destination";
 
 /**
  * Precio del envío a domicilio del carrito para un país y código postal (Packlink PRO + embalaje).
@@ -22,7 +22,8 @@ export async function POST(request: Request) {
   if (!dest) return Response.json({ error: "Revisa el código postal." }, { status: 400 });
   if (!packlinkEnabled()) return Response.json({ fallback: true });
   try {
-    const quote = await getHomeQuote(dest.country, dest.zip, await cartWeight(body.items));
+    const pkg = await cartPackage(body.items);
+    const quote = await getHomeQuote(dest.country, dest.zip, pkg.weightKg, pkg.units);
     return Response.json(quote ? { quote } : { none: true });
   } catch (e) {
     // Packlink rechaza el destino (4xx, salvo clave o demasiadas consultas): el código no existe.
