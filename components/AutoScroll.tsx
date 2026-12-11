@@ -21,8 +21,9 @@ const BLEND = 700; // ms en los que recupera su velocidad (curva suave)
  * siendo el normal del navegador y se suma al movimiento (la galería infinita se encarga de él).
  *
  * Cuando la persona usa la rueda o arrastra con el dedo, la animación se para; cuando lleva un instante
- * sin tocar nada, vuelve a moverse cogiendo velocidad con una curva suave. Los toques en un panel
- * abierto (menú, carrito) no cuentan: la página está bloqueada (lib/scroll-lock.ts).
+ * sin tocar nada, vuelve a moverse cogiendo velocidad con una curva suave. Con un panel abierto
+ * (menú, carrito) la página está bloqueada (lib/scroll-lock.ts): la galería sigue moviéndose sola, y
+ * la rueda y los toques sobre el panel no la paran (no mueven la página).
  * Si el sistema pide «reducir movimiento», no se mueve. En la home no se hace scroll con el teclado.
  */
 export function AutoScroll({ children }: { children: React.ReactNode }) {
@@ -97,6 +98,7 @@ export function AutoScroll({ children }: { children: React.ReactNode }) {
 
     const locked = () => document.documentElement.hasAttribute("data-scroll-locked");
     const onWheel = () => {
+      if (locked()) return;
       stop();
       resumeLater(quiet);
     };
