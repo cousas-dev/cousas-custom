@@ -46,6 +46,7 @@ for (const d of docs.filter((x) => x._type === "product")) {
   if (typeof d.price !== "number") falta(d, "el precio");
   if (!d.mainImage?.asset && d.images?.length) {
     const [first, ...rest] = d.images;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- se quita la clave de la galería
     const { _key, ...main } = first;
     patch(d, { mainImage: main, images: rest }, "foto principal = la primera de la galería");
   } else if (!d.mainImage?.asset) falta(d, "la foto principal");
@@ -53,6 +54,7 @@ for (const d of docs.filter((x) => x._type === "product")) {
   if (!d.hoverImage?.asset) {
     const second = d.mainImage?.asset ? d.images?.[0] : d.images?.[1];
     if (second?.asset) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- se quita la clave de la galería
       const { _key, ...hover } = second;
       patch(d, { hoverImage: hover }, "foto al pasar el ratón = la segunda foto");
     } else falta(d, "la foto al pasar el ratón (solo tiene una foto)");

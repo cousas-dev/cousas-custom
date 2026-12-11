@@ -3,7 +3,7 @@ import { sanityWrite } from "@/lib/sanity/client";
 import { boxOf, parseKey, type BoxUnits } from "@/lib/shop/availability";
 
 /** «clave:unidades,clave:unidades» (metadatos del pago) → lista. */
-export function parseItems(items: string) {
+function parseItems(items: string) {
   return items
     .split(",")
     .filter(Boolean)

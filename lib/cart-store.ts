@@ -107,7 +107,7 @@ export function setShopClosed(value: boolean) {
 }
 
 /** Cambia las unidades de una línea (0 la quita). */
-export function setQuantity(key: string, quantity: number) {
+function setQuantity(key: string, quantity: number) {
   const items = getCartSnapshot().items.flatMap((i) =>
     i.key !== key
       ? [i]

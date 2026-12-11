@@ -7,7 +7,7 @@ import { CATEGORY_COOKIE_PREFIXES, type OptionalCategory } from "./cookies";
 
 export type Consent = Record<OptionalCategory, boolean> & { date: string };
 
-export const CONSENT_COOKIE = "cousas_consent";
+const CONSENT_COOKIE = "cousas_consent";
 export const CONSENT_EVENT = "cousas-consent";
 /** Evento para volver a abrir las preferencias (también lo hace cualquier enlace a «#cookie-settings»). */
 export const OPEN_CONSENT_EVENT = "cousas-open-consent";

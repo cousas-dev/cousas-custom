@@ -25,16 +25,16 @@ export async function HomeContent() {
         // Drop anunciado (tienda cerrada): las fotos siguen pasando detrás, sin enlace, y encima,
         // el anuncio en el centro de la pantalla. Por debajo de la cabecera (z-30).
         <>
-          <div aria-hidden="true" inert>
+          <div aria-hidden="true" inert className="drop-gallery">
             <Gallery items={shuffle(await galleryItems(home?.images ?? []))} />
           </div>
           <section aria-label="Próximo drop" className="group/drop pointer-events-none fixed inset-0 z-20">
-            {/* Escritorio: al pasar el ratón por el anuncio, aparece con un fundido una sola capa con las
-                fotos desenfocadas (15 px, como el menú). Sin hover, oculta (invisible): no gasta la
-                tarjeta gráfica. */}
+            {/* Escritorio: al pasar el ratón por el anuncio, como el velo del menú: toda la galería
+                desenfocada (15 px, .drop-gallery en globals.css) y encima un poco del crema de la web
+                (30 %), con un fundido. */}
             <div
               aria-hidden="true"
-              className="invisible absolute inset-0 opacity-0 backdrop-blur-[15px] transition-[opacity,visibility] duration-300 lg:group-hover/drop:visible lg:group-hover/drop:opacity-100"
+              className="invisible absolute inset-0 bg-[color-mix(in_srgb,var(--bg)_30%,transparent)] opacity-0 transition-[opacity,visibility] duration-300 lg:group-hover/drop:visible lg:group-hover/drop:opacity-100"
             />
             {/* El anuncio, en el centro de la pantalla. */}
             <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center px-[var(--margin)] text-center [&>*]:pointer-events-auto">

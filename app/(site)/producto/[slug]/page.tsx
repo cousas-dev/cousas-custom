@@ -114,10 +114,9 @@ function Measures({ product }: { product: Product }) {
 const HANDMADE_NOTE =
   "Ten en cuenta que cada pieza se hace de forma artesanal y por tanto puede haber pequeñas variaciones en cuanto color, tamaño y forma.";
 
-/** Proporción de una foto («ancho / alto»), de su tamaño real (3 / 4 si no se sabe). */
-// Todas las fotos de la ficha en 3:4, como en el resto de la web (se recortan centradas en su punto
-// de interés del Studio).
-const ratioOf = (_img: ProductImage) => "3 / 4";
+/** Proporción de todas las fotos de la ficha: 3:4, como en el resto de la web (se recortan centradas
+ * en su punto de interés del Studio). */
+const RATIO = "3 / 4";
 
 /** «Productos relacionados»: los demás productos, en orden aleatorio (fila que se desliza). */
 async function RelatedProducts({ product }: { product: Product }) {
@@ -247,7 +246,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                 key={img.id}
                 image={img}
                 name={name}
-                ratio={ratioOf(img)}
+                ratio={RATIO}
                 sizes="40vw"
                 priority={i === 0}
                 only="desktop"
@@ -265,13 +264,13 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
         {slot((imgs) => (
           <>
             {imgs[0] && (
-              <GalleryImage image={imgs[0]} name={name} ratio={ratioOf(imgs[0])} sizes="100vw" priority only="mobile" className="photo-bg col-span-6" />
+              <GalleryImage image={imgs[0]} name={name} ratio={RATIO} sizes="100vw" priority only="mobile" className="photo-bg col-span-6" />
             )}
             <div className="col-span-6 mt-[40px]">{description}</div>
             {imgs.length > 1 && (
               <div className="col-span-6 mt-[100px] grid gap-[var(--gutter)]">
                 {imgs.slice(1).map((img) => (
-                  <GalleryImage key={img.id} image={img} name={name} ratio={ratioOf(img)} sizes="100vw" only="mobile" className="photo-bg" />
+                  <GalleryImage key={img.id} image={img} name={name} ratio={RATIO} sizes="100vw" only="mobile" className="photo-bg" />
                 ))}
               </div>
             )}

@@ -1,6 +1,6 @@
 import type { OrderStatus } from "@/lib/shop/orders";
 
-export const STATUS_LABEL: Record<OrderStatus, string> = {
+const STATUS_LABEL: Record<OrderStatus, string> = {
   pending: "Pago pendiente",
   paid: "Procesando",
   shipped: "Enviado",

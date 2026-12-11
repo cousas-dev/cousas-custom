@@ -22,7 +22,7 @@ import { ShippingQuote, type ShippingState } from "./ShippingQuote";
 const noopSubscribe = () => () => {};
 
 /** Abre el carrito lateral desde cualquier parte. */
-export function openCart() {
+function openCart() {
   setCartOpen(true);
 }
 

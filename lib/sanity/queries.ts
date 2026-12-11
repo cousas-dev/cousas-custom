@@ -16,7 +16,7 @@ const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").rep
  * Enlace seguro: solo web (http/https), correo, teléfono, rutas de la propia web y anclas. Nada de
  * «javascript:» ni «data:» (podrían ejecutar código en la web aunque se escriban en el Studio).
  */
-export function safeHref(href: string | undefined): string | null {
+function safeHref(href: string | undefined): string | null {
   const h = (href ?? "").trim();
   if (/^(https?:|mailto:|tel:)/i.test(h) || /^\/(?!\/)/.test(h) || h.startsWith("#")) return h;
   return null;

@@ -51,6 +51,19 @@ html.site :is(h1, h2) {
     opacity: 0;
   }
 }
+/* Home con un drop anunciado: al pasar el ratón por el anuncio (escritorio), toda la galería se
+   desenfoca como una sola imagen. Se desenfoca la propia galería (filter) y no lo que hay detrás de
+   una capa (backdrop-filter): con backdrop-filter, Safari desenfocaba cada foto por separado (las
+   fotos van en una capa que se mueve). El velo crema va aparte, en components/HomeView.tsx. */
+@media (hover: hover) and (min-width: 1024px) {
+  .drop-gallery {
+    transition: filter 0.3s ease;
+  }
+  .drop-gallery:has(~ section [data-drop-banner]:hover) {
+    filter: blur(15px);
+  }
+}
+
 /* Fotos del carrusel de encargos en el móvil (components/EncargoPhotos.tsx): la nueva, con fundido. */
 .photo-fade {
   animation: page-fade-in 0.4s ease both;

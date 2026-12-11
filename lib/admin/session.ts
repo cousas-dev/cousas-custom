@@ -50,7 +50,7 @@ export async function endSession() {
 }
 
 /** ¿Hay una sesión válida? */
-export async function isAdmin() {
+async function isAdmin() {
   const value = (await cookies()).get(COOKIE)?.value ?? "";
   const [expires, signature] = value.split(".");
   if (!expires || !signature || !safeEqual(signature, sign(expires))) return false;
