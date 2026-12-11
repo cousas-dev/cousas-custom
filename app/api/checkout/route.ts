@@ -219,6 +219,16 @@ export async function POST(request: Request) {
           .slice(0, 480),
       },
       payment_intent_data: { description: `Pedido ${number}`, metadata: { order_number: number } },
+      // Factura de Stripe de cada compra (se envía al cliente y queda en el panel de Stripe). Solo con
+      // STRIPE_INVOICES=1: cuesta un 0,4 % por compra (como mucho 2 $).
+      ...(process.env.STRIPE_INVOICES === "1"
+        ? {
+            invoice_creation: {
+              enabled: true,
+              invoice_data: { description: `Pedido ${number}`, metadata: { order_number: number } },
+            },
+          }
+        : {}),
       success_url: `${site}/pedido/gracias?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${site}/api/checkout/cancel?session_id={CHECKOUT_SESSION_ID}`,
     });
