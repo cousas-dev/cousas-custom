@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { turnstileSiteKey } from "@/lib/turnstile-key";
 import { Arrow } from "./Arrow";
 import { Turnstile, type TurnstileState } from "./Turnstile";
@@ -52,7 +52,44 @@ const FIELD =
  * adjuntos (fotos o PDF de referencia). Se envía a /api/encargo, que lo manda por correo
  * con los adjuntos (Studio → Páginas → Encargos).
  */
+/**
+ * Miniatura de un adjunto dentro de la línea de «Adjuntos» (21 × 28 px, en 3:4): la foto tal
+ * cual o, si es un PDF, «PDF». La foto se enseña desde el propio archivo (una dirección temporal del
+ * navegador, que se libera al quitarlo). Al pulsarla se quita; con el ratón encima se aclara, como
+ * los demás enlaces y botones de la web.
+ */
+function Thumb({ file, onRemove }: { file: File; onRemove: () => void }) {
+  const img = useRef<HTMLImageElement>(null);
+  const isImage = file.type.startsWith("image/");
+  useEffect(() => {
+    if (!isImage) return;
+    const url = URL.createObjectURL(file);
+    if (img.current) img.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file, isImage]);
+  return (
+    <button
+      type="button"
+      aria-label={`Quitar ${file.name}`}
+      title={`Quitar ${file.name}`}
+      onClick={(e) => {
+        e.preventDefault(); // dentro de la etiqueta: que no abra el selector de archivos
+        onRemove();
+      }}
+      className="photo-bg relative block h-[28px] w-[21px] shrink-0 overflow-hidden transition-opacity duration-200 hover:opacity-50"
+    >
+      {isImage ? (
+        // eslint-disable-next-line @next/next/no-img-element -- foto local del navegador
+        <img ref={img} alt="" className="absolute inset-0 size-full object-cover" />
+      ) : (
+        <span className="absolute inset-0 flex items-center justify-center text-[7px] leading-none">PDF</span>
+      )}
+    </button>
+  );
+}
+
 export function EncargoForm({ types }: { types: string[] }) {
+  const filesId = useId();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
@@ -99,26 +136,6 @@ export function EncargoForm({ types }: { types: string[] }) {
       </p>
     );
   }
-
-  // Lista de adjuntos elegidos, encima de «Enviar», cada uno con «Quitar» al lado de su nombre.
-  const fileList = files.length > 0 && (
-    <ul className="text-[10px]">
-      {files.map((f, i) => (
-        <li key={`${f.name}-${f.size}-${i}`} className="flex justify-between gap-[15px]">
-          <span className="min-w-0 truncate">{f.name}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setFiles((prev) => prev.filter((_, j) => j !== i));
-              setFilesBad(false);
-            }}
-          >
-            Quitar
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
 
   // El aviso de error, debajo de «Enviar». Escritorio: fuera del formulario (absoluto: no lo alarga
   // ni mueve el bloque fijo a media pantalla). Móvil: dentro, en su sitio, para que empuje lo de debajo.
@@ -261,16 +278,35 @@ export function EncargoForm({ types }: { types: string[] }) {
       </div>
 
       <div>
+        {/* htmlFor: la línea abre el selector de archivos. Sin él, con miniaturas dentro, el navegador
+            tomaba la primera miniatura (un botón) como el control de la etiqueta y al pulsar la línea
+            la quitaba en vez de añadir más. */}
         <label
-          className={`flex cursor-pointer justify-between gap-[10px] border-b border-current pb-[6px] ${filesBad ? "text-[var(--error)]" : ""}`}
+          htmlFor={filesId}
+          className={`flex min-h-[34px] cursor-pointer items-center justify-between gap-[10px] border-b border-current pb-[6px] ${filesBad ? "text-[var(--error)]" : ""}`}
         >
           <span>Adjuntos</span>
-          <span className="min-w-0 truncate opacity-40">
-            {files.length === 0
-              ? "Referencias, etc"
-              : `${files.length} de ${MAX_FILES} · añadir más`}
-          </span>
+          {/* Sin archivos, la pista; con archivos, sus miniaturas aquí mismo, en la línea. La línea
+              tiene siempre el alto de las miniaturas (min-h), así el formulario no cambia al adjuntar. Pulsando en el resto de la línea se añaden más. */}
+          {files.length === 0 ? (
+            <span className="min-w-0 truncate opacity-40">Referencias, etc</span>
+          ) : (
+            <span className="flex shrink-0 items-center gap-[5px]">
+              {files.length < MAX_FILES && <span className="mr-[5px] opacity-40">+ añadir</span>}
+              {files.map((f, i) => (
+                <Thumb
+                  key={`${f.name}-${f.size}-${i}`}
+                  file={f}
+                  onRemove={() => {
+                    setFiles((prev) => prev.filter((_, j) => j !== i));
+                    setFilesBad(false);
+                  }}
+                />
+              ))}
+            </span>
+          )}
           <input
+            id={filesId}
             ref={fileRef}
             type="file"
             multiple
@@ -314,14 +350,12 @@ export function EncargoForm({ types }: { types: string[] }) {
         onState={setCheck}
       />
 
-      {fileList}
-
       {/* «Enviar», debajo de la descripción, a la izquierda, como un enlace de texto. */}
       <button
         type="submit"
         disabled={state === "sending"}
-        // Algo más separado de lo de encima (40 px en vez de los 20 entre campos).
-        className="mt-[20px] inline-flex items-center gap-[6px] justify-self-start"
+        // Algo más separado de lo de encima (10 px más que entre campos).
+        className="mt-[10px] inline-flex items-center gap-[6px] justify-self-start"
       >
         <Arrow />
         {state === "sending" ? "Enviando…" : "Enviar"}
