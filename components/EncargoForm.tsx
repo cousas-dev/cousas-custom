@@ -44,6 +44,8 @@ async function shrinkImage(file: File): Promise<File> {
 }
 
 // Cada campo: el nombre (de marcador) y una línea debajo.
+/** Alto de los campos de una línea: el mismo que «Adjuntos» (que lleva las miniaturas dentro). */
+const LINE_H = "h-[27px]"; // miniaturas de 20 px + 6 de margen + la línea de 1 px
 const FIELD =
   "block w-full rounded-none border-b border-current bg-transparent pb-[6px] outline-none placeholder:text-current";
 
@@ -53,7 +55,7 @@ const FIELD =
  * con los adjuntos (Studio → Páginas → Encargos).
  */
 /**
- * Miniatura de un adjunto dentro de la línea de «Adjuntos» (21 × 28 px, en 3:4): la foto tal
+ * Miniatura de un adjunto dentro de la línea de «Adjuntos» (15 × 20 px, en 3:4): la foto tal
  * cual o, si es un PDF, «PDF». La foto se enseña desde el propio archivo (una dirección temporal del
  * navegador, que se libera al quitarlo). Al pulsarla se quita; con el ratón encima se aclara, como
  * los demás enlaces y botones de la web.
@@ -76,13 +78,13 @@ function Thumb({ file, onRemove }: { file: File; onRemove: () => void }) {
         e.preventDefault(); // dentro de la etiqueta: que no abra el selector de archivos
         onRemove();
       }}
-      className="photo-bg relative block h-[28px] w-[21px] shrink-0 overflow-hidden transition-opacity duration-200 hover:opacity-50"
+      className="photo-bg relative block h-[20px] w-[15px] shrink-0 overflow-hidden transition-opacity duration-200 hover:opacity-50"
     >
       {isImage ? (
         // eslint-disable-next-line @next/next/no-img-element -- foto local del navegador
         <img ref={img} alt="" className="absolute inset-0 size-full object-cover" />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-[7px] leading-none">PDF</span>
+        <span className="absolute inset-0 flex items-center justify-center text-[5px] leading-none">PDF</span>
       )}
     </button>
   );
@@ -231,7 +233,7 @@ export function EncargoForm({ types }: { types: string[] }) {
         autoComplete="name"
         placeholder="Nombre"
         aria-label="Nombre"
-        className={FIELD}
+        className={`${FIELD} ${LINE_H}`}
       />
       <input
         name="email"
@@ -240,7 +242,7 @@ export function EncargoForm({ types }: { types: string[] }) {
         autoComplete="email"
         placeholder="Email"
         aria-label="Email"
-        className={FIELD}
+        className={`${FIELD} ${LINE_H}`}
       />
 
       <div className="relative">
@@ -249,7 +251,7 @@ export function EncargoForm({ types }: { types: string[] }) {
           defaultValue=""
           required={types.length > 0}
           aria-label="Tipo de pieza"
-          className={`${FIELD} cursor-pointer appearance-none pr-[20px]`}
+          className={`${FIELD} ${LINE_H} cursor-pointer appearance-none pr-[20px]`}
         >
           <option value="" disabled>
             Tipo de pieza
@@ -260,13 +262,13 @@ export function EncargoForm({ types }: { types: string[] }) {
             </option>
           ))}
         </select>
-        {/* Flecha fina a la derecha, encima de la línea. */}
+        {/* Flecha fina a la derecha, centrada con el texto. */}
         <svg
           viewBox="0 0 10 6"
           width="10"
           height="6"
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-[5px]"
+          className="pointer-events-none absolute right-0 top-[7px]"
         >
           <path
             d="M.4.4 5 5 9.6.4"
@@ -283,7 +285,7 @@ export function EncargoForm({ types }: { types: string[] }) {
             la quitaba en vez de añadir más. */}
         <label
           htmlFor={filesId}
-          className={`flex min-h-[34px] cursor-pointer items-center justify-between gap-[10px] border-b border-current pb-[6px] ${filesBad ? "text-[var(--error)]" : ""}`}
+          className={`flex ${LINE_H} cursor-pointer items-center justify-between gap-[10px] border-b border-current pb-[6px] ${filesBad ? "text-[var(--error)]" : ""}`}
         >
           <span>Adjuntos</span>
           {/* Sin archivos, la pista; con archivos, sus miniaturas aquí mismo, en la línea. La línea
