@@ -100,38 +100,32 @@ export function EncargoForm({ types }: { types: string[] }) {
     );
   }
 
-  // Debajo de todo el formulario (después de «Enviar»), en absolute: no ocupa sitio, así el
-  // formulario ni se tapa ni se mueve (centrado en la pantalla, subía al crecer). El aviso de error (si
-  // lo hay) y la lista de adjuntos elegidos, cada uno con «Quitar» al lado de su nombre.
-  const notes = (state === "error" || files.length > 0) && (
-    // Escritorio: debajo de «Enviar», fuera del formulario (absoluto: no lo alarga ni mueve el bloque
-    // fijo a media pantalla). Móvil: dentro del formulario, en su sitio, para que empuje lo de
-    // debajo (si no, la lista de adjuntos quedaba encima de las fotos).
-    <div className="grid gap-[10px] text-[10px] lg:absolute lg:inset-x-0 lg:top-full lg:mt-[20px]">
-      {state === "error" && (
-        <p role="alert" className="text-[var(--error)]">
-          {message}
-        </p>
-      )}
-      {files.length > 0 && (
-        <ul>
-          {files.map((f, i) => (
-            <li key={`${f.name}-${f.size}-${i}`} className="flex justify-between gap-[15px]">
-              <span className="min-w-0 truncate">{f.name}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setFiles((prev) => prev.filter((_, j) => j !== i));
-                  setFilesBad(false);
-                }}
-              >
-                Quitar
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+  // Lista de adjuntos elegidos, encima de «Enviar», cada uno con «Quitar» al lado de su nombre.
+  const fileList = files.length > 0 && (
+    <ul className="text-[10px]">
+      {files.map((f, i) => (
+        <li key={`${f.name}-${f.size}-${i}`} className="flex justify-between gap-[15px]">
+          <span className="min-w-0 truncate">{f.name}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setFiles((prev) => prev.filter((_, j) => j !== i));
+              setFilesBad(false);
+            }}
+          >
+            Quitar
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
+  // El aviso de error, debajo de «Enviar». Escritorio: fuera del formulario (absoluto: no lo alarga
+  // ni mueve el bloque fijo a media pantalla). Móvil: dentro, en su sitio, para que empuje lo de debajo.
+  const notes = state === "error" && (
+    <p role="alert" className="text-[10px] text-[var(--error)] lg:absolute lg:inset-x-0 lg:top-full lg:mt-[20px]">
+      {message}
+    </p>
   );
 
   return (
@@ -320,11 +314,14 @@ export function EncargoForm({ types }: { types: string[] }) {
         onState={setCheck}
       />
 
+      {fileList}
+
       {/* «Enviar», debajo de la descripción, a la izquierda, como un enlace de texto. */}
       <button
         type="submit"
         disabled={state === "sending"}
-        className="inline-flex items-center gap-[6px] justify-self-start"
+        // Algo más separado de lo de encima (40 px en vez de los 20 entre campos).
+        className="mt-[20px] inline-flex items-center gap-[6px] justify-self-start"
       >
         <Arrow />
         {state === "sending" ? "Enviando…" : "Enviar"}
