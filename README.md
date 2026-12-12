@@ -1,41 +1,45 @@
 # Cousas – tienda (Next.js + Sanity + Stripe + Packlink)
 
-- **Next.js 16** (App Router, Cache Components), alojado en **Netlify** (`netlify.toml`).
+- **Next.js 16** (App Router, Cache Components). Producción en **Vercel** (rama `main`), en
+  **https://www.cousas.eu** (`cousas.eu` redirige a `www`). Pruebas en **Netlify** (rama `dev`).
 - **Sanity**: productos, páginas y envíos. Claudia lo gestiona en `/studio`.
 - **Stripe Checkout** para cobrar. **Packlink PRO**: precio del envío en el carrito y borrador del envío al pagar.
-- **Resend** para los correos. **Cloudflare Turnstile** contra robots (encargos y panel).
+- **Resend** para los correos (desde `@cousas.eu`). **Cloudflare Turnstile** (modo invisible) contra
+  robots (encargos y panel).
 - **Panel de pedidos** propio en `/admin` (los pedidos viven en Stripe, no en Sanity).
 
-## Lanzamiento en Netlify
+## Producción (Vercel + cousas.eu)
 
-1. **Comprobar en local** que compila: `npm run build`.
-2. **Netlify** → Add new project → Import from GitHub → el repositorio. Detecta Next.js solo.
-3. **Variables de entorno** (Project configuration → Environment variables): todas las de
-   `.env.example`, con los valores de producción. `SITE_URL` = el dominio público
-   (p. ej. `https://cousas.netlify.app`, sin barra al final).
-4. **Deploy**. Después, con el dominio ya conocido:
-   - **Sanity** (sanity.io/manage → API):
-     - CORS origins: añadir el dominio, con «Allow credentials».
-     - Webhooks: `https://<dominio>/api/revalidate`, triggers Create/Update/Delete, secreto =
-       `SANITY_WEBHOOK_SECRET`, filtro:
-       `_type in ["product", "page", "homePage", "shopPage", "encargosPage", "aboutPage", "shipping"]`
-       Ya creado para Vercel: webhook «Cousas» → `https://cousas-custom.vercel.app/api/revalidate`.
-   - **Stripe** (Developers → Webhooks → Add endpoint): `https://<dominio>/api/stripe/webhook`,
-     eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
-     `checkout.session.expired`, `checkout.session.async_payment_failed`. Su «Signing secret» va
-     a `STRIPE_WEBHOOK_SECRET` en Netlify (y volver a desplegar).
-   - **Cloudflare Turnstile**: añadir el dominio al widget.
-   - **Resend**: dominio del remitente verificado (`EMAIL_FROM`).
-5. **Prueba completa** en la web publicada: compra con tarjeta de prueba, correos, pedido en
-   `/admin`, borrador en Packlink, y un cambio en el Studio que se vea en la web.
-6. **Pasar a real**: claves `sk_live_…` de Stripe y su webhook en modo real.
+- **Dominio**: en GoDaddy (cuenta de Claudia). DNS: A `@` y CNAME `www` de Vercel; registros de
+  Resend (`resend._domainkey`, `send`, `rsend`) y el `_dmarc` que ya traía.
+- **Variables de entorno** (Vercel → Settings → Environment Variables → Production): todas las de
+  `.env.example`. `SITE_URL` = `https://www.cousas.eu` (con `www`: los webhooks no siguen
+  redirecciones). Tras cambiar una variable, **Redeploy** (las `NEXT_PUBLIC_…` se meten al construir).
+- **Web en privado** mientras se prueba: `SITE_PASSWORD` con una contraseña (el navegador la pide;
+  el usuario da igual) y nada se indexa (ver `proxy.ts` y `app/robots.ts`). Para abrir la web al
+  público: borrar `SITE_PASSWORD` y Redeploy. Después, dar de alta la web en Google Search Console.
+- **Facturas de Stripe**: `STRIPE_INVOICES=1` (0,4 % por compra). Sin la variable, no se generan.
+- **Webhooks** (siempre con `www`):
+  - **Stripe** (Developers → Webhooks): `https://www.cousas.eu/api/stripe/webhook`, eventos
+    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+    `checkout.session.expired`, `checkout.session.async_payment_failed`. Su «Signing secret» va a
+    `STRIPE_WEBHOOK_SECRET`.
+  - **Sanity** (sanity.io/manage → API → Webhooks): `https://www.cousas.eu/api/revalidate`,
+    triggers Create/Update/Delete, secreto = `SANITY_WEBHOOK_SECRET`, filtro:
+    `_type in ["product", "page", "homePage", "shopPage", "encargosPage", "aboutPage", "shipping"]`.
+    En CORS origins: `https://www.cousas.eu` y `https://cousas.eu`.
+- **Turnstile**: widget invisible con los dominios `cousas.eu` y `www.cousas.eu`.
+- **Resend**: clave con permiso «Sending access» solo para `cousas.eu`.
+- **Pasar a real**: claves `sk_live_…` de Stripe y su webhook en modo real. Prueba completa antes:
+  compra con tarjeta de prueba, correos, pedido en `/admin`, borrador en Packlink (borrarlo después)
+  y un cambio en el Studio que se vea en la web.
+- **Plan de Vercel**: el Hobby no admite webs comerciales; pasar a Pro (o producción a Netlify)
+  antes de abrir la tienda.
 
-## Ramas y deploys (créditos de Netlify)
+## Ramas
 
 - **`dev`**: pruebas. Cada push publica `https://dev--cousas-custom-dev.netlify.app` (no gasta créditos).
-  El webhook de Stripe de pruebas apunta aquí.
-- **`main`**: producción. Cada push son 15 créditos (300 al mes en el plan Free): juntar cambios
-  en `dev` y pasarlos a `main` (merge) solo para publicar.
+- **`main`**: producción en Vercel. Cada push despliega `www.cousas.eu`.
 
 ## En local
 
