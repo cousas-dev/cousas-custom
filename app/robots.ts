@@ -4,6 +4,8 @@ import { siteUrl } from "@/lib/seo";
 // robots.txt: todo indexable salvo las páginas de pedido y la API. (El panel y el Studio no se
 // nombran aquí, para no anunciarlos: llevan la cabecera «noindex», ver next.config.ts.)
 export default function robots(): MetadataRoute.Robots {
+  // Web en privado (SITE_PASSWORD, ver proxy.ts): nada indexable.
+  if (process.env.SITE_PASSWORD) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: ["/pedido/", "/api/"] },
