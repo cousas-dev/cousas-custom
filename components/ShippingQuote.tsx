@@ -8,13 +8,9 @@ import { validZip } from "@/lib/postcodes";
 /**
  * Envío en el carrito lateral: país y código postal, y el precio a domicilio de Packlink PRO (el
  * más barato, más embalaje) en cuanto se escribe el código. El pago de Stripe usa ese mismo
- * destino y precio.
- * Si Packlink no está conectado o no responde, el envío se elige en el pago (zonas por peso).
+ * destino y precio. Si Packlink no responde, se avisa y no se puede pagar hasta que dé precio.
  */
-export type ShippingState =
-  | { kind: "quote"; country: string; zip: string; price: number }
-  | { kind: "fallback" }
-  | null;
+export type ShippingState = { kind: "quote"; country: string; zip: string; price: number } | null;
 
 type Quote = { carrier: string; price: number; transitHours: number | null };
 type Status =
@@ -24,7 +20,6 @@ type Status =
   | { kind: "quote"; country: string; zip: string; quote: Quote }
   | { kind: "none" }
   | { kind: "closed" }
-  | { kind: "fallback" }
   | { kind: "badZip" }
   | { kind: "error"; message: string };
 
@@ -78,7 +73,7 @@ export function ShippingQuote({
           body: JSON.stringify({ country, zip: z, items }),
           signal: ctrl.signal,
         });
-        const data = (await res.json().catch(() => ({}))) as { quote?: Quote; closed?: boolean; none?: boolean; fallback?: boolean; error?: string };
+        const data = (await res.json().catch(() => ({}))) as { quote?: Quote; closed?: boolean; none?: boolean; error?: string };
         if (data.quote) {
           setStatus({ kind: "quote", country, zip: z, quote: data.quote });
           try {
@@ -86,7 +81,6 @@ export function ShippingQuote({
           } catch {}
         } else if (data.closed) setStatus({ kind: "closed" });
         else if (data.none) setStatus({ kind: "none" });
-        else if (data.fallback) setStatus({ kind: "fallback" });
         else if (res.status === 400) setStatus({ kind: "badZip" });
         else setStatus({ kind: "error", message: data.error || "No se ha podido calcular el envío." });
       } catch {
@@ -102,7 +96,6 @@ export function ShippingQuote({
 
   useEffect(() => {
     if (status.kind === "quote") onChange({ kind: "quote", country: status.country, zip: status.zip, price: status.quote.price });
-    else if (status.kind === "fallback") onChange({ kind: "fallback" });
     else onChange(null);
   }, [status, onChange]);
 
@@ -161,7 +154,6 @@ export function ShippingQuote({
         )}
         {status.kind === "none" && <p>No hay envío a ese destino. Escríbenos y lo vemos.</p>}
         {status.kind === "closed" && <p>Por ahora no hacemos envíos a {COUNTRIES.find((c) => c.value === country)?.title ?? "ese país"}.</p>}
-        {status.kind === "fallback" && <p>El envío se elige en el pago.</p>}
         {status.kind === "badZip" && <p className="text-[var(--error)]">Revisa el código postal.</p>}
         {status.kind === "error" && <p className="text-[var(--error)]">{status.message}</p>}
       </div>

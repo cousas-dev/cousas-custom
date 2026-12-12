@@ -123,7 +123,6 @@ else {
   if (empty(ship.countries)) patch(ship, { countries: EU_UK }, "países de envío: UE + Reino Unido");
   if (typeof ship.roundUp !== "boolean") patch(ship, { roundUp: true }, "redondear el envío al euro siguiente");
   if (typeof ship.packagingExtra !== "number") falta(ship, "el precio del embalaje (ahora no se suma nada al de Packlink)");
-  if (empty(ship.zones)) avisos.push("  · Métodos de envío: no hay zonas (solo se usan si Packlink falla)");
 }
 
 // ---------- Campos que sobran y valores que dan error ----------
@@ -137,7 +136,7 @@ const FIELDS = {
   homePage: ["images", "drop", "seoImage"],
   shopPage: ["bannerImage", "bannerText", "seoImage"],
   encargosPage: ["title", "body", "images", "types", "email", "seoImage"],
-  shipping: [...SENDER, "boxLength", "boxWidth", "boxHeight", "boxContent", "countries", "packagingExtra", "roundUp", "zones"],
+  shipping: [...SENDER, "boxLength", "boxWidth", "boxHeight", "boxContent", "countries", "packagingExtra", "roundUp"],
 };
 const unsets = new Map(); // id → [campos]
 // Fotos: solo la foto y su recorte (la «descripción de la foto» ya no se usa).
@@ -209,8 +208,6 @@ for (const d of docs) {
   }
   if (d._type === "shipping") {
     if (d.senderEmail && !emailOk(d.senderEmail)) avisos.push(`  · Métodos de envío: el correo de recogida no es válido (${d.senderEmail})`);
-    if ((d.zones ?? []).length > 5) avisos.push("  · Métodos de envío: hay más de 5 zonas (Stripe admite 5)");
-    for (const z of d.zones ?? []) if (!(z.rates ?? []).length) avisos.push(`  · Métodos de envío: la zona «${z.name ?? "?"}» no tiene tramos de precio`);
   }
   if (d._type === "encargosPage" && d.email && !emailOk(d.email)) avisos.push(`  · Encargos: el correo de la tienda no es válido (${d.email})`);
 }

@@ -6,7 +6,7 @@ export const COUNTRIES: { value: string; title: string }[] = [
   ["SK", "Eslovaquia"], ["SI", "Eslovenia"], ["HR", "Croacia"], ["HU", "Hungría"], ["RO", "Rumanía"],
   ["BG", "Bulgaria"], ["GR", "Grecia"], ["CY", "Chipre"], ["MT", "Malta"], ["EE", "Estonia"],
   ["LV", "Letonia"], ["LT", "Lituania"], ["GB", "Reino Unido"], ["CH", "Suiza"], ["NO", "Noruega"],
-  ["AD", "Andorra"], ["US", "Estados Unidos"],
+  ["AD", "Andorra"],
 ].map(([value, title]) => ({ value, title }));
 
 /** Los 27 países de la Unión Europea y Reino Unido (la opción «de golpe» del Studio). */

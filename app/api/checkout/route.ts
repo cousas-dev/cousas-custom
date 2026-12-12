@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import type Stripe from "stripe";
-import { getHome, getShippingZones, isDropClosing, shippingPrice } from "@/lib/content";
+import { getHome, isDropClosing } from "@/lib/content";
 import { getHomeQuote, packlinkEnabled } from "@/lib/packlink";
 import { sanityWrite } from "@/lib/sanity/client";
 import { cleanDestination } from "@/lib/shop/destination";
@@ -127,46 +127,24 @@ export async function POST(request: Request) {
   }
 
   const lines = wanted.map((w) => ({ ...w, s: sellable.get(w.key)! }));
-  const subtotal = lines.reduce((n, l) => n + l.s.price * l.quantity, 0);
 
   const weightKg = lines.reduce((n, l) => n + l.s.weight * l.quantity, 0) / 1000;
   const units = lines.map((l) => ({ box: l.s.box, quantity: l.quantity }));
-  let options: { name: string; price: number; metadata: Record<string, string> }[];
-  let countries: string[];
-  const shipMeta: Record<string, string> = {};
 
+  // Envío con Packlink PRO: el de a domicilio al país y código postal del carrito. El precio se
+  // vuelve a pedir aquí (no se fía del navegador) y el pago solo admite direcciones de ese país.
+  if (!packlinkEnabled()) return fail("No se ha podido calcular el envío. Inténtalo de nuevo en unos minutos.", 503);
   const dest = await cleanDestination(body.shipping?.country, body.shipping?.zip);
-  // Destino del carrito no válido (país sin envío o código postal mal escrito): no se pasa al pago.
-  if (body.shipping && !dest && packlinkEnabled()) return fail("Revisa el envío: no hacemos envíos a ese país o el código postal no es válido.");
-  if (dest && packlinkEnabled()) {
-    // 1) Con Packlink PRO: el envío a domicilio al país y código postal del carrito. El precio se
-    //    vuelve a pedir aquí (no se fía del navegador) y el pago solo admite direcciones de ese país.
-    const quote = await getHomeQuote(dest.country, dest.zip, weightKg, units).catch((e) => {
-      console.error("[envío] Packlink no ha dado precio:", e);
-      return undefined;
-    });
-    if (quote === null) return fail("No hay envío a ese destino. Escríbenos y lo vemos.", 409);
-    if (!quote) return fail("No se ha podido calcular el envío. Inténtalo de nuevo en unos minutos.", 502);
-    options = [{ name: `A domicilio · ${quote.carrier}`, price: quote.price, metadata: { packlink: quote.serviceId } }];
-    countries = [dest.country];
-    shipMeta.packlink_service = quote.serviceId;
-    shipMeta.ship_zip = dest.zip;
-  } else {
-    // 2) Sin Packlink: envío según el peso (Studio → Métodos de envío), como las tarifas por peso
-    //    de WooCommerce. En el pago de Stripe, el cliente elige su zona entre las que admiten ese
-    //    peso (como mucho 5). Si elige una que no es la de su país, el panel de pedidos lo avisa.
-    const zones = await getShippingZones();
-    if (!zones.length) return fail("No hay envíos configurados.", 500);
-    const byZone = zones
-      .map((z) => ({ zone: z, price: shippingPrice(z, weightKg, subtotal) }))
-      .filter((o): o is { zone: (typeof zones)[number]; price: number } => o.price !== null)
-      .slice(0, 5);
-    if (!byZone.length) {
-      return fail("Este pedido pesa demasiado para enviarlo con las tarifas de la tienda. Escríbenos y lo vemos.", 409);
-    }
-    options = byZone.map(({ zone, price }) => ({ name: zone.name, price, metadata: { zone: zone.key } }));
-    countries = [...new Set(byZone.flatMap((o) => o.zone.countries))];
-  }
+  if (!dest) return fail("Revisa el envío: no hacemos envíos a ese país o el código postal no es válido.");
+  const quote = await getHomeQuote(dest.country, dest.zip, weightKg, units).catch((e) => {
+    console.error("[envío] Packlink no ha dado precio:", e);
+    return undefined;
+  });
+  if (quote === null) return fail("No hay envío a ese destino. Escríbenos y lo vemos.", 409);
+  if (!quote) return fail("No se ha podido calcular el envío. Inténtalo de nuevo en unos minutos.", 502);
+  const options = [{ name: `A domicilio · ${quote.carrier}`, price: quote.price, metadata: { packlink: quote.serviceId } }];
+  const countries = [dest.country];
+  const shipMeta: Record<string, string> = { packlink_service: quote.serviceId, ship_zip: dest.zip };
   // Al pagar, el envío se crea solo en Packlink PRO como borrador (app/api/stripe/webhook).
   const number = orderNumber();
   const expiresAt = Math.floor(Date.now() / 1000) + STRIPE_MINUTES * 60;
@@ -193,7 +171,7 @@ export async function POST(request: Request) {
           },
         },
       })),
-      // Solo direcciones de los países de las zonas que admiten el pedido.
+      // Solo direcciones del país del carrito.
       shipping_address_collection: {
         allowed_countries: countries as Stripe.Checkout.SessionCreateParams.ShippingAddressCollection.AllowedCountry[],
       },

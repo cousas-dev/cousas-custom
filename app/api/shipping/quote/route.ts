@@ -7,8 +7,7 @@ import { cartPackage, cleanDestination } from "@/lib/shop/destination";
  * Precio del envío a domicilio del carrito para un país y código postal (Packlink PRO + embalaje).
  * Respuestas: { quote } con el precio; { closed: true } si no se envía a ese país; { none: true }
  * si Packlink no llega a ese destino; error 400 «Revisa el código postal.» si el código no tiene el
- * formato del país o Packlink no lo acepta; o { fallback: true } sin Packlink (o si no responde):
- * el envío se elige entonces en el pago.
+ * formato del país o Packlink no lo acepta; o un error 503 si Packlink no está conectado o no responde.
  */
 const allow = createRateLimit(40, 10 * 60 * 1000);
 
@@ -20,7 +19,8 @@ export async function POST(request: Request) {
   if (!(await getShipCountries()).includes(country)) return Response.json({ closed: true });
   const dest = await cleanDestination(body.country, body.zip);
   if (!dest) return Response.json({ error: "Revisa el código postal." }, { status: 400 });
-  if (!packlinkEnabled()) return Response.json({ fallback: true });
+  const unavailable = () => Response.json({ error: "No se ha podido calcular el envío. Inténtalo de nuevo en unos minutos." }, { status: 503 });
+  if (!packlinkEnabled()) return unavailable();
   try {
     const pkg = await cartPackage(body.items);
     const quote = await getHomeQuote(dest.country, dest.zip, pkg.weightKg, pkg.units);
@@ -32,6 +32,6 @@ export async function POST(request: Request) {
       return Response.json({ error: "Revisa el código postal." }, { status: 400 });
     }
     console.error("[envío] Packlink no ha dado precio:", e);
-    return Response.json({ fallback: true });
+    return unavailable();
   }
 }

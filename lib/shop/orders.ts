@@ -26,8 +26,6 @@ export type OrderView = {
   /** Lo comprado, «clave:unidades» (para devolver las piezas al stock). */
   itemKeys: string;
   shippingName: string;
-  /** Zona de envío elegida en el pago (su clave en Studio → Métodos de envío). */
-  shippingZoneKey: string;
   /** Envío con precio de Packlink: servicio y código postal con los que se calculó en el carrito. */
   packlinkService: string;
   quotedZip: string;
@@ -39,7 +37,7 @@ export type OrderView = {
   /** Estados ya avisados por correo al cliente. */
   notified: string[];
   note: string;
-  /** Servicio de Packlink y punto de recogida elegidos en el carrito (vacíos: envío por zonas). */
+  /** Servicio de Packlink y punto de recogida elegidos en el carrito (vacíos en pedidos muy antiguos). */
   /** Envío creado en Packlink PRO (su referencia), o "". */
   packlinkRef: string;
   /** Último error al crear el envío en Packlink, o "". */
@@ -95,9 +93,8 @@ export function toOrderView(s: Stripe.Checkout.Session): OrderView {
       };
     }),
     itemKeys: s.metadata?.items ?? "",
-    // La tarifa elegida en el pago (pedidos antiguos: la zona del carrito, en los metadatos).
-    shippingName: rate?.display_name ?? s.metadata?.zone ?? "",
-    shippingZoneKey: rate?.metadata?.zone ?? "",
+    // La tarifa del envío en el pago.
+    shippingName: rate?.display_name ?? "",
     packlinkService: s.metadata?.packlink_service ?? "",
     quotedZip: s.metadata?.ship_zip ?? "",
     shippingTotal: (s.shipping_cost?.amount_total ?? 0) / 100,

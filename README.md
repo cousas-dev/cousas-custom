@@ -49,7 +49,7 @@ Pagos: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 ## Cómo funciona una compra
 
 1. El carrito se guarda en el navegador. El cliente pone país y código postal y ve el precio a
-   domicilio de Packlink (+ embalaje). Sin Packlink, el envío se elige en Stripe por zonas y peso.
+   domicilio de Packlink (+ embalaje). Si Packlink no responde, se avisa y no se puede pagar.
 2. «Checkout» (`app/api/checkout`): vuelve a leer precios, stock y envío, crea el pago en Stripe y
    aparta las piezas mientras se paga (solo cuenta si otra persona intenta pagar la misma pieza).
 3. Pagado → `app/api/stripe/webhook`: resta stock, crea el borrador en Packlink y manda los correos.

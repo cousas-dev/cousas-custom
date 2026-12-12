@@ -35,7 +35,6 @@ const FORMATS: Record<string, RegExp> = {
   CH: /^\d{4}$/,
   NO: /^\d{4}$/,
   AD: /^(AD)?\d{3}$/,
-  US: /^\d{5}(-\d{4})?$/,
 };
 
 /** Código postal en mayúsculas y con los espacios justos. */

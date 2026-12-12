@@ -1,5 +1,4 @@
 import type Stripe from "stripe";
-import { getShippingZones } from "@/lib/content";
 import { sendCustomerStatus, sendShopNewOrder } from "@/lib/emails/orders";
 import { createPacklinkDraft, packlinkEnabled } from "@/lib/packlink";
 import { getOrderFromSession, updateOrderMeta } from "@/lib/shop/orders";
@@ -56,21 +55,13 @@ async function completeOrder(sessionId: string) {
   // 1) Stock, estado y reserva.
   if (!pi.metadata.stock_done) {
     await adjustStock(order.itemKeys, -1);
-    // La zona de envío la elige el cliente en el pago: si no es la de su país (p. ej. «España»
-    // con una dirección de Francia), se avisa en la nota del pedido para revisarlo.
-    const zones = await getShippingZones().catch(() => []);
-    const zone = zones.find((z) => z.key === order.shippingZoneKey);
-    const country = order.address?.country ?? "";
-    const mismatch = zone && country && !zone.countries.includes(country);
     // Con Packlink, el precio se calculó en el carrito con un código postal: si en el pago puso
     // otro (p. ej. de Baleares o Canarias), el envío puede costar distinto.
     const norm = (z: string) => z.replace(/\s+/g, "").toUpperCase();
     const zipChanged = order.quotedZip && order.address?.postalCode && norm(order.quotedZip) !== norm(order.address.postalCode);
-    const note = mismatch
-      ? `Atención: ha elegido el envío «${zone.name}», pero la dirección es de ${country}. Revisa el importe del envío antes de enviarlo.`
-      : zipChanged
-        ? `Atención: el envío se calculó para el código postal ${order.quotedZip}, pero la dirección es del ${order.address!.postalCode}. Revisa el precio en Packlink antes de enviarlo.`
-        : "";
+    const note = zipChanged
+      ? `Atención: el envío se calculó para el código postal ${order.quotedZip}, pero la dirección es del ${order.address!.postalCode}. Revisa el precio en Packlink antes de enviarlo.`
+      : "";
     if (note) order.note = note;
     await updateOrderMeta(order, { order_status: "paid", stock_done: "1", ...(note ? { note } : {}) });
   }

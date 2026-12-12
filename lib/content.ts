@@ -25,15 +25,6 @@ function contentCache() {
   cacheTag("content");
 }
 
-/** Zona de envío (Studio → Métodos de envío): países y precio por tramos de peso (kg). */
-export type ShippingZone = {
-  key: string;
-  name: string;
-  countries: string[];
-  rates: { upTo: number; price: number }[];
-  freeFrom: number | null;
-};
-
 const PACKLINK_FIELDS = [
   "senderName", "senderSurname", "senderCompany", "senderStreet", "senderZip", "senderCity", "senderPhone", "senderEmail",
   "boxLength", "boxWidth", "boxHeight", "boxContent", "packagingExtra", "roundUp",
@@ -44,7 +35,7 @@ type Raw = {
   home: { images: SanityImage[] | null; drop: { active?: boolean; name?: string; date?: string; description?: string } | null; seo: SanityImage | null } | null;
   tienda: { bannerImage: SanityImage | null; bannerText: PortableTextBlock[] | null; seo: SanityImage | null } | null;
   encargos: { images: SanityImage[] | null; types: string[] | null; email: string | null } | null;
-  shipping: ({ zones: { _key: string; name?: string; countries?: string[]; rates?: { upTo?: number; price?: number }[]; freeFrom?: number }[] | null; countries?: string[] | null } & Partial<Record<PacklinkField, string | number | boolean>>) | null;
+  shipping: ({ countries?: string[] | null } & Partial<Record<PacklinkField, string | number | boolean>>) | null;
 };
 
 /** Las páginas fijas del Studio (Home, Tienda, Encargos) y los métodos de envío, en una lectura. */
@@ -55,7 +46,7 @@ async function getSettings(): Promise<Raw> {
     "home": *[_id == "home"][0]{ "images": images[]${IMAGE}, drop, "seo": seoImage${IMAGE} },
     "tienda": *[_id == "tienda"][0]{ "bannerImage": bannerImage${IMAGE}, bannerText, "seo": seoImage${IMAGE} },
     "encargos": *[_id == "encargos"][0]{ "images": images[]${IMAGE}, types, email },
-    "shipping": *[_id == "shipping"][0]{ zones, countries, ${PACKLINK_FIELDS.join(", ")} }
+    "shipping": *[_id == "shipping"][0]{ countries, ${PACKLINK_FIELDS.join(", ")} }
   }`);
 }
 
@@ -113,10 +104,6 @@ export async function getShopEmail(): Promise<string | null> {
 }
 
 /**
- * Zonas de envío (Studio → Métodos de envío). Sin ninguna, no se puede pagar (el pago avisa de que
- * no hay envíos configurados): mejor eso que cobrar un envío inventado.
- */
-/**
  * Países a los que se envía con Packlink (Studio → Métodos de envío → «Países de envío»), en el
  * orden de la lista de la tienda. Sin marcar ninguno: toda la UE y Reino Unido.
  */
@@ -124,31 +111,6 @@ export async function getShipCountries(): Promise<string[]> {
   const chosen = new Set(((await getSettings()).shipping?.countries ?? []).map((c) => String(c).toUpperCase()));
   const list = COUNTRIES.map((c) => c.value).filter((c) => chosen.has(c));
   return list.length ? list : EU_UK;
-}
-
-export async function getShippingZones(): Promise<ShippingZone[]> {
-  const zones = (await getSettings()).shipping?.zones ?? [];
-  return zones
-    .map((z) => ({
-      key: z._key,
-      name: z.name ?? "",
-      countries: (z.countries ?? []).map((c) => c.trim().toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c)),
-      rates: (z.rates ?? [])
-        .filter((r): r is { upTo: number; price: number } => typeof r.upTo === "number" && typeof r.price === "number")
-        .sort((x, y) => x.upTo - y.upTo),
-      freeFrom: typeof z.freeFrom === "number" ? z.freeFrom : null,
-    }))
-    .filter((z) => z.name && z.countries.length && z.rates.length);
-}
-
-/**
- * Precio del envío de una zona para un pedido: el del primer tramo cuyo «hasta» admite el peso (kg);
- * gratis si el importe llega a «gratis a partir de». null: la zona no admite ese peso.
- */
-export function shippingPrice(zone: ShippingZone, weightKg: number, subtotal: number): number | null {
-  const rate = zone.rates.find((r) => weightKg <= r.upTo);
-  if (!rate) return null;
-  return zone.freeFrom !== null && subtotal >= zone.freeFrom ? 0 : rate.price;
 }
 
 /** Datos de Packlink PRO (Studio → Métodos de envío): dirección de recogida y paquete por defecto. */
