@@ -30,7 +30,7 @@ export async function sendShopNewOrder(o: OrderView) {
       store: false,
       footer: false,
       content:
-        (o.note ? section("Atención", p(escapeHtml(o.note))) : "") +
+        (o.note ? section(p(escapeHtml(o.note))) : "") +
         orderTable(o) +
         customerBlock(o, { phone: o.phone, email: o.email }),
     }),

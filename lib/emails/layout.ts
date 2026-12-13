@@ -53,10 +53,9 @@ function button(href: string, label: string) {
 </td></tr></table>`;
 }
 
-/** Sección con su título («Resumen del pedido», «Información del cliente»…). */
-export function section(title: string, html: string) {
+/** Bloque del correo (el resumen del pedido, los datos del cliente…), sin título, separado del anterior. */
+export function section(html: string) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:56px 0 0;">
-  <tr><td align="center" style="padding:0 0 20px;text-align:center;"><h2 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h2></td></tr>
   <tr><td style="padding:0;">${html}</td></tr>
 </table>`;
 }
@@ -219,7 +218,6 @@ export function orderTable(order: OrderView) {
   </td>
 </tr></table>`;
   return section(
-    "Resumen del pedido",
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${totals}`,
   );
 }
@@ -241,7 +239,6 @@ export function customerBlock(order: OrderView, extra: { phone?: string; email?:
   const col = (title: string, html: string) =>
     `<td class="col" width="50%" style="padding:0 16px 0 0;vertical-align:top;">${p(title, `color:${ITEM};padding-bottom:4px;`)}${muted(html)}</td>`;
   return section(
-    "Información del cliente",
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${address ? col("Dirección de envío", address) : ""}${col("Método de envío", shipping)}</tr></table>`,
   );
 }
