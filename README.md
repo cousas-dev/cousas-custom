@@ -15,8 +15,8 @@
 - **Variables de entorno** (Vercel → Settings → Environment Variables → Production): todas las de
   `.env.example`. `SITE_URL` = `https://www.cousas.eu` (con `www`: los webhooks no siguen
   redirecciones). Tras cambiar una variable, **Redeploy** (las `NEXT_PUBLIC_…` se meten al construir).
-- **Web en privado** mientras se prueba: `SITE_PASSWORD` con una contraseña (el navegador la pide;
-  el usuario da igual) y nada se indexa (ver `proxy.ts` y `app/robots.ts`). Para abrir la web al
+- **Web en privado** mientras se prueba: `SITE_PASSWORD` con una contraseña (se pide en la página
+  `/acceso`, con la estética de la web; se recuerda 30 días) y nada se indexa (ver `proxy.ts` y `app/robots.ts`). Para abrir la web al
   público: borrar `SITE_PASSWORD` y Redeploy. Después, dar de alta la web en Google Search Console.
 - **Facturas de Stripe**: `STRIPE_INVOICES=1` (0,4 % por compra). Sin la variable, no se generan.
 - **Webhooks** (siempre con `www`):
