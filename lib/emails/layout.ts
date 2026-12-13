@@ -7,10 +7,10 @@ import type { OrderView } from "@/lib/shop/orders";
  * Diseño de los correos, con la estructura de los de Shopify y la estética de la web: el fondo crema,
  * Paragon (Georgia donde no se puede cargar), los tamaños de la web (texto a 12 px y títulos a 13 px,
  * sin negritas), texto negro y gris para lo secundario y líneas negras al 15 %.
- * - Arriba, el logo a la izquierda y el número de pedido a la derecha. Debajo, el título y el texto
- *   (alineados a la izquierda), el botón negro de la acción principal y «o Visita la tienda».
+ * - Todo centrado arriba: el logo, el título, el número de pedido, el texto, el botón negro de la
+ *   acción principal y «o Visita la tienda».
  * - «Resumen del pedido»: cada pieza con su miniatura, «Nombre × unidades», el color debajo y el
- *   precio a la derecha, separadas por líneas finas grises; debajo, a la derecha, subtotal, envío, IVA
+ *   precio a la derecha, separadas por líneas finas grises; debajo, a todo el ancho, subtotal, envío, IVA
  *   y el total.
  * - «Información del cliente»: dirección y método de envío, en dos columnas (en móvil, una debajo de otra).
  * - Abajo, una línea a todo el ancho y «Si tienes cualquier duda, responde a este correo».
@@ -48,7 +48,7 @@ function assetsUrl(site: string) {
 
 /** Botón negro con el texto blanco. */
 function button(href: string, label: string) {
-  return `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${TEXT};vertical-align:middle;">
+  return `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr><td style="background:${TEXT};vertical-align:middle;">
   <a href="${escapeHtml(href)}" style="${font}display:inline-block;padding:10px 15px;color:#ffffff;font-size:12px;line-height:19px;white-space:nowrap;text-decoration:none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
@@ -56,7 +56,7 @@ function button(href: string, label: string) {
 /** Sección con su título («Resumen del pedido», «Información del cliente»…). */
 export function section(title: string, html: string) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:56px 0 0;">
-  <tr><td style="padding:0 0 20px;"><h2 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h2></td></tr>
+  <tr><td align="center" style="padding:0 0 20px;text-align:center;"><h2 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h2></td></tr>
   <tr><td style="padding:0;">${html}</td></tr>
 </table>`;
 }
@@ -101,20 +101,17 @@ export function layout({
   const logo = `${assetsUrl(site)}/logo-email.png`;
   const storeLink = `<a href="${site}" style="${font}color:${TEXT};font-size:12px;line-height:19px;text-decoration:none;">Visita la tienda</a>`;
   const buttons = action
-    ? `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+    ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;"><tr>
   <td style="vertical-align:middle;">${button(action.href, action.label)}</td>
   ${store ? `<td style="padding:0 0 0 10px;vertical-align:middle;white-space:nowrap;${font}color:${TEXT};font-size:12px;line-height:19px;">o&nbsp;${storeLink}</td>` : ""}
 </tr></table>`
     : store
       ? button(site, "Visita la tienda")
       : "";
-  const head =
-    withLogo || number
-      ? `<tr><td style="padding:0 0 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-  <td style="vertical-align:middle;">${withLogo ? `<a href="${site}" style="text-decoration:none;"><img src="${logo}" width="110" alt="Cousas" style="display:block;width:110px;height:auto;border:0;"></a>` : ""}</td>
-  <td align="right" style="vertical-align:middle;${font}color:${MUTED};font-size:12px;line-height:19px;text-transform:uppercase;letter-spacing:0.02em;">${number ? `Pedido nº ${escapeHtml(number)}` : ""}</td>
-</tr></table></td></tr>`
-      : "";
+  // Todo centrado: el logo arriba; debajo el título, el número de pedido, el texto y los botones.
+  const head = withLogo
+    ? `<tr><td align="center" style="padding:0 0 40px;"><a href="${site}" style="text-decoration:none;"><img src="${logo}" width="110" alt="Cousas" style="display:block;margin:0 auto;width:110px;height:auto;border:0;"></a></td></tr>`
+    : "";
   const contactLine = `Si tienes cualquier duda, responde a este correo${contact ? ` o escríbenos a <a href="mailto:${escapeHtml(contact)}" style="color:${TEXT};text-decoration:none;">${escapeHtml(contact)}</a>` : ""}.`;
   return `<!doctype html>
 <html lang="es">
@@ -139,17 +136,18 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
   <tr><td align="center" style="padding:40px 20px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
       ${head}
-      <tr><td style="padding:0 0 10px;"><h1 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h1></td></tr>
-      ${intro ? `<tr><td>${muted(intro)}</td></tr>` : ""}
-      ${buttons ? `<tr><td style="padding:28px 0 0;">${buttons}</td></tr>` : ""}
-      ${extra ? `<tr><td style="padding:20px 0 0;">${extra}</td></tr>` : ""}
+      <tr><td align="center" style="padding:0 0 10px;text-align:center;"><h1 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h1></td></tr>
+      ${number ? `<tr><td align="center" style="padding:0 0 10px;">${muted(`Pedido nº ${escapeHtml(number)}`, "text-align:center;")}</td></tr>` : ""}
+      ${intro ? `<tr><td align="center">${muted(intro, "text-align:center;")}</td></tr>` : ""}
+      ${buttons ? `<tr><td align="center" style="padding:28px 0 0;">${buttons}</td></tr>` : ""}
+      ${extra ? `<tr><td align="center" style="padding:20px 0 0;text-align:center;">${extra}</td></tr>` : ""}
       <tr><td style="padding:0 0 56px;">${content}</td></tr>
     </table>
   </td></tr>
   ${
     footer
       ? `<tr><td style="border-top:${LINE};padding:36px 20px 48px;" align="center">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td>${muted(contactLine)}</td></tr></table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td align="center">${muted(contactLine, "text-align:center;")}</td></tr></table>
   </td></tr>`
       : ""
   }
@@ -165,7 +163,7 @@ const vatIncluded = (total: number) => Math.round((total - total / (1 + VAT_RATE
 
 /**
  * «Resumen del pedido»: cada pieza con su miniatura (60 × 80, en 3:4), «Nombre × unidades», el color debajo y
- * el precio a la derecha, separadas por líneas finas; debajo, a la derecha, subtotal, envío, el IVA
+ * el precio a la derecha, separadas por líneas finas; debajo, a todo el ancho, subtotal, envío, el IVA
  * que va incluido y el total (el IVA solo en los correos; en la web no se muestra).
  */
 /**
@@ -205,9 +203,8 @@ export function orderTable(order: OrderView) {
   <td style="padding:4px 0;">${muted(label)}</td>
   <td align="right" style="padding:4px 0;text-align:right;white-space:nowrap;">${p(value, `color:${ITEM};`)}</td>
 </tr>`;
-  // Importes: un bloque a la derecha (desde la mitad), como en Shopify.
+  // Importes: a todo el ancho (el concepto a la izquierda y el importe a la derecha).
   const totals = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:${LINE};"><tr>
-  <td width="40%"></td>
   <td style="padding:20px 0 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       ${line("Subtotal", formatMoney(subtotal, "EUR"))}

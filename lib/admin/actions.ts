@@ -37,7 +37,12 @@ export async function login(prev: LoginState, form: FormData): Promise<LoginStat
     valid = checkPassword(String(form.get("password") ?? "").slice(0, 200));
   } catch (e) {
     console.error("[admin]", e);
-    return { error: "El panel no está configurado (falta ADMIN_PASSWORD o ADMIN_SESSION_SECRET).", attempt };
+    // El motivo exacto (falta la variable o es demasiado corta), para arreglarlo en el hosting.
+    const why = e instanceof Error ? e.message : "";
+    return {
+      error: `El panel no está configurado: ${why || "revisa ADMIN_PASSWORD (12 caracteres o más) y ADMIN_SESSION_SECRET (32 o más)."}`,
+      attempt,
+    };
   }
   if (!valid) {
     failed.set(ip, [...recent, now]);
