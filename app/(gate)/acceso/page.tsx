@@ -3,7 +3,7 @@ import { AccessForm } from "./AccessForm";
 
 /**
  * Web en privado (SITE_PASSWORD, ver proxy.ts): el logo arriba, en el sitio de la cabecera, y en el
- * centro de la pantalla «Web en preparación» y la contraseña, con los campos de la web (texto y una
+ * centro de la pantalla la contraseña, con los campos de la web (texto y una
  * línea fina debajo) y «→ Entrar».
  */
 export default function AccessPage() {
@@ -15,7 +15,7 @@ export default function AccessPage() {
       </div>
       <div className="absolute inset-0 flex items-center justify-center px-[var(--margin)]">
         <div className="grid w-full max-w-[var(--w2)] gap-[30px] max-lg:max-w-[var(--w4)]">
-          <h1 className="text-center">Web en preparación</h1>
+          <h1 className="sr-only">Acceso</h1>
           <Suspense fallback={null}>
             <AccessForm />
           </Suspense>
