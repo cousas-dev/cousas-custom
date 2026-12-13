@@ -40,7 +40,9 @@ export async function sendEmail(msg: {
   attachments?: Attachment[];
 }): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
+  // Sin espacios ni comillas sobrantes alrededor (al pegarlo en el hosting es fácil que se cuelen,
+  // y Resend rechaza el remitente).
+  const from = process.env.EMAIL_FROM?.trim().replace(/^["']|["']$/g, "").trim();
   if (!key || !from) {
     console.warn("[correo] Sin RESEND_API_KEY o EMAIL_FROM: no se envía «%s».", msg.subject);
     return false;
