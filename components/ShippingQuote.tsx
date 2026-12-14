@@ -9,16 +9,15 @@ import { validZip } from "@/lib/postcodes";
  * Envío en el carrito lateral: país y código postal, y el precio a domicilio de Packlink PRO (el
  * más barato, más embalaje) en cuanto se escribe el código. El pago de Stripe usa ese mismo
  * destino y precio. Si Packlink no responde, se avisa y no se puede pagar hasta que dé precio.
- * Debajo, un código de envío gratis (Studio → Métodos de envío): si vale, el envío sale «Gratis».
  */
-export type ShippingState = { kind: "quote"; country: string; zip: string; price: number; code?: string } | null;
+export type ShippingState = { kind: "quote"; country: string; zip: string; price: number } | null;
 
-type Quote = { carrier: string; price: number; transitHours: number | null; free?: boolean };
+type Quote = { carrier: string; price: number; transitHours: number | null };
 type Status =
   | { kind: "idle" }
   | { kind: "typing" }
   | { kind: "loading" }
-  | { kind: "quote"; country: string; zip: string; quote: Quote; code: string; codeInvalid: boolean }
+  | { kind: "quote"; country: string; zip: string; quote: Quote }
   | { kind: "none" }
   | { kind: "closed" }
   | { kind: "badZip" }
@@ -52,7 +51,6 @@ export function ShippingQuote({
     countries.includes(initial.country) ? initial.country : countries.includes("ES") ? "ES" : (countries[0] ?? "ES"),
   );
   const [zip, setZip] = useState(initial.zip);
-  const [code, setCode] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const itemsKey = items.map((i) => `${i.key}:${i.quantity}`).join(",");
 
@@ -72,12 +70,12 @@ export function ShippingQuote({
         const res = await fetch("/api/shipping/quote", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ country, zip: z, items, code: code.trim() || undefined }),
+          body: JSON.stringify({ country, zip: z, items }),
           signal: ctrl.signal,
         });
-        const data = (await res.json().catch(() => ({}))) as { quote?: Quote; closed?: boolean; none?: boolean; codeInvalid?: boolean; error?: string };
+        const data = (await res.json().catch(() => ({}))) as { quote?: Quote; closed?: boolean; none?: boolean; error?: string };
         if (data.quote) {
-          setStatus({ kind: "quote", country, zip: z, quote: data.quote, code: data.quote.free ? code.trim() : "", codeInvalid: !!data.codeInvalid });
+          setStatus({ kind: "quote", country, zip: z, quote: data.quote });
           try {
             localStorage.setItem(STORE_KEY, JSON.stringify({ country, zip: z }));
           } catch {}
@@ -94,11 +92,11 @@ export function ShippingQuote({
       ctrl.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [country, zip, itemsKey, code]);
+  }, [country, zip, itemsKey]);
 
   useEffect(() => {
     if (status.kind === "quote")
-      onChange({ kind: "quote", country: status.country, zip: status.zip, price: status.quote.price, ...(status.code ? { code: status.code } : {}) });
+      onChange({ kind: "quote", country: status.country, zip: status.zip, price: status.quote.price });
     else onChange(null);
   }, [status, onChange]);
 
@@ -152,33 +150,13 @@ export function ShippingQuote({
         {status.kind === "quote" && (
           <>
             <p>Envío a domicilio · {[status.quote.carrier, days(status.quote.transitHours)].filter(Boolean).join(", ")}</p>
-            <p className="shrink-0">{status.quote.free ? "Gratis" : formatMoney(status.quote.price, currency)}</p>
+            <p className="shrink-0">{formatMoney(status.quote.price, currency)}</p>
           </>
         )}
         {status.kind === "none" && <p>No hay envío a ese destino. Escríbenos y lo vemos.</p>}
         {status.kind === "closed" && <p>Por ahora no hacemos envíos a {COUNTRIES.find((c) => c.value === country)?.title ?? "ese país"}.</p>}
         {status.kind === "badZip" && <p className="text-[var(--error)]">Revisa el código postal.</p>}
         {status.kind === "error" && <p className="text-[var(--error)]">{status.message}</p>}
-      </div>
-      {/* Código de envío gratis: se comprueba al escribirlo (con el precio del envío). */}
-      <div className="grid gap-[6px]">
-        <input
-          aria-label="Código de envío gratis"
-          placeholder="Código de envío gratis"
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          value={code}
-          maxLength={40}
-          onChange={(e) => {
-            setCode(e.target.value);
-            if (zip.trim().length >= 3) setStatus({ kind: "typing" });
-          }}
-          aria-invalid={(status.kind === "quote" && status.codeInvalid) || undefined}
-          className={`${field} uppercase placeholder:normal-case`}
-        />
-        {status.kind === "quote" && status.codeInvalid && <p className="text-[var(--error)]">Este código no es válido o ha caducado.</p>}
-        {status.kind === "quote" && status.quote.free && <p>Código aplicado: envío gratis.</p>}
       </div>
     </div>
   );

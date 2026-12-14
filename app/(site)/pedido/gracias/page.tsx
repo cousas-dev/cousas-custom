@@ -4,6 +4,7 @@ import { ClearCart } from "@/components/ClearCart";
 import { OrderSummary } from "@/components/OrderSummary";
 import { ArrowLink } from "@/components/Arrow";
 import { getRecentOrder } from "@/lib/shop/orders";
+import { getDemoOrder, isDemoOrder } from "@/lib/shop/demo-order";
 
 export const metadata: Metadata = {
   title: "Gracias por tu pedido",
@@ -22,12 +23,12 @@ function first(value: string | string[] | undefined) {
  * izquierda (columnas 2-4) las piezas, el envío y el total; las columnas 5-6, de respiro; a la derecha
  * (7-9) el título, el mensaje, los datos del pedido y «→ Seguir comprando». Móvil: todo seguido y «→ Seguir
  * comprando» al final del todo.
- * Bloques separados 50 px.
+ * Bloques separados 50 px. El bloque, como mucho 1400 px de ancho (centrado).
  */
 function Layout({ title, children, summary }: { title: string; children: React.ReactNode; summary?: React.ReactNode }) {
   return (
     <div className="page-grid page-top">
-      <div className="col-span-6 grid content-center gap-y-[50px] lg:col-span-8 lg:col-start-2 lg:-mt-[calc(var(--header-h)+30px)] lg:min-h-svh lg:grid-cols-8 lg:items-start lg:gap-x-[var(--gutter)] lg:py-[calc(var(--header-h)+50px)]">
+      <div className="col-span-6 grid w-full max-w-[1400px] content-center justify-self-center gap-y-[50px] lg:col-span-8 lg:col-start-2 lg:-mt-[calc(var(--header-h)+30px)] lg:min-h-svh lg:grid-cols-8 lg:items-start lg:gap-x-[var(--gutter)] lg:py-[calc(var(--header-h)+50px)]">
         {/* Móvil (contents): lo de la izquierda pasa a ser parte de la lista de bloques, así
             «→ Seguir comprando» (order-last) va al final del todo, después de las piezas. */}
         <div className={`contents lg:col-span-3 lg:row-start-1 lg:grid lg:gap-[50px] ${summary ? "lg:col-start-6" : ""}`}>
@@ -50,7 +51,10 @@ function Layout({ title, children, summary }: { title: string; children: React.R
 async function Thanks({ searchParams }: { searchParams: PageProps<"/pedido/gracias">["searchParams"] }) {
   const params = await searchParams;
   // El detalle (nombre, dirección…) solo los 3 primeros días; después, el texto general.
-  const order = await getRecentOrder(first(params.session_id));
+  // ?session_id=demo: pedido de ejemplo (fuera de producción) y sin vaciar el carrito.
+  const sessionId = first(params.session_id);
+  const demo = isDemoOrder(sessionId);
+  const order = demo ? await getDemoOrder() : await getRecentOrder(sessionId);
 
   if (!order) {
     return (
@@ -66,7 +70,7 @@ async function Thanks({ searchParams }: { searchParams: PageProps<"/pedido/graci
 
   return (
     <Layout title={`Gracias${order.firstName ? `, ${order.firstName}` : ""}`} summary={<OrderSummary order={order} />}>
-      <ClearCart />
+      {!demo && <ClearCart />}
       <div className="grid gap-[15px]">
         <p>
           {order.paid

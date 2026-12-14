@@ -35,7 +35,7 @@ type Raw = {
   home: { images: SanityImage[] | null; drop: { active?: boolean; name?: string; date?: string; description?: string } | null; seo: SanityImage | null } | null;
   tienda: { bannerImage: SanityImage | null; bannerText: PortableTextBlock[] | null; seo: SanityImage | null } | null;
   encargos: { images: SanityImage[] | null; types: string[] | null; email: string | null } | null;
-  shipping: ({ countries?: string[] | null; freeShippingCodes?: { code?: string; expires?: string; active?: boolean }[] | null } & Partial<Record<PacklinkField, string | number | boolean>>) | null;
+  shipping: ({ countries?: string[] | null } & Partial<Record<PacklinkField, string | number | boolean>>) | null;
 };
 
 /** Las páginas fijas del Studio (Home, Tienda, Encargos) y los métodos de envío, en una lectura. */
@@ -46,7 +46,7 @@ async function getSettings(): Promise<Raw> {
     "home": *[_id == "home"][0]{ "images": images[]${IMAGE}, drop, "seo": seoImage${IMAGE} },
     "tienda": *[_id == "tienda"][0]{ "bannerImage": bannerImage${IMAGE}, bannerText, "seo": seoImage${IMAGE} },
     "encargos": *[_id == "encargos"][0]{ "images": images[]${IMAGE}, types, email },
-    "shipping": *[_id == "shipping"][0]{ countries, freeShippingCodes, ${PACKLINK_FIELDS.join(", ")} }
+    "shipping": *[_id == "shipping"][0]{ countries, ${PACKLINK_FIELDS.join(", ")} }
   }`);
 }
 
@@ -107,23 +107,6 @@ export async function getShopEmail(): Promise<string | null> {
  * Países a los que se envía con Packlink (Studio → Métodos de envío → «Países de envío»), en el
  * orden de la lista de la tienda. Sin marcar ninguno: toda la UE y Reino Unido.
  */
-/** Código tal y como se compara: sin espacios y en mayúsculas («envio gratis» = «ENVIOGRATIS»). */
-export const normalizeCode = (code: unknown) => (typeof code === "string" ? code.replace(/\s+/g, "").toUpperCase().slice(0, 40) : "");
-
-/**
- * ¿Es un código de envío gratis válido ahora (Studio → Métodos de envío → «Códigos de envío
- * gratis»)? Activo y sin caducar (la fecha de caducidad cuenta entera, hora de España). Devuelve el
- * código normalizado, o "" si no vale.
- */
-export async function validFreeShippingCode(code: unknown): Promise<string> {
-  const c = normalizeCode(code);
-  if (!c) return "";
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()); // AAAA-MM-DD
-  const list = (await getSettings()).shipping?.freeShippingCodes ?? [];
-  const ok = list.some((x) => x.active !== false && normalizeCode(x.code) === c && (!x.expires || today <= x.expires));
-  return ok ? c : "";
-}
-
 export async function getShipCountries(): Promise<string[]> {
   const chosen = new Set(((await getSettings()).shipping?.countries ?? []).map((c) => String(c).toUpperCase()));
   const list = COUNTRIES.map((c) => c.value).filter((c) => chosen.has(c));

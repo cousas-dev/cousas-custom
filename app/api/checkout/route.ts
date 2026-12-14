@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import type Stripe from "stripe";
-import { getHome, isDropClosing, validFreeShippingCode } from "@/lib/content";
+import { getHome, isDropClosing } from "@/lib/content";
 import { getHomeQuote, packlinkEnabled } from "@/lib/packlink";
 import { sanityWrite } from "@/lib/sanity/client";
 import { cleanDestination } from "@/lib/shop/destination";
@@ -31,7 +31,7 @@ const STRIPE_MINUTES = 31; // lo que dura el pago en Stripe (pide al menos 30 mi
 type Body = {
   items?: { key?: string; quantity?: number }[];
   /** Destino del carrito (país y código postal), para el precio de Packlink. */
-  shipping?: { country?: string; zip?: string; code?: string };
+  shipping?: { country?: string; zip?: string };
 };
 const PENDING_COOKIE = "cousas_pago";
 // Cada pago aparta piezas: como mucho 8 pagos por IP cada 10 minutos, para que nadie pueda dejar
@@ -206,20 +206,11 @@ export async function POST(request: Request) {
       "No se ha podido calcular el envío. Inténtalo de nuevo en unos minutos.",
       502,
     );
-  // Código de envío gratis del carrito: se vuelve a comprobar aquí (no se fía del navegador).
-  const freeCode = await validFreeShippingCode(body.shipping?.code);
-  const options = [
-    {
-      name: `A domicilio · ${quote.carrier}`,
-      price: freeCode ? 0 : quote.price,
-      metadata: { packlink: quote.serviceId },
-    },
-  ];
+  const ship = { name: `A domicilio · ${quote.carrier}`, price: quote.price };
   const countries = [dest.country];
   const shipMeta: Record<string, string> = {
     packlink_service: quote.serviceId,
     ship_zip: dest.zip,
-    ...(freeCode ? { free_shipping_code: freeCode } : {}),
   };
   // Al pagar, el envío se crea solo en Packlink PRO como borrador (app/api/stripe/webhook).
   const number = orderNumber();
@@ -230,28 +221,22 @@ export async function POST(request: Request) {
   const site = siteUrl();
 
   // El envío va como una línea más del pedido (no como «opción de envío» de Stripe): así lleva su IVA
-  // y la factura de Stripe lo desglosa igual que el de las piezas. Gratis (código): sin línea.
-  const ship = options[0];
+  // y la factura de Stripe lo desglosa igual que el de las piezas.
   let session;
   try {
     const vat = [await vatRateId()];
-    const shipLine: Stripe.Checkout.SessionCreateParams.LineItem[] =
-      ship.price > 0
-        ? [
-            {
-              quantity: 1,
-              tax_rates: vat,
-              price_data: {
-                currency: "eur",
-                unit_amount: toCents(ship.price),
-                product_data: {
-                  name: `Envío: ${ship.name}`,
-                  metadata: { kind: "shipping" },
-                },
-              },
-            },
-          ]
-        : [];
+    const shipLine: Stripe.Checkout.SessionCreateParams.LineItem = {
+      quantity: 1,
+      tax_rates: vat,
+      price_data: {
+        currency: "eur",
+        unit_amount: toCents(ship.price),
+        product_data: {
+          name: `Envío: ${ship.name}`,
+          metadata: { kind: "shipping" },
+        },
+      },
+    };
     session = await stripe().checkout.sessions.create({
       mode: "payment",
       locale: "es",
@@ -277,7 +262,7 @@ export async function POST(request: Request) {
             },
           },
         })),
-        ...shipLine,
+        shipLine,
       ],
       // Solo direcciones del país del carrito.
       shipping_address_collection: {

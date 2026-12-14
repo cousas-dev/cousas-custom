@@ -16,7 +16,7 @@ export function OrderSummary({ order }: { order: OrderView }) {
   );
   return (
     <div className="grid gap-[50px]">
-      <ul className="grid gap-y-[var(--gutter)]">
+      <ul className="grid gap-y-[30px]">
         {order.items.map((item) => {
           return (
             <li key={item.id} className="grid grid-cols-6 gap-x-[var(--gutter)] lg:grid-cols-3">
