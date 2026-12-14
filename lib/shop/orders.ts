@@ -53,6 +53,13 @@ export type OrderView = {
 
 const META_STATUS = new Set(["paid", "shipped", "cancelled", "refunded"]);
 
+/** ¿Es la línea del envío? (producto con metadata kind=shipping; sin expandir, por su nombre). */
+function isShippingLine(li: Stripe.LineItem) {
+  const product = li.price?.product;
+  if (product && typeof product === "object" && "metadata" in product) return product.metadata?.kind === "shipping";
+  return (li.description ?? "").startsWith("Envío: ");
+}
+
 /** Un pago de Stripe Checkout (con `payment_intent` y, si se pidieron, `line_items`) → pedido. */
 export function toOrderView(s: Stripe.Checkout.Session): OrderView {
   const pi = typeof s.payment_intent === "object" ? s.payment_intent : null;
@@ -80,7 +87,8 @@ export function toOrderView(s: Stripe.Checkout.Session): OrderView {
     email: s.customer_details?.email ?? "",
     phone: s.customer_details?.phone ?? "",
     firstName: name.split(" ")[0] ?? "",
-    items: (s.line_items?.data ?? []).map((li) => {
+    // Las piezas (sin la línea del envío, que desde que lleva IVA va como una línea más).
+    items: (s.line_items?.data ?? []).filter((li) => !isShippingLine(li)).map((li) => {
       const product = li.price?.product;
       const p = product && typeof product === "object" && "images" in product ? product : null;
       const image = p?.images?.[0] ?? null;
@@ -96,11 +104,11 @@ export function toOrderView(s: Stripe.Checkout.Session): OrderView {
       };
     }),
     itemKeys: s.metadata?.items ?? "",
-    // La tarifa del envío en el pago.
-    shippingName: rate?.display_name ?? "",
+    // El envío: en la línea propia (con IVA, ver app/api/checkout) o, en pedidos de antes, la tarifa.
+    shippingName: s.metadata?.ship_name || rate?.display_name || "",
     packlinkService: s.metadata?.packlink_service ?? "",
     quotedZip: s.metadata?.ship_zip ?? "",
-    shippingTotal: (s.shipping_cost?.amount_total ?? 0) / 100,
+    shippingTotal: s.metadata?.ship_amount ? Number(s.metadata.ship_amount) / 100 : (s.shipping_cost?.amount_total ?? 0) / 100,
     discountTotal: (s.total_details?.amount_discount ?? 0) / 100,
     total: (s.amount_total ?? 0) / 100,
     refunded,
