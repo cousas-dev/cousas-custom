@@ -108,7 +108,7 @@ export function layout({
       : "";
   // Todo centrado: el logo arriba; debajo el título, el número de pedido, el texto y los botones.
   const head = withLogo
-    ? `<tr><td align="center" style="padding:0 0 40px;"><a href="${site}" style="text-decoration:none;"><img src="${logo}" width="110" alt="Cousas" style="display:block;margin:0 auto;width:110px;height:auto;border:0;"></a></td></tr>`
+    ? `<tr><td align="center" style="padding:0 0 40px;"><a href="${site}" style="text-decoration:none;"><img src="${logo}" width="80" alt="Cousas" style="display:block;margin:0 auto;width:80px;height:auto;border:0;"></a></td></tr>`
     : "";
   const contactLine = `Si tienes cualquier duda, responde a este correo${contact ? ` o escríbenos a <a href="mailto:${escapeHtml(contact)}" style="color:${TEXT};text-decoration:none;">${escapeHtml(contact)}</a>` : ""}.`;
   return `<!doctype html>
