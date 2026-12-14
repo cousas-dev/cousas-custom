@@ -10,7 +10,7 @@ export default function LoginPage() {
     <div className="grid min-h-svh place-items-center px-5">
       <div className="w-full max-w-[380px]">
         {/* eslint-disable-next-line @next/next/no-img-element -- SVG del logo */}
-        <img src="/logo-cousas-negro.svg" alt="Cousas" width={73} height={27} className="mx-auto mb-8 block h-[27px] w-[73px]" />
+        <img src="/logo-cousas-negro.svg" alt="Cousas" width={80} height={30} className="mx-auto mb-8 block h-auto w-[80px]" />
         {/* Sin título visible: el de la pestaña («Entrar – Cousas») basta. */}
         <h1 className="sr-only">Entrar</h1>
         <div className={`${ui.card} p-8`}>
