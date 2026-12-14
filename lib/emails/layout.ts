@@ -22,6 +22,8 @@ const MUTED = "#777777"; // solo «Pedido nº», «Subtotal», «Envío», «Tot
 // Negro al 15 % sobre el crema, ya mezclado (#d2d0cb): Outlook no entiende los colores con transparencia.
 const LINE = "1px solid #d2d0cb";
 const BG = "#f7f5ef"; // el fondo crema de la web
+// Textos centrados (el de arriba y el del pie): como mucho 380 px de ancho, para que no queden líneas muy largas.
+const NARROW = "text-align:center;max-width:380px;margin:0 auto;";
 // Paragon, la letra de la web, se carga con @font-face (Apple Mail, iPhone y otros que lo permiten).
 // Gmail y Outlook no cargan letras propias: ahí sale Georgia, la serif más parecida que tiene todo el mundo.
 const FONT = "Paragon, Georgia, 'Times New Roman', Times, serif";
@@ -136,16 +138,16 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
       ${head}
       <tr><td align="center" style="padding:0 0 10px;text-align:center;"><h1 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h1></td></tr>
       ${number ? `<tr><td align="center" style="padding:0 0 10px;">${muted(`Pedido nº ${escapeHtml(number)}`, "text-align:center;")}</td></tr>` : ""}
-      ${intro ? `<tr><td align="center">${p(intro, "text-align:center;")}</td></tr>` : ""}
+      ${intro ? `<tr><td align="center">${p(intro, NARROW)}</td></tr>` : ""}
       ${buttons ? `<tr><td align="center" style="padding:28px 0 0;">${buttons}</td></tr>` : ""}
-      ${extra ? `<tr><td align="center" style="padding:20px 0 0;text-align:center;">${extra}</td></tr>` : ""}
+      ${extra ? `<tr><td align="center" style="padding:20px 0 0;text-align:center;"><div style="max-width:380px;margin:0 auto;">${extra}</div></td></tr>` : ""}
       <tr><td style="padding:0 0 60px;">${content}</td></tr>
     </table>
   </td></tr>
   ${
     footer
       ? `<tr><td style="border-top:${LINE};padding:36px 20px 60px;" align="center">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td align="center">${p(contactLine, "text-align:center;")}</td></tr></table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td align="center">${p(contactLine, NARROW)}</td></tr></table>
   </td></tr>`
       : ""
   }
