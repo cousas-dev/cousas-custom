@@ -150,7 +150,7 @@ export default function OrdersPage({ searchParams }: PageProps<"/admin/pedidos">
     <>
       <AdminHeader />
       <main className={`${ui.page} py-6 sm:py-8`}>
-        <h1 className="mb-5 text-[28px] font-bold leading-[32px] tracking-[-0.01em]">Pedidos</h1>
+        <h1 className="sr-only">Pedidos</h1>
         <Suspense fallback={<div className={`${ui.card} ${ui.muted} px-5 py-12 text-center`}>Cargando pedidos…</div>}>
           <Orders searchParams={searchParams} />
         </Suspense>
