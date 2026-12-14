@@ -20,7 +20,12 @@ export async function POST(request: Request) {
 
   const body = await request.text();
   const signature = request.headers.get(SIGNATURE_HEADER_NAME) ?? "";
-  if (!(await isValidSignature(body, signature, secret))) return new Response(null, { status: 401 });
+  if (!(await isValidSignature(body, signature, secret))) {
+    // Aviso en los registros del hosting: si pasa siempre, SANITY_WEBHOOK_SECRET no coincide con el
+    // «Secret» del webhook en sanity.io/manage y los cambios del Studio tardan en verse.
+    console.warn("[revalidate] Aviso de Sanity rechazado: la firma no coincide con SANITY_WEBHOOK_SECRET.");
+    return new Response(null, { status: 401 });
+  }
 
   // Lo guardado caduca al momento (con «max» la siguiente visita aún vería lo de antes, p. ej. una
   // pieza «vendida» a la que se le acaban de poner unidades). Justo después se piden aquí los datos
