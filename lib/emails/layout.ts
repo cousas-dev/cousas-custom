@@ -6,7 +6,7 @@ import type { OrderView } from "@/lib/shop/orders";
 /*
  * Diseño de los correos, con la estructura de los de Shopify y la estética de la web: el fondo crema,
  * Paragon (Georgia donde no se puede cargar), los tamaños de la web (texto a 12 px y títulos a 13 px,
- * sin negritas), texto negro y gris para lo secundario y líneas negras al 15 %.
+ * sin negritas), texto negro y gris solo para «Pedido nº» y los títulos (subtotal, envío, total, dirección…) y líneas negras al 15 %.
  * - Todo centrado arriba: el logo, el título, el número de pedido, el texto, el botón negro de la
  *   acción principal y «o Visita la tienda».
  * - «Resumen del pedido»: cada pieza con su miniatura, «Nombre × unidades», el color debajo y el
@@ -18,8 +18,7 @@ import type { OrderView } from "@/lib/shop/orders";
  * estilos en línea y tablas: es lo único que respetan todos los programas de correo.
  */
 const TEXT = "#000000";
-const MUTED = "#777777";
-const ITEM = "#555555"; // nombres y precios de las piezas
+const MUTED = "#777777"; // solo «Pedido nº», «Subtotal», «Envío», «Total»… y los títulos de la dirección y el envío
 // Negro al 15 % sobre el crema, ya mezclado (#d2d0cb): Outlook no entiende los colores con transparencia.
 const LINE = "1px solid #d2d0cb";
 const BG = "#f7f5ef"; // el fondo crema de la web
@@ -137,7 +136,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
       ${head}
       <tr><td align="center" style="padding:0 0 10px;text-align:center;"><h1 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h1></td></tr>
       ${number ? `<tr><td align="center" style="padding:0 0 10px;">${muted(`Pedido nº ${escapeHtml(number)}`, "text-align:center;")}</td></tr>` : ""}
-      ${intro ? `<tr><td align="center">${muted(intro, "text-align:center;")}</td></tr>` : ""}
+      ${intro ? `<tr><td align="center">${p(intro, "text-align:center;")}</td></tr>` : ""}
       ${buttons ? `<tr><td align="center" style="padding:28px 0 0;">${buttons}</td></tr>` : ""}
       ${extra ? `<tr><td align="center" style="padding:20px 0 0;text-align:center;">${extra}</td></tr>` : ""}
       <tr><td style="padding:0 0 60px;">${content}</td></tr>
@@ -146,7 +145,7 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
   ${
     footer
       ? `<tr><td style="border-top:${LINE};padding:36px 20px 60px;" align="center">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td align="center">${muted(contactLine, "text-align:center;")}</td></tr></table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td align="center">${p(contactLine, "text-align:center;")}</td></tr></table>
   </td></tr>`
       : ""
   }
@@ -192,15 +191,15 @@ export function orderTable(order: OrderView) {
       const name = `${escapeHtml(i.name)} × ${i.quantity}`;
       return `<tr>
   <td width="76" style="${cell}">${i.image ? `<img src="${escapeHtml(thumb(i.image))}" width="60" height="80" alt="" style="display:block;width:60px;height:80px;object-fit:cover;border:1px solid #e3e0d8;">` : ""}</td>
-  <td style="${cell}">${p(name, `color:${ITEM};`)}${i.variant ? muted(escapeHtml(i.variant)) : ""}</td>
-  <td align="right" style="${cell}text-align:right;white-space:nowrap;">${p(formatMoney(i.total, "EUR"), `color:${ITEM};`)}</td>
+  <td style="${cell}">${p(name)}${i.variant ? p(escapeHtml(i.variant)) : ""}</td>
+  <td align="right" style="${cell}text-align:right;white-space:nowrap;">${p(formatMoney(i.total, "EUR"))}</td>
 </tr>`;
     })
     .join("");
   const subtotal = order.items.reduce((n, i) => n + i.total, 0);
   const line = (label: string, value: string) => `<tr>
   <td style="padding:4px 0;">${muted(label)}</td>
-  <td align="right" style="padding:4px 0;text-align:right;white-space:nowrap;">${p(value, `color:${ITEM};`)}</td>
+  <td align="right" style="padding:4px 0;text-align:right;white-space:nowrap;">${p(value)}</td>
 </tr>`;
   // Importes: a todo el ancho (el concepto a la izquierda y el importe a la derecha).
   const totals = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:${LINE};"><tr>
@@ -213,7 +212,7 @@ export function orderTable(order: OrderView) {
       <tr><td colspan="2" style="padding:16px 0 0;border-bottom:${LINE};"></td></tr>
       <tr>
         <td style="padding:20px 0 0;">${muted("Total")}</td>
-        <td align="right" style="padding:20px 0 0;text-align:right;white-space:nowrap;">${p(`${formatMoney(order.total, "EUR")} EUR`, `color:${ITEM};font-size:13px;line-height:20px;`)}</td>
+        <td align="right" style="padding:20px 0 0;text-align:right;white-space:nowrap;">${p(`${formatMoney(order.total, "EUR")} EUR`, "font-size:13px;line-height:20px;")}</td>
       </tr>
     </table>
   </td>
@@ -238,7 +237,7 @@ export function customerBlock(order: OrderView, extra: { phone?: string; email?:
     .map((l) => escapeHtml(String(l)))
     .join("<br>");
   const col = (title: string, html: string) =>
-    `<td class="col" width="50%" style="padding:0 16px 0 0;vertical-align:top;">${p(title, `color:${ITEM};padding-bottom:4px;`)}${muted(html)}</td>`;
+    `<td class="col" width="50%" style="padding:0 16px 0 0;vertical-align:top;">${muted(title, "padding-bottom:4px;")}${p(html)}</td>`;
   return section(
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${address ? col("Dirección de envío", address) : ""}${col("Método de envío", shipping)}</tr></table>`,
   );
