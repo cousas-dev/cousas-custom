@@ -132,7 +132,7 @@ a { text-decoration: none !important; }
 <body class="body" style="margin:0;padding:0;background:${BG};">
 ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preheader)}</div>` : ""}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG};">
-  <tr><td align="center" style="padding:40px 20px 0;">
+  <tr><td align="center" style="padding:60px 20px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
       ${head}
       <tr><td align="center" style="padding:0 0 10px;text-align:center;"><h1 style="${font}color:${TEXT};font-size:13px;line-height:20px;font-weight:400;margin:0;">${escapeHtml(title)}</h1></td></tr>
@@ -140,12 +140,12 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
       ${intro ? `<tr><td align="center">${muted(intro, "text-align:center;")}</td></tr>` : ""}
       ${buttons ? `<tr><td align="center" style="padding:28px 0 0;">${buttons}</td></tr>` : ""}
       ${extra ? `<tr><td align="center" style="padding:20px 0 0;text-align:center;">${extra}</td></tr>` : ""}
-      <tr><td style="padding:0 0 56px;">${content}</td></tr>
+      <tr><td style="padding:0 0 60px;">${content}</td></tr>
     </table>
   </td></tr>
   ${
     footer
-      ? `<tr><td style="border-top:${LINE};padding:36px 20px 48px;" align="center">
+      ? `<tr><td style="border-top:${LINE};padding:36px 20px 60px;" align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;"><tr><td align="center">${muted(contactLine, "text-align:center;")}</td></tr></table>
   </td></tr>`
       : ""
