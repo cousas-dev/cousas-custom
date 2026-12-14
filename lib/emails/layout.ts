@@ -207,6 +207,7 @@ export function orderTable(order: OrderView) {
   <td style="padding:20px 0 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       ${line("Subtotal", formatMoney(subtotal, "EUR"))}
+      ${order.discountTotal > 0 ? line("Descuento", `−${formatMoney(order.discountTotal, "EUR")}`) : ""}
       ${line("Envío", order.shippingTotal ? formatMoney(order.shippingTotal, "EUR") : "Gratis")}
       ${line(`IVA incluido (${VAT_RATE} %)`, formatMoney(vatIncluded(order.total), "EUR"))}
       <tr><td colspan="2" style="padding:16px 0 0;border-bottom:${LINE};"></td></tr>

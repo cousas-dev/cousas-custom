@@ -121,6 +121,12 @@ async function Order({ params }: PageProps<"/admin/pedidos/[id]">) {
             <dl className="mt-2 grid grid-cols-[1fr_auto] gap-y-1.5 border-t border-[#e5e5e5] pt-3 tabular-nums">
               <dt className={ui.muted}>Subtotal</dt>
               <dd className="text-right">{formatMoney(subtotal, "EUR")}</dd>
+              {o.discountTotal > 0 && (
+                <>
+                  <dt className={ui.muted}>Descuento</dt>
+                  <dd className="text-right">−{formatMoney(o.discountTotal, "EUR")}</dd>
+                </>
+              )}
               <dt className={ui.muted}>Envío{o.shippingName && ` (${o.shippingName})`}</dt>
               <dd className="text-right">{o.shippingTotal ? formatMoney(o.shippingTotal, "EUR") : "Gratis"}</dd>
               <dt className="font-semibold">Total</dt>

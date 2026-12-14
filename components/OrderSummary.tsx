@@ -37,6 +37,7 @@ export function OrderSummary({ order }: { order: OrderView }) {
         })}
       </ul>
       <div className="grid gap-[4px]">
+        {order.discountTotal > 0 && row("Descuento", `−${formatMoney(order.discountTotal)}`)}
         {row(<>Envío{order.shippingName && ` · ${order.shippingName}`}</>, order.shippingTotal > 0 ? formatMoney(order.shippingTotal) : "Gratis")}
         {row("Total", formatMoney(order.total))}
       </div>

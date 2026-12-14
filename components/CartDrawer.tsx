@@ -319,6 +319,7 @@ export function CartDrawer({ countries }: { countries: string[] }) {
                                       ? {
                                           country: shipping.country,
                                           zip: shipping.zip,
+                                          code: shipping.code,
                                         }
                                       : undefined,
                                 }),

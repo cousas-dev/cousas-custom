@@ -18,6 +18,7 @@ export const shipping = defineType({
     { name: "sender", title: "Packlink: dirección de recogida", options: { collapsible: false } },
     { name: "box", title: "Packlink: paquete", options: { collapsible: false, columns: 3 } },
     { name: "price", title: "Packlink: envío en la web", options: { collapsible: false } },
+    { name: "free", title: "Envío gratis", options: { collapsible: false } },
   ],
   fields: [
     defineField({ name: "senderName", title: "Nombre", type: "string", fieldset: "sender" }),
@@ -47,6 +48,34 @@ export const shipping = defineType({
     // más el embalaje (redondeado al euro siguiente, si se marca).
     defineField({ name: "packagingExtra", title: "Embalaje (€)", type: "number", fieldset: "price", initialValue: 1.5, validation: (r) => r.min(0) }),
     defineField({ name: "roundUp", title: "Redondear al euro siguiente", type: "boolean", fieldset: "price", initialValue: true }),
+    // Códigos que el cliente escribe en el carrito para no pagar el envío (la etiqueta la sigue
+    // pagando la tienda). Sin mayúsculas ni espacios que importen: «enviogratis» = «ENVIOGRATIS».
+    defineField({
+      name: "freeShippingCodes",
+      title: "Códigos de envío gratis",
+      type: "array",
+      fieldset: "free",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "freeShippingCode",
+          title: "Código",
+          options: { columns: 3 },
+          fields: [
+            defineField({ name: "code", title: "Código", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "expires", title: "Caduca (incluido)", type: "date" }),
+            defineField({ name: "active", title: "Activo", type: "boolean", initialValue: true }),
+          ],
+          preview: {
+            select: { code: "code", expires: "expires", active: "active" },
+            prepare: ({ code, expires, active }) => ({
+              title: String(code ?? "").toUpperCase(),
+              subtitle: [active === false ? "Desactivado" : "Activo", expires ? `hasta el ${expires}` : ""].filter(Boolean).join(" · "),
+            }),
+          },
+        }),
+      ],
+    }),
   ],
   preview: { prepare: () => ({ title: "Métodos de envío" }) },
 });

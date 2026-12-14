@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import type Stripe from "stripe";
-import { getHome, isDropClosing } from "@/lib/content";
+import { getHome, isDropClosing, validFreeShippingCode } from "@/lib/content";
 import { getHomeQuote, packlinkEnabled } from "@/lib/packlink";
 import { sanityWrite } from "@/lib/sanity/client";
 import { cleanDestination } from "@/lib/shop/destination";
@@ -25,7 +25,7 @@ const STRIPE_MINUTES = 31; // lo que dura el pago en Stripe (pide al menos 30 mi
 type Body = {
   items?: { key?: string; quantity?: number }[];
   /** Destino del carrito (país y código postal), para el precio de Packlink. */
-  shipping?: { country?: string; zip?: string };
+  shipping?: { country?: string; zip?: string; code?: string };
 };
 const PENDING_COOKIE = "cousas_pago";
 // Cada pago aparta piezas: como mucho 8 pagos por IP cada 10 minutos, para que nadie pueda dejar
@@ -142,9 +142,11 @@ export async function POST(request: Request) {
   });
   if (quote === null) return fail("No hay envío a ese destino. Escríbenos y lo vemos.", 409);
   if (!quote) return fail("No se ha podido calcular el envío. Inténtalo de nuevo en unos minutos.", 502);
-  const options = [{ name: `A domicilio · ${quote.carrier}`, price: quote.price, metadata: { packlink: quote.serviceId } }];
+  // Código de envío gratis del carrito: se vuelve a comprobar aquí (no se fía del navegador).
+  const freeCode = await validFreeShippingCode(body.shipping?.code);
+  const options = [{ name: `A domicilio · ${quote.carrier}`, price: freeCode ? 0 : quote.price, metadata: { packlink: quote.serviceId } }];
   const countries = [dest.country];
-  const shipMeta: Record<string, string> = { packlink_service: quote.serviceId, ship_zip: dest.zip };
+  const shipMeta: Record<string, string> = { packlink_service: quote.serviceId, ship_zip: dest.zip, ...(freeCode ? { free_shipping_code: freeCode } : {}) };
   // Al pagar, el envío se crea solo en Packlink PRO como borrador (app/api/stripe/webhook).
   const number = orderNumber();
   const expiresAt = Math.floor(Date.now() / 1000) + STRIPE_MINUTES * 60;
@@ -184,6 +186,9 @@ export async function POST(request: Request) {
         },
       })),
       phone_number_collection: { enabled: true },
+      // Campo «Añadir código promocional» en el pago. Los códigos se crean en Stripe (Catálogo de
+      // productos → Cupones); el descuento se aplica a las piezas, no al envío.
+      allow_promotion_codes: true,
       expires_at: expiresAt,
       client_reference_id: number,
       metadata: {

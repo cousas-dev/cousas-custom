@@ -30,6 +30,8 @@ export type OrderView = {
   packlinkService: string;
   quotedZip: string;
   shippingTotal: number;
+  /** Descuento de un código promocional del pago (0 si no hay). */
+  discountTotal: number;
   total: number;
   refunded: number;
   address: { name: string; line1: string; line2: string; postalCode: string; city: string; state: string; country: string } | null;
@@ -88,7 +90,8 @@ export function toOrderView(s: Stripe.Checkout.Session): OrderView {
         name: p?.metadata?.name || li.description || "",
         variant: p?.metadata?.variant ?? "",
         quantity: li.quantity ?? 1,
-        total: (li.amount_total ?? 0) / 100,
+        // Precio de la pieza sin el descuento del código promocional (el descuento va aparte).
+        total: (li.amount_subtotal ?? li.amount_total ?? 0) / 100,
         image,
       };
     }),
@@ -98,6 +101,7 @@ export function toOrderView(s: Stripe.Checkout.Session): OrderView {
     packlinkService: s.metadata?.packlink_service ?? "",
     quotedZip: s.metadata?.ship_zip ?? "",
     shippingTotal: (s.shipping_cost?.amount_total ?? 0) / 100,
+    discountTotal: (s.total_details?.amount_discount ?? 0) / 100,
     total: (s.amount_total ?? 0) / 100,
     refunded,
     address: ship?.address
