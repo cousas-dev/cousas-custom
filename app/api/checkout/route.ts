@@ -13,7 +13,7 @@ import {
   sealSession,
   takeOverExpired,
 } from "@/lib/shop/reservations";
-import { stripe, toCents } from "@/lib/stripe";
+import { stripe, toCents, vatRateId } from "@/lib/stripe";
 import { clientIp, createRateLimit } from "@/lib/rate-limit";
 
 /**
@@ -220,11 +220,14 @@ export async function POST(request: Request) {
   ).toISOString();
   const site = siteUrl();
 
-  // El envío va como una línea más del pedido (no como «opción de envío» de Stripe).
+  // El envío va como una línea más del pedido (no como «opción de envío» de Stripe): así lleva su IVA
+  // y la factura de Stripe lo desglosa igual que el de las piezas.
   let session;
   try {
+    const vat = [await vatRateId()];
     const shipLine: Stripe.Checkout.SessionCreateParams.LineItem = {
       quantity: 1,
+      tax_rates: vat,
       price_data: {
         currency: "eur",
         unit_amount: toCents(ship.price),
@@ -241,6 +244,8 @@ export async function POST(request: Request) {
       line_items: [
         ...lines.map((l) => ({
           quantity: l.quantity,
+          // IVA incluido en el precio (21 %): la factura lo desglosa; lo cobrado no cambia.
+          tax_rates: vat,
           price_data: {
             currency: "eur",
             unit_amount: toCents(l.s.price),

@@ -170,8 +170,8 @@ export function CartDrawer({ countries, preview = false }: { countries: string[]
               // Con un fundido de 0,3 s al abrir y al cerrar, como el menú.
               // Escritorio: un panel lateral a la derecha, de toda la altura y 3 columnas de ancho (como mucho 550 px) (más los
               // márgenes); las piezas hacen scroll y el resumen queda abajo. Al lado, la página
-              // desenfocada (pulsando en ella, se cierra).
-              className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-[var(--bg)] px-[var(--margin)] transition-[opacity,visibility] duration-300 lg:w-[calc(var(--w3)+2*var(--margin))] lg:max-w-[550px] ${fade}`}
+              // desenfocada (pulsando en ella, se cierra). A la izquierda, una línea fina gris (negro al 15 %).
+              className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-[var(--bg)] px-[var(--margin)] transition-[opacity,visibility] duration-300 lg:w-[calc(var(--w3)+2*var(--margin))] lg:max-w-[550px] lg:border-l lg:border-black/15 ${fade}`}
             >
               {/* Arriba: «Carrito» a la izquierda y «Cerrar» a la derecha del todo, donde está «Carrito (n)». */}
               <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between">

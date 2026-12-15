@@ -10,7 +10,7 @@ import type { OrderView } from "@/lib/shop/orders";
  * - Todo centrado arriba: el logo, el título, el número de pedido, el texto, el botón negro de la
  *   acción principal y «o Visita la tienda».
  * - «Resumen del pedido»: cada pieza con su miniatura, «Nombre × unidades», el color debajo y el
- *   precio a la derecha, separadas por líneas finas grises; debajo, a todo el ancho, subtotal, envío
+ *   precio a la derecha, separadas por líneas finas grises; debajo, a todo el ancho, subtotal, envío, IVA
  *   y el total.
  * - «Información del cliente»: dirección y método de envío, en dos columnas (en móvil, una debajo de otra).
  * - Abajo, una línea a todo el ancho y «Si tienes cualquier duda, responde a este correo».
@@ -156,6 +156,16 @@ ${preheader ? `<div style="display:none;max-height:0;overflow:hidden;">${escapeH
 </html>`;
 }
 
+/** IVA de los precios (ya incluido en los precios de la web y del envío). */
+const VAT_RATE = 21;
+/** Parte de IVA de un importe con el IVA incluido (redondeada al céntimo). */
+const vatIncluded = (total: number) => Math.round((total - total / (1 + VAT_RATE / 100)) * 100) / 100;
+
+/**
+ * «Resumen del pedido»: cada pieza con su miniatura (60 × 80, en 3:4), «Nombre × unidades», el color debajo y
+ * el precio a la derecha, separadas por líneas finas; debajo, a todo el ancho, subtotal, envío, el IVA
+ * que va incluido y el total (el IVA solo en los correos; en la web no se muestra).
+ */
 /**
  * Miniatura de una pieza en 3:4 (60 × 80). Las fotos de Sanity se piden ya recortadas a esa
  * proporción (fit=crop, centradas): en Gmail no se puede recortar con CSS (object-fit).
@@ -176,10 +186,6 @@ function thumb(src: string) {
   return src;
 }
 
-/**
- * «Resumen del pedido»: cada pieza con su miniatura (60 × 80, en 3:4), «Nombre × unidades», el color debajo y
- * el precio a la derecha, separadas por líneas finas; debajo, a todo el ancho, subtotal, envío y el total.
- */
 export function orderTable(order: OrderView) {
   const rows = order.items
     .map((i, n) => {
@@ -204,6 +210,7 @@ export function orderTable(order: OrderView) {
       ${line("Subtotal", formatMoney(subtotal, "EUR"))}
       ${order.discountTotal > 0 ? line("Descuento", `−${formatMoney(order.discountTotal, "EUR")}`) : ""}
       ${line("Envío", order.shippingTotal ? formatMoney(order.shippingTotal, "EUR") : "Gratis")}
+      ${line(`IVA incluido (${VAT_RATE} %)`, formatMoney(vatIncluded(order.total), "EUR"))}
       <tr><td colspan="2" style="padding:16px 0 0;border-bottom:${LINE};"></td></tr>
       <tr>
         <td style="padding:20px 0 0;">${muted("Total")}</td>
