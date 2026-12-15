@@ -34,6 +34,8 @@ function htmlToText(html: string): string {
 
 export async function sendEmail(msg: {
   to: string | string[];
+  /** Copia oculta (el destinatario principal no la ve). */
+  bcc?: string[];
   subject: string;
   html: string;
   replyTo?: string;
@@ -53,6 +55,7 @@ export async function sendEmail(msg: {
     body: JSON.stringify({
       from,
       to: msg.to,
+      ...(msg.bcc?.length ? { bcc: msg.bcc } : {}),
       subject: msg.subject,
       html: msg.html,
       // Versión en texto plano del mismo correo: los correos solo con HTML puntúan peor en los

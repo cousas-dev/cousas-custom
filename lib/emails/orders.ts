@@ -14,12 +14,23 @@ export type NotifiableStatus = Exclude<OrderStatus, "pending">;
 
 const hello = (o: OrderView) => (o.firstName ? `Hola, ${escapeHtml(o.firstName)}.` : "Hola.");
 
+/**
+ * Copia oculta de «Nuevo pedido» (ORDERS_BCC, uno o varios correos separados por comas): p. ej.
+ * quien lleva la web, para enterarse también de los pedidos. La tienda no la ve.
+ */
+const ordersBcc = () =>
+  (process.env.ORDERS_BCC ?? "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+
 /** «Nuevo pedido» para la tienda: todo el pedido, la dirección y el enlace al panel. */
 export async function sendShopNewOrder(o: OrderView) {
   const to = await getShopEmail().catch(() => null);
   if (!to) return;
   await sendEmail({
     to,
+    bcc: ordersBcc(),
     replyTo: o.email || undefined,
     subject: `Nuevo pedido ${o.number}`,
     html: layout({

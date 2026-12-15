@@ -35,7 +35,8 @@ function openCart() {
  */
 const PENDING_KEY = "cousas-pago";
 
-export function CartDrawer({ countries }: { countries: string[] }) {
+/** preview: tienda cerrada por un drop, pero con la sesión del panel (se enseña igual, ver Header). */
+export function CartDrawer({ countries, preview = false }: { countries: string[]; preview?: boolean }) {
   const cart = useSyncExternalStore(
     subscribeCart,
     getCartSnapshot,
@@ -131,8 +132,8 @@ export function CartDrawer({ countries }: { countries: string[] }) {
   const count = cart?.itemCount ?? 0;
   // Aparece y desaparece con un fundido, como el menú (components/MainMenu.tsx).
   const fade = open ? "visible opacity-100" : "pointer-events-none invisible opacity-0";
-  // Con un drop anunciado (tienda cerrada), ni «Carrito» ni su panel.
-  if (shopClosed) return null;
+  // Con un drop anunciado (tienda cerrada), ni «Carrito» ni su panel (salvo con la sesión del panel).
+  if (shopClosed && !preview) return null;
 
   return (
     <>

@@ -49,8 +49,8 @@ export async function endSession() {
   (await cookies()).delete(COOKIE);
 }
 
-/** ¿Hay una sesión válida? */
-async function isAdmin() {
+/** ¿Hay una sesión válida? (también la usa la web: con sesión del panel se ve la tienda en un drop) */
+export async function isAdmin() {
   const value = (await cookies()).get(COOKIE)?.value ?? "";
   const [expires, signature] = value.split(".");
   if (!expires || !signature || !safeEqual(signature, sign(expires))) return false;

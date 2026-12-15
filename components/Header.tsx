@@ -1,28 +1,35 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { isAdmin } from "@/lib/admin/session";
 import { getHome, getShipCountries, isDropClosing } from "@/lib/content";
 import { CartDrawer } from "./CartDrawer";
 import { MAIN_MENU } from "@/lib/navigation";
 import { MainMenu } from "./MainMenu";
 
-/** Si hay un drop anunciado, la tienda está cerrada: sin «Tienda» ni carrito. */
-async function shopClosed() {
+/**
+ * Si hay un drop anunciado, la tienda está cerrada: sin «Tienda» ni carrito. Con la sesión del panel
+ * abierta (/admin) se ven igual, para ir viendo la tienda antes de que abra (el pago sigue cerrado).
+ * «preview»: cerrada para los clientes, pero se enseña por la sesión del panel.
+ */
+async function shopState(): Promise<"open" | "closed" | "preview"> {
   await connection();
   const home = await getHome().catch(() => null);
-  return !!home && isDropClosing(home.drop);
+  if (!home || !isDropClosing(home.drop)) return "open";
+  return (await isAdmin().catch(() => false)) ? "preview" : "closed";
 }
 
 /** El carrito (se guarda en el navegador) y su panel. */
 async function HeaderCart() {
-  if (await shopClosed()) return null;
+  const state = await shopState();
+  if (state === "closed") return null;
   const countries = await getShipCountries().catch(() => ["ES"]);
-  return <CartDrawer countries={countries} />;
+  return <CartDrawer countries={countries} preview={state === "preview"} />;
 }
 
 /** «Menu» con las páginas (sin «Tienda» si la tienda está cerrada por un drop). */
 async function HeaderMenu() {
-  const closed = await shopClosed();
+  const closed = (await shopState()) === "closed";
   return (
     <MainMenu
       links={MAIN_MENU.filter((item) => !(closed && item.href === "/tienda"))}

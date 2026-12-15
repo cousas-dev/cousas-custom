@@ -87,7 +87,7 @@ export function toOrderView(s: Stripe.Checkout.Session): OrderView {
     email: s.customer_details?.email ?? "",
     phone: s.customer_details?.phone ?? "",
     firstName: name.split(" ")[0] ?? "",
-    // Las piezas (sin la línea del envío, que desde que lleva IVA va como una línea más).
+    // Las piezas (sin la línea del envío, que va como una línea más).
     items: (s.line_items?.data ?? []).filter((li) => !isShippingLine(li)).map((li) => {
       const product = li.price?.product;
       const p = product && typeof product === "object" && "images" in product ? product : null;
@@ -104,7 +104,7 @@ export function toOrderView(s: Stripe.Checkout.Session): OrderView {
       };
     }),
     itemKeys: s.metadata?.items ?? "",
-    // El envío: en la línea propia (con IVA, ver app/api/checkout) o, en pedidos de antes, la tarifa.
+    // El envío: en la línea propia (ver app/api/checkout) o, en pedidos de antes, la tarifa.
     shippingName: s.metadata?.ship_name || rate?.display_name || "",
     packlinkService: s.metadata?.packlink_service ?? "",
     quotedZip: s.metadata?.ship_zip ?? "",
