@@ -48,8 +48,8 @@ async function completeOrder(sessionId: string) {
   if (!order.paymentIntentId) return;
   const pi = await stripe().paymentIntents.retrieve(order.paymentIntentId);
 
-  // Cada paso se apunta en el pago al terminarlo. Si el servidor se corta a medias (en Netlify,
-  // una función tiene 10 s), Stripe repite el aviso y solo se hace lo que falte, sin repetir nada.
+  // Cada paso se apunta en el pago al terminarlo. Si el servidor se corta a medias, Stripe repite
+  // el aviso y solo se hace lo que falte, sin repetir nada.
 
   // 1) Stock y estado.
   if (!pi.metadata.stock_done) {

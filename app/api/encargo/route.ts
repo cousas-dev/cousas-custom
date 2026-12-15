@@ -8,7 +8,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
  * está vacío, SHOP_EMAIL). Responder al correo contesta directamente al cliente.
  */
 const MAX_FILES = 5;
-// En Netlify, una petición a una función puede llevar como mucho unos 4,5 MB de archivos.
+// En Vercel, una petición a una función puede llevar como mucho unos 4,5 MB de archivos.
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 

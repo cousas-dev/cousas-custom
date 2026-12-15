@@ -1,7 +1,7 @@
 # Cousas – tienda (Next.js + Sanity + Stripe + Packlink)
 
 - **Next.js 16** (App Router, Cache Components). Producción en **Vercel** (rama `main`), en
-  **https://www.cousas.eu** (`cousas.eu` redirige a `www`). Pruebas en **Netlify** (rama `dev`).
+  **https://www.cousas.eu** (`cousas.eu` redirige a `www`). Las pruebas, en local.
 - **Sanity**: productos, páginas y envíos. Claudia lo gestiona en `/studio`.
 - **Stripe Checkout** para cobrar. **Packlink PRO**: precio del envío en el carrito y borrador del envío al pagar.
 - **Resend** para los correos (desde `@cousas.eu`). **Cloudflare Turnstile** (modo invisible) contra
@@ -33,12 +33,10 @@
 - **Pasar a real**: claves `sk_live_…` de Stripe y su webhook en modo real. Prueba completa antes:
   compra con tarjeta de prueba, correos, pedido en `/admin`, borrador en Packlink (borrarlo después)
   y un cambio en el Studio que se vea en la web.
-- **Plan de Vercel**: el Hobby no admite webs comerciales; pasar a Pro (o producción a Netlify)
-  antes de abrir la tienda.
+- **Plan de Vercel**: el Hobby no admite webs comerciales; pasar a Pro antes de abrir la tienda.
 
 ## Ramas
 
-- **`dev`**: pruebas. Cada push publica `https://dev--cousas-custom-dev.netlify.app` (no gasta créditos).
 - **`main`**: producción en Vercel. Cada push despliega `www.cousas.eu`.
 
 ## En local

@@ -31,7 +31,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(`${API}${path}`, {
     ...init,
     headers: { Authorization: key, Accept: "application/json", "Content-Type": "application/json", ...init.headers },
-    signal: AbortSignal.timeout(8_000), // las funciones de Netlify cortan a los 10 s
+    signal: AbortSignal.timeout(8_000), // que no se quede colgada la petición (la función tiene un tiempo máximo)
   });
   const text = await res.text();
   if (!res.ok) throw new PacklinkError(`Packlink ${res.status}: ${text.slice(0, 300)}`, res.status);

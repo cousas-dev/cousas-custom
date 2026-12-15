@@ -16,7 +16,7 @@ import type { ProductImage, Product } from "@/lib/shop/types";
 import { decodeEntities } from "@/lib/format";
 import { pageMetadata, plainText, SITE_NAME, siteUrl } from "@/lib/seo";
 
-/** «← Volver a la tienda»: la flecha fina de la web («→ Encargos»…), girada hacia atrás. */
+/** «← Volver» (a la tienda): la flecha fina de la web («→ Encargos»…), girada hacia atrás. */
 function Breadcrumb({ className = "" }: { className?: string }) {
   return (
     <nav aria-label="Miga de pan" className={className}>
@@ -24,7 +24,7 @@ function Breadcrumb({ className = "" }: { className?: string }) {
         <span className="inline-flex rotate-180">
           <Arrow />
         </span>
-        Volver a la tienda
+        Volver
       </Link>
     </nav>
   );
@@ -246,7 +246,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
               </div>
               <div className="pointer-events-auto col-span-2 col-start-9 justify-self-end text-right text-[13px]">{buy("end")}</div>
             </div>
-            {/* «← Volver a la tienda», también fijo, arriba a la izquierda: 30 px por debajo de la cabecera (como el
+            {/* «← Volver», también fijo, arriba a la izquierda: 30 px por debajo de la cabecera (como el
                 principio de las demás páginas). */}
             <Breadcrumb className="pointer-events-auto absolute left-[var(--margin)] top-[calc(var(--header-h)+30px)]" />
             <div className="pointer-events-auto absolute bottom-[var(--margin)] left-[var(--margin)] w-[var(--w2)]">
@@ -277,7 +277,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       </section>
 
       {/* ---------- Móvil ---------- */}
-      {/* «← Volver a la tienda» y la primera foto arriba (móvil: a 120 px del borde, .page-top), la descripción, y a
+      {/* «← Volver» y la primera foto arriba (móvil: a 120 px del borde, .page-top), la descripción, y a
           150 px las demás fotos y el aviso. */}
       <section className="page-grid page-top lg:hidden">
         <Breadcrumb className="col-span-6 mb-[15px]" />

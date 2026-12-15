@@ -98,8 +98,13 @@ export async function getEncargosPage(): Promise<EncargosPage> {
   return { images: toPhotos(e?.images), types: (e?.types ?? []).filter(Boolean) };
 }
 
-/** Correo que recibe los encargos y los avisos de pedidos (Studio → Páginas → Encargos). */
+/**
+ * Correo que recibe los encargos y los avisos de pedidos (Studio → Páginas → Encargos; si está
+ * vacío, SHOP_EMAIL). En local (npm run dev), siempre SHOP_EMAIL: el Studio es el mismo que el de
+ * la web publicada y las pruebas le llegarían a la tienda.
+ */
 export async function getShopEmail(): Promise<string | null> {
+  if (process.env.NODE_ENV === "development") return process.env.SHOP_EMAIL || null;
   return (await getSettings()).encargos?.email || process.env.SHOP_EMAIL || null;
 }
 

@@ -13,20 +13,17 @@ export const SITE_DESCRIPTION =
 /**
  * Dirección pública de la web (SEO, correos y vuelta desde el pago):
  * - Producción (Vercel, rama «main»): SITE_URL (el dominio real) o, si no está, la de Vercel.
- * - Ramas de prueba de Netlify (p. ej. «dev»): su propia dirección (DEPLOY_PRIME_URL, la pone
- *   Netlify sola), así el pago vuelve a la web de prueba y no a la de verdad.
  * - En local: SITE_URL o localhost.
  */
 export const siteUrl = () => {
   const env = process.env;
-  const preview = env.CONTEXT && env.CONTEXT !== "production" ? env.DEPLOY_PRIME_URL : "";
   // Vercel: su dirección de producción (si no se ha puesto SITE_URL con el dominio real).
   const vercel = env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
-  // En una web publicada (Vercel o Netlify), un SITE_URL de local (copiado de .env.local) no vale:
+  // En la web publicada (Vercel), un SITE_URL de local (copiado de .env.local) no vale:
   // el pago devolvía al cliente a localhost. Se ignora y se usa la dirección del hosting.
-  const deployed = Boolean(env.VERCEL || env.NETLIFY);
+  const deployed = Boolean(env.VERCEL);
   const site = deployed && /\/\/(localhost|127\.0\.0\.1|192\.168\.)/.test(env.SITE_URL ?? "") ? "" : env.SITE_URL;
-  return (preview || site || vercel || env.URL || "http://localhost:3000").replace(/\/+$/, "");
+  return (site || vercel || "http://localhost:3000").replace(/\/+$/, "");
 };
 
 /** Texto plano de un HTML, recortado a `max` caracteres (sin cortar palabras). */

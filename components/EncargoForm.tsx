@@ -7,7 +7,7 @@ import { Turnstile, type TurnstileState } from "./Turnstile";
 
 /**
  * Límites de los adjuntos (los mismos que comprueba app/api/encargo/route.ts). 4 MB entre todos:
- * en Netlify, una petición a una función puede llevar como mucho unos 4,5 MB de archivos.
+ * en Vercel, una petición a una función puede llevar como mucho unos 4,5 MB de archivos.
  */
 const MAX_FILES = 5;
 const MAX_FILE_MB = 4;

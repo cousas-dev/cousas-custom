@@ -39,12 +39,12 @@ export const link = (href: string, label: string) =>
  * Dirección pública para las imágenes del correo (el logo). Gmail y los demás programas descargan
  * las imágenes desde internet: desde el ordenador (localhost o la red de casa) no pueden y el logo
  * salía roto en los correos de prueba. En ese caso se usa la web publicada (EMAIL_ASSETS_URL o, si
- * no está, la de pruebas de Netlify), que tiene el mismo public/logo-email.png.
+ * no está, www.cousas.eu), que tiene el mismo public/logo-email.png.
  */
 function assetsUrl(site: string) {
   const local = /\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|\[::1\])/.test(site);
   if (!local) return site;
-  return (process.env.EMAIL_ASSETS_URL || "https://cousas-custom-dev.netlify.app").replace(/\/+$/, "");
+  return (process.env.EMAIL_ASSETS_URL || "https://www.cousas.eu").replace(/\/+$/, "");
 }
 
 /** Botón negro con el texto blanco. */

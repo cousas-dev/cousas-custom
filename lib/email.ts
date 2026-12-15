@@ -74,7 +74,7 @@ export async function sendEmail(msg: {
       reply_to: msg.replyTo,
       attachments: msg.attachments,
     }),
-    signal: AbortSignal.timeout(8_000), // las funciones de Netlify cortan a los 10 s
+    signal: AbortSignal.timeout(8_000), // que no se quede colgada la petición (la función tiene un tiempo máximo)
   }).catch((e) => {
     console.error("[correo] Error:", e);
     return null;

@@ -1,6 +1,6 @@
 /**
  * Comprobación de la cookie del panel (cousas_admin) con Web Crypto, sin módulos de Node: la usa
- * proxy.ts, que en algunos hostings (Netlify) corre en el «edge». Mismo formato que
+ * proxy.ts, que puede correr en el «edge». Mismo formato que
  * lib/admin/session.ts: «caducidad.firma», firma HMAC-SHA256 en base64url con ADMIN_SESSION_SECRET.
  */
 export const ADMIN_COOKIE = "cousas_admin";

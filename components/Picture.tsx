@@ -12,7 +12,7 @@ export type ImageCrop = {
 };
 
 /**
- * Foto del CDN de Sanity, sin pasar por el optimizador de Next.js (ni por el de Netlify).
+ * Foto del CDN de Sanity, sin pasar por el optimizador de Next.js (ni por el de Vercel).
  * lib/sanity/image.ts prepara la lista de tamaños (`srcSet`, en WebP/AVIF según el navegador);
  * con `sizes`, el navegador elige el tamaño justo para cada pantalla. Así la web no
  * redimensiona nada y el tráfico de fotos sale del CDN de Sanity, no del hosting.
