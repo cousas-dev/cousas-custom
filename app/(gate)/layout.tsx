@@ -9,7 +9,11 @@ export const metadata: Metadata = { title: "Cousas", robots: { index: false, fol
 export default function GateLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`site ${paragon.className}`} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Como en el resto de la web: en iPhone/iPad, sin zoom al tocar la contraseña (public/boot.js). */}
+        <script async src="/boot.js" />
+      </body>
     </html>
   );
 }
