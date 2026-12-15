@@ -162,9 +162,9 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
   const soldOut = product.stock_status === "outofstock" || !product.purchasable;
   const { name } = product;
 
-  // Producto con colores (Studio → «Colores»): cada color con sus fotos; las fotos que no son de
-  // ningún color van detrás, con cualquier color. Un color sin fotos propias enseña las generales.
-  // Al cambiar de color cambian las fotos (VariantSlot).
+  // Producto con colores (Studio → «Colores»): solo las fotos del color elegido. Un color sin fotos
+  // propias enseña las generales (las que no son de ningún color). Al cambiar de color cambian las
+  // fotos (VariantSlot).
   const variations = product.variations ?? [];
   const variantImageIds = new Set(variations.flatMap((v) => v.images.map((i) => i.id)));
   const common = product.images.filter((i, n, all) => !variantImageIds.has(i.id) && all.findIndex((j) => j.id === i.id) === n);
@@ -176,7 +176,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
       <VariantSlot
         productId={product.id}
         defaultId={defaultVariation.id}
-        views={Object.fromEntries(variations.map((v) => [v.id, render([...v.images, ...common])]))}
+        views={Object.fromEntries(variations.map((v) => [v.id, render(v.images.length ? v.images : common)]))}
       />
     ) : (
       render(product.images)

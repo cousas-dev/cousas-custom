@@ -11,6 +11,7 @@ import { esESLocale } from "@sanity/locale-es-es";
 import { dataset, projectId } from "./sanity/env";
 import { schemaTypes } from "./sanity/schemaTypes";
 import { structure } from "./sanity/structure";
+import { withCleanPublish } from "./sanity/actions/clean-publish";
 
 // Documentos fijos (las páginas y los métodos de envío: sanity/structure.ts): no se crean, ni se
 // duplican, ni se borran desde el Studio.
@@ -30,10 +31,13 @@ export default defineConfig({
     templates: (templates) => templates.filter(({ schemaType }) => !SINGLETONS.has(schemaType) && !HIDDEN.has(schemaType)),
   },
   document: {
-    actions: (actions, { schemaType }) =>
-      SINGLETONS.has(schemaType)
+    // «Publicar» quita antes las fotos vacías de las listas (sanity/actions/clean-publish.ts).
+    actions: (prev, { schemaType }) => {
+      const actions = prev.map((a) => (a.action === "publish" ? withCleanPublish(a) : a));
+      return SINGLETONS.has(schemaType)
         ? actions.filter(({ action }) => action && ["publish", "discardChanges", "restore"].includes(action))
-        : actions,
+        : actions;
+    },
   },
   // Barra de arriba: «Contenido» y «Media» (todas las fotos subidas, con búsqueda y etiquetas;
   // sanity-plugin-media). El Studio, en español (@sanity/locale-es-es). Sin «Releases» ni publicaciones programadas (no hacen falta aquí).
