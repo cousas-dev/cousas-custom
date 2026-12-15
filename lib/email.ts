@@ -32,6 +32,16 @@ function htmlToText(html: string): string {
     .trim();
 }
 
+/**
+ * Copia oculta de los avisos a la tienda, «Nuevo pedido» y «Nuevo encargo» (ORDERS_BCC, uno o varios
+ * correos separados por comas): p. ej. quien lleva la web, para enterarse también. La tienda no la ve.
+ */
+export const shopBcc = () =>
+  (process.env.ORDERS_BCC ?? "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+
 export async function sendEmail(msg: {
   to: string | string[];
   /** Copia oculta (el destinatario principal no la ve). */

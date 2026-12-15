@@ -1,5 +1,5 @@
 import { getShopEmail } from "@/lib/content";
-import { escapeHtml, sendEmail } from "@/lib/email";
+import { escapeHtml, sendEmail, shopBcc } from "@/lib/email";
 import { verifyTurnstile } from "@/lib/turnstile";
 
 /**
@@ -118,6 +118,7 @@ export async function POST(request: Request) {
 
   const sent = await sendEmail({
     to,
+    bcc: shopBcc(),
     replyTo: email,
     subject: `Nuevo encargo de ${nombre.slice(0, 80)}${tipo ? ` · ${tipo}` : ""}`,
     // Correo interno para la tienda: sin diseño, como un aviso de Stripe (fondo blanco y la letra
