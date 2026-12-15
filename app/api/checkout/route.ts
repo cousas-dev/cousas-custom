@@ -2,29 +2,23 @@ import { cookies } from "next/headers";
 import type Stripe from "stripe";
 import { getHome, isDropClosing } from "@/lib/content";
 import { getHomeQuote, packlinkEnabled } from "@/lib/packlink";
-import { sanityWrite } from "@/lib/sanity/client";
 import { cleanDestination } from "@/lib/shop/destination";
 import { siteUrl } from "@/lib/seo";
 import { getSellable } from "@/lib/shop/availability";
-import {
-  cancelCheckout,
-  RESERVE_MINUTES,
-  reservationKey,
-  sealSession,
-  takeOverExpired,
-} from "@/lib/shop/reservations";
+import { cancelCheckout } from "@/lib/shop/checkout-sessions";
 import { stripe, toCents, vatRateId } from "@/lib/stripe";
 import { clientIp, createRateLimit } from "@/lib/rate-limit";
 
 /**
  * «Checkout» del carrito lateral: comprueba en Sanity que todo sigue disponible y al precio de
- * ahora, aparta las piezas 10 minutos y crea el pago en Stripe Checkout.
+ * ahora y crea el pago en Stripe Checkout. Como en Shopify, no aparta las piezas: siguen a la
+ * venta hasta que alguien paga.
  * Devuelve la dirección del pago; el carrito lateral lleva allí al cliente.
  *
  * Al terminar, Stripe avisa a /api/stripe/webhook (pedido en Sanity, stock y correos) y manda al
- * cliente a /pedido/gracias. Si vuelve sin pagar, app/api/checkout/cancel libera las piezas; si
- * deja el pago abierto, la reserva caduca a los 10 minutos (la pieza vuelve a la venta) y, si otra
- * persona la va a pagar, ese pago se cierra en Stripe (lib/shop/reservations.ts, takeOverExpired).
+ * cliente a /pedido/gracias. Si vuelve sin pagar, app/api/checkout/cancel cierra el pago. Si otra
+ * persona termina antes de pagar la misma pieza, este pago se cierra en Stripe y ya no se puede
+ * pagar (lib/shop/checkout-sessions.ts, closeOutsold).
  */
 const STRIPE_MINUTES = 31; // lo que dura el pago en Stripe (pide al menos 30 min)
 
@@ -34,8 +28,7 @@ type Body = {
   shipping?: { country?: string; zip?: string };
 };
 const PENDING_COOKIE = "cousas_pago";
-// Cada pago aparta piezas: como mucho 8 pagos por IP cada 10 minutos, para que nadie pueda dejar
-// apartada toda la tienda a base de abrir pagos.
+// Como mucho 8 pagos por IP cada 10 minutos (cada pago es una llamada a Stripe y a Packlink).
 const allow = createRateLimit(8, 10 * 60 * 1000);
 const fail = (error: string, status = 400) =>
   Response.json({ error }, { status });
@@ -54,8 +47,6 @@ function orderNumber() {
 
 /*
  * Límite de pagos empezados por dirección IP: 8 cada 10 minutos (en la memoria del servidor).
- * Cada pago aparta las piezas 10 minutos: sin límite, alguien podría dejar «reservada» toda la
- * tienda (p. ej. en un drop) abriendo pagos sin terminarlos.
  */
 const RATE_LIMIT = 8;
 const RATE_WINDOW = 10 * 60 * 1000;
@@ -121,8 +112,8 @@ export async function POST(request: Request) {
   if (home && isDropClosing(home.drop))
     return fail("La tienda está cerrada hasta el próximo drop.");
 
-  // Si este navegador ya tenía un pago a medias (volvió sin pagar, cerró la pestaña…), se cierra y
-  // sus piezas se liberan antes de comprobar nada: el propio cliente nunca se bloquea a sí mismo.
+  // Si este navegador ya tenía un pago a medias (volvió sin pagar, cerró la pestaña…), se cierra:
+  // así no quedan dos pagos abiertos del mismo carrito.
   const jar = await cookies();
   const previous = jar.get(PENDING_COOKIE)?.value;
   if (previous && /^cs_[A-Za-z0-9_]{10,200}$/.test(previous)) {
@@ -139,34 +130,13 @@ export async function POST(request: Request) {
       const name = s
         ? `${s.name}${s.variantName ? ` (${s.variantName})` : ""}`
         : "Una de las piezas";
-      // Como en WooCommerce: si las unidades que faltan las está pagando otra persona, se dice así
-      // (pueden volver a estar libres si no termina el pago).
-      const busy = s && s.available + s.reserved >= w.quantity;
       return fail(
-        busy
-          ? `Otra persona está pagando «${name}» ahora mismo. Si no termina el pago, vuelve a estar a la venta en unos minutos.`
-          : s && s.available > 0
-            ? `De «${name}» solo quedan ${s.available}.`
-            : `«${name}» ya no está disponible. Quítala del carrito para seguir.`,
+        s && s.available > 0
+          ? `De «${name}» solo quedan ${s.available}.`
+          : `«${name}» ya no está disponible. Quítala del carrito para seguir.`,
         409,
       );
     }
-  }
-
-  // Si alguna pieza la tenía apartada otro pago cuya reserva ya ha caducado (más de 10 min), ese
-  // pago se cierra en Stripe antes de seguir. Si se acababa de pagar, la pieza ya no está.
-  const sold = await takeOverExpired(
-    wanted.map((w) => ({ ...w, available: sellable.get(w.key)!.available })),
-  );
-  for (const key of sold) {
-    const s = sellable.get(key);
-    const name = s
-      ? `${s.name}${s.variantName ? ` (${s.variantName})` : ""}`
-      : "Una de las piezas";
-    return fail(
-      `«${name}» ya no está disponible. Quítala del carrito para seguir.`,
-      409,
-    );
   }
 
   const lines = wanted.map((w) => ({ ...w, s: sellable.get(w.key)! }));
@@ -215,9 +185,6 @@ export async function POST(request: Request) {
   // Al pagar, el envío se crea solo en Packlink PRO como borrador (app/api/stripe/webhook).
   const number = orderNumber();
   const expiresAt = Math.floor(Date.now() / 1000) + STRIPE_MINUTES * 60;
-  const reservedUntil = new Date(
-    Date.now() + RESERVE_MINUTES * 60 * 1000,
-  ).toISOString();
   const site = siteUrl();
 
   // El envío va como una línea más del pedido (no como «opción de envío» de Stripe): así lleva su IVA
@@ -319,21 +286,6 @@ export async function POST(request: Request) {
       502,
     );
   }
-
-  // Las piezas quedan apartadas mientras dura el pago (la tienda las enseña como no disponibles).
-  const tx = sanityWrite().transaction();
-  for (const l of lines) {
-    tx.create({
-      _type: "reservation",
-      product: { _type: "reference", _ref: l.s.productId, _weak: true },
-      ...(l.s.variantKey ? { variantKey: l.s.variantKey } : {}),
-      quantity: l.quantity,
-      sessionKey: reservationKey(session.id),
-      session: sealSession(session.id),
-      expiresAt: reservedUntil,
-    });
-  }
-  await tx.commit();
 
   // El id del pago, para que el carrito lo cierre si el cliente vuelve atrás sin pagar.
   // Para cerrarlo si vuelve a darle a «Checkout» sin haber pagado (ver arriba).

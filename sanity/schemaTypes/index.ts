@@ -1,6 +1,5 @@
 import { aboutPage, encargosPage, homePage, page, shopPage } from "./page";
 import { product } from "./product";
-import { reservation } from "./reservation";
 import { shipping } from "./shipping";
 
-export const schemaTypes = [product, homePage, shopPage, encargosPage, aboutPage, page, shipping, reservation];
+export const schemaTypes = [product, homePage, shopPage, encargosPage, aboutPage, page, shipping];

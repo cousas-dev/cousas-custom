@@ -2,8 +2,8 @@ import type Stripe from "stripe";
 import { sendCustomerStatus, sendShopNewOrder } from "@/lib/emails/orders";
 import { createPacklinkDraft, packlinkEnabled } from "@/lib/packlink";
 import { getOrderFromSession, updateOrderMeta } from "@/lib/shop/orders";
-import { releaseReservations } from "@/lib/shop/reservations";
-import { adjustStock } from "@/lib/shop/stock";
+import { closeOutsold } from "@/lib/shop/checkout-sessions";
+import { adjustStock, oversold } from "@/lib/shop/stock";
 import { stripe } from "@/lib/stripe";
 
 /**
@@ -11,10 +11,11 @@ import { stripe } from "@/lib/stripe";
  * checkout.session.completed, checkout.session.async_payment_succeeded,
  * checkout.session.expired y checkout.session.async_payment_failed).
  *
- * - Pago hecho: resta las unidades vendidas en Sanity, borra la reserva, marca el pedido como
- *   «Procesando» (en el pago de Stripe: no hay base de datos de pedidos, ver lib/shop/orders.ts)
+ * - Pago hecho: resta las unidades vendidas en Sanity, marca el pedido como «Procesando» (en el
+ *   pago de Stripe: no hay base de datos de pedidos, ver lib/shop/orders.ts), cierra los demás
+ *   pagos abiertos de esas piezas si ya no quedan (como en Shopify, empezar a pagar no las aparta)
  *   y avisa por correo a la tienda y al cliente.
- * - Pago caducado o fallido: borra la reserva y las piezas vuelven a estar a la venta.
+ * - Pago caducado o fallido: no hay nada que hacer (las piezas no se restan hasta que se paga).
  *
  * Stripe puede repetir un aviso: si el pedido ya está apuntado (metadato stock_done), no se hace
  * nada otra vez.
@@ -37,8 +38,6 @@ export async function POST(request: Request) {
   if (!session.metadata?.items || !session.metadata?.order_number) return Response.json({ received: true, ignored: true });
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     if (session.payment_status === "paid") await completeOrder(session.id);
-  } else if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
-    await releaseReservations(session.id);
   }
   return Response.json({ received: true });
 }
@@ -52,20 +51,32 @@ async function completeOrder(sessionId: string) {
   // Cada paso se apunta en el pago al terminarlo. Si el servidor se corta a medias (en Netlify,
   // una función tiene 10 s), Stripe repite el aviso y solo se hace lo que falte, sin repetir nada.
 
-  // 1) Stock, estado y reserva.
+  // 1) Stock y estado.
   if (!pi.metadata.stock_done) {
     await adjustStock(order.itemKeys, -1);
+    // Dos personas han terminado de pagar la última unidad a la vez (casi imposible: al venderse se
+    // cierran los demás pagos): se avisa en el pedido para reembolsarlo.
+    const twice = await oversold(order.itemKeys).catch(() => []);
     // Con Packlink, el precio se calculó en el carrito con un código postal: si en el pago puso
     // otro (p. ej. de Baleares o Canarias), el envío puede costar distinto.
     const norm = (z: string) => z.replace(/\s+/g, "").toUpperCase();
     const zipChanged = order.quotedZip && order.address?.postalCode && norm(order.quotedZip) !== norm(order.address.postalCode);
-    const note = zipChanged
-      ? `Atención: el envío se calculó para el código postal ${order.quotedZip}, pero la dirección es del ${order.address!.postalCode}. Revisa el precio en Packlink antes de enviarlo.`
-      : "";
+    const note = [
+      twice.length
+        ? `Atención: ${twice.map((n) => `«${n}»`).join(", ")} se ha vendido también en otro pedido y no quedan unidades. Reembolsa este pedido (o la pieza) y avisa al cliente.`
+        : "",
+      zipChanged
+        ? `Atención: el envío se calculó para el código postal ${order.quotedZip}, pero la dirección es del ${order.address!.postalCode}. Revisa el precio en Packlink antes de enviarlo.`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, 490);
     if (note) order.note = note;
     await updateOrderMeta(order, { order_status: "paid", stock_done: "1", ...(note ? { note } : {}) });
   }
-  await releaseReservations(sessionId);
+  // Los demás pagos abiertos de esas piezas, si ya no quedan, se cierran: ya no se pueden pagar.
+  await closeOutsold(sessionId, order.itemKeys).catch((e) => console.error("[pago] No se han podido cerrar otros pagos:", e));
 
   // 2) Envío en Packlink PRO, como borrador (si falla, se apunta el error y se reintenta desde el
   //    panel).

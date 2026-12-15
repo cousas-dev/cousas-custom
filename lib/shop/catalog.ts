@@ -6,7 +6,7 @@ import { blocksToHtml, IMAGE } from "@/lib/sanity/queries";
 import type { Measures, Product, ProductImage, Variation } from "./types";
 
 // Catálogo desde Sanity, con la caché de Next.js («use cache», etiqueta «catalog»). Sanity avisa al
-// publicar (app/api/revalidate) y la web reserva y vende piezas con revalidateTag("catalog"), así
+// publicar (app/api/revalidate) y la web vende piezas con revalidateTag("catalog"), así
 // que la caché puede durar mucho; se refresca sola cada hora como red de seguridad.
 // En local no llega el aviso de Sanity al publicar (el webhook apunta a la web publicada): ahí la
 // caché del servidor se renueva cada minuto, así lo que se cambia en el Studio se ve al recargar
@@ -20,9 +20,8 @@ function catalogCache() {
   cacheTag("catalog");
 }
 
-// Como en WooCommerce, la tienda enseña las unidades que hay de verdad: una pieza que alguien está
-// pagando sigue a la venta (y solo pasa a «Vendido» cuando se paga). Las reservas de los pagos a
-// medias solo cuentan al ir a pagar (lib/shop/availability.ts), para no venderla dos veces.
+// Como en Shopify, la tienda enseña las unidades que hay de verdad: una pieza que alguien está
+// pagando sigue a la venta y solo pasa a «Vendido» cuando se paga.
 // «images»: la foto principal y detrás la galería (productos de antes sin foto principal: solo la
 // galería).
 const PRODUCT = `{

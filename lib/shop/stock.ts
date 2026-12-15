@@ -65,3 +65,26 @@ export async function orderWeightKg(items: string): Promise<number> {
   const grams = list.reduce((n, i) => n + (rows.find((r) => r._id === i.productId)?.weight ?? 0) * i.quantity, 0);
   return grams / 1000;
 }
+
+/**
+ * Piezas del pedido que han quedado por debajo de 0 unidades (justo después de restarlas): se han
+ * vendido dos veces porque dos personas terminaron de pagar la última a la vez. Devuelve sus
+ * nombres («Jarrón Eter (Arena)»).
+ */
+export async function oversold(items: string): Promise<string[]> {
+  const list = parseItems(items);
+  if (!list.length) return [];
+  const ids = [...new Set(list.map((i) => i.productId))];
+  const rows = await sanityWrite().fetch<{ _id: string; name: string; stock: number | null; variants: { _key: string; name: string; stock: number | null }[] | null }[]>(
+    `*[_id in $ids]{ _id, name, stock, "variants": variants[]{ _key, name, stock } }`,
+    { ids },
+    { cache: "no-store" },
+  );
+  return list.flatMap((i) => {
+    const p = rows.find((r) => r._id === i.productId);
+    if (!p) return [];
+    if (!i.variantKey) return (p.stock ?? 0) < 0 ? [p.name] : [];
+    const v = p.variants?.find((x) => x._key === i.variantKey);
+    return v && (v.stock ?? 0) < 0 ? [`${p.name} (${v.name})`] : [];
+  });
+}

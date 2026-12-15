@@ -45,7 +45,7 @@ export function CartDrawer({ countries, preview = false }: { countries: string[]
   const [paying, setPaying] = useState(false);
   const [shipping, setShipping] = useState<ShippingState>(null);
   const onShipping = useCallback((s: ShippingState) => setShipping(s), []);
-  // El aviso del último intento de pago («Otra persona está pagando…», «ya no está disponible»…)
+  // El aviso del último intento de pago («ya no está disponible», «solo quedan…»…)
   // es sobre las piezas de ese momento: se guarda con el carrito de entonces y, si cambia (se quita
   // una pieza o cambian las unidades), deja de enseñarse.
   const cartSignature = cart?.items.map((i) => `${i.key}:${i.quantity}`).join(",") ?? "";

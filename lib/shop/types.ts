@@ -35,7 +35,7 @@ export interface Product {
   on_sale: boolean;
   purchasable: boolean;
   stock_status: StockStatus;
-  /** Unidades que se pueden comprar ahora (las reservadas en un pago a medias no cuentan). */
+  /** Unidades que se pueden comprar ahora. */
   stock_quantity: number;
   images: ProductImage[];
   /** Solo con colores: cada color con sus fotos y sus unidades. */

@@ -16,8 +16,6 @@ import { withCleanPublish } from "./sanity/actions/clean-publish";
 // Documentos fijos (las páginas y los métodos de envío: sanity/structure.ts): no se crean, ni se
 // duplican, ni se borran desde el Studio.
 const SINGLETONS = new Set(["homePage", "shopPage", "encargosPage", "aboutPage", "page", "shipping"]);
-// Documentos que crea la web sola.
-const HIDDEN = new Set(["reservation"]);
 
 export default defineConfig({
   name: "cousas",
@@ -28,7 +26,7 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
     // «Crear nuevo»: solo productos.
-    templates: (templates) => templates.filter(({ schemaType }) => !SINGLETONS.has(schemaType) && !HIDDEN.has(schemaType)),
+    templates: (templates) => templates.filter(({ schemaType }) => !SINGLETONS.has(schemaType)),
   },
   document: {
     // «Publicar» quita antes las fotos vacías de las listas (sanity/actions/clean-publish.ts).

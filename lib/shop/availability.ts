@@ -2,8 +2,8 @@ import { sanity } from "@/lib/sanity/client";
 
 /**
  * Lo que se puede comprar ahora de cada pieza del carrito, leído de Sanity en el momento (sin
- * caché): precio, nombre, foto y unidades libres (las unidades menos las apartadas en pagos a
- * medias). Lo usa el pago (app/api/checkout) para no fiarse de lo que guarda el navegador.
+ * caché): precio, nombre, foto y unidades que quedan. Lo usa el pago (app/api/checkout) para no
+ * fiarse de lo que guarda el navegador.
  */
 export type Sellable = {
   key: string;
@@ -13,8 +13,6 @@ export type Sellable = {
   variantName: string | null;
   price: number;
   available: number;
-  /** Unidades apartadas ahora mismo en pagos a medias de otras personas. */
-  reserved: number;
   imageUrl: string | null;
   slug: string;
   /** Peso con embalaje, en gramos (0 si el producto no lo tiene). */
@@ -76,15 +74,12 @@ export async function getSellable(keys: string[]): Promise<Map<string, Sellable>
       boxHeight: number | null;
       stock: number | null;
       image: string | null;
-      reserved: number;
-      variants: { _key: string; name: string; stock: number | null; image: string | null; reserved: number }[] | null;
+      variants: { _key: string; name: string; stock: number | null; image: string | null }[] | null;
     }[]
   >(
     `*[_type == "product" && _id in $ids]{
       _id, name, "slug": slug.current, price, weight, boxLength, boxWidth, boxHeight, stock, "image": coalesce(mainImage, images[0]).asset->url,
-      "reserved": coalesce(math::sum(*[_type == "reservation" && product._ref == ^._id && !defined(variantKey) && expiresAt > now()].quantity), 0),
-      "variants": variants[]{ _key, name, stock, "image": images[0].asset->url,
-        "reserved": coalesce(math::sum(*[_type == "reservation" && product._ref == ^.^._id && variantKey == ^._key && expiresAt > now()].quantity), 0) }
+      "variants": variants[]{ _key, name, stock, "image": images[0].asset->url }
     }`,
     { ids },
     { cache: "no-store" },
@@ -99,12 +94,12 @@ export async function getSellable(keys: string[]): Promise<Map<string, Sellable>
       if (!v) continue;
       out.set(key, {
         key, productId, variantKey, name: p.name, variantName: v.name, price: p.price, slug: p.slug,
-        available: Math.max(0, (v.stock ?? 0) - v.reserved), reserved: v.reserved, imageUrl: v.image ?? p.image, weight: p.weight ?? 0, box: boxOf(p),
+        available: Math.max(0, v.stock ?? 0), imageUrl: v.image ?? p.image, weight: p.weight ?? 0, box: boxOf(p),
       });
     } else {
       out.set(key, {
         key, productId, variantKey: null, name: p.name, variantName: null, price: p.price, slug: p.slug,
-        available: Math.max(0, (p.stock ?? 0) - p.reserved), reserved: p.reserved, imageUrl: p.image, weight: p.weight ?? 0, box: boxOf(p),
+        available: Math.max(0, p.stock ?? 0), imageUrl: p.image, weight: p.weight ?? 0, box: boxOf(p),
       });
     }
   }

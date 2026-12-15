@@ -19,7 +19,7 @@ export const sanity = createClient({
 });
 
 /**
- * Escrituras (pedidos, reservas y stock): solo en el servidor, con el token de SANITY_WRITE_TOKEN
+ * Escrituras (pedidos y stock): solo en el servidor, con el token de SANITY_WRITE_TOKEN
  * (sanity.io/manage → API → Tokens, permiso «Editor»). Nunca llega al navegador.
  */
 export function sanityWrite() {

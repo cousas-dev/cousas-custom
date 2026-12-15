@@ -50,13 +50,13 @@ Pagos: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 
 1. El carrito se guarda en el navegador. El cliente pone país y código postal y ve el precio a
    domicilio de Packlink (+ embalaje). Si Packlink no responde, se avisa y no se puede pagar.
-2. «Checkout» (`app/api/checkout`): vuelve a leer precios, stock y envío, crea el pago en Stripe y
-   aparta las piezas mientras se paga (solo cuenta si otra persona intenta pagar la misma pieza).
-3. Pagado → `app/api/stripe/webhook`: resta stock, crea el borrador en Packlink y manda los correos.
-4. Sin pagar → al volver atrás, o al caducar el pago, las piezas se liberan.
+2. «Checkout» (`app/api/checkout`): vuelve a leer precios, stock y envío y crea el pago en Stripe.
+   Como en Shopify, no aparta las piezas: siguen a la venta hasta que alguien paga.
+3. Pagado → `app/api/stripe/webhook`: resta stock, cierra los demás pagos abiertos de las piezas
+   que ya no quedan, crea el borrador en Packlink y manda los correos.
+4. Sin pagar → al volver atrás se cierra el pago (si no, caduca solo a los 31 minutos).
 
 ## Scripts (`npx sanity exec scripts/<nombre>.mjs --with-user-token`)
 
-- `borrar-reservas.mjs`: borra las piezas apartadas en pagos a medias (tras pruebas).
 - `revisar-sanity.mjs`: revisa que los campos del Studio estén bien rellenados (`-- --arreglar` corrige lo que puede).
 - `limpiar-medios.mjs`, `probar-packlink.mjs`: utilidades.
